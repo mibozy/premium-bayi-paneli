@@ -1026,26 +1026,20 @@
       <button class="back-btn" data-nav="home">‹</button>
       <div class="view-title">Motosiklet Maliyet Hesaplama</div>
     </div>
-    <div class="type-toggle" style="margin:0 0 14px;">
-      <div class="type-btn active" id="m-tabDuz">Düz Hesap</div>
-      <div class="type-btn" id="m-tabTers">Ters Hesap</div>
-    </div>
+    <div class="fl">ÖTV oranı</div>
     <div class="chips" id="m-kind">
-      <div class="chip sel" data-k="normal">Normal</div>
-      <div class="chip" data-k="elek">Elektrikli</div>
-      <div class="chip" data-k="ozel">Özel ÖTV</div>
+      <div class="chip sel" data-k="8">%8</div>
+      <div class="chip" data-k="37">%37</div>
+      <div class="chip" data-k="ozel">Özel oran</div>
     </div>
     <div class="chips"><div class="chip" id="m-ymtr">YMTR Destek</div></div>
     <div class="section">
       <div class="fl" id="m-priceLbl">Motor Fiyatı (KDV ve ÖTV hariç)</div>
       <input class="field" id="m-price" inputmode="decimal" placeholder="0,00">
-      <div class="fl" id="m-ccLbl">Motor Hacmi (cc)</div>
-      <input class="field" id="m-cc" inputmode="numeric" placeholder="örn. 250">
       <div class="fl hidden" id="m-otvLbl">ÖTV Oranı (%)</div>
       <input class="field hidden" id="m-otv" inputmode="decimal" placeholder="örn. 8 veya 37,5">
       <div class="fl">Değerli Kağıt Bedeli (₺)</div>
       <input class="field" id="m-dk" inputmode="decimal" value="850">
-      <label class="chk hidden" id="m-dkWrap"><input type="checkbox" id="m-dkIn" checked> Değerli kağıt bedeli satış tutarına dahil</label>
       <div class="fl hidden" id="m-supLbl">YMTR Destek Tutarı (₺)</div>
       <input class="field hidden" id="m-sup" inputmode="decimal" placeholder="örn. 25.000">
     </div>
@@ -2083,51 +2077,24 @@ function liveMoney(el){
   el.value = out;
 }
 const mEl = id => document.getElementById('m-' + id);
-let mMode = 'duz';
-let mKind = 'normal';
+let mKind = '8';   // ÖTV: '8' (varsayılan) | '37' | 'ozel'
+const mRate = () => mKind === 'ozel' ? (mEl('otv').value.trim() ? parseTL(mEl('otv').value) / 100 : null) : +mKind / 100;
 function mCalcCore(){
-  const ters = mMode === 'ters';
-  const price = parseTL(mEl('price').value), dk = parseTL(mEl('dk').value), cc = parseInt(mEl('cc').value) || 0;
-  const out = mEl('result');
-  const needCc = mKind === 'normal', otvTxt = mEl('otv').value.trim();
-  if(!price || (needCc && !cc) || (mKind === 'ozel' && !otvTxt)){ out.innerHTML = '<div class="empty-state" style="padding:10px;">' + (ters ? 'Satış tutarını' : 'Motor fiyatını') + (needCc ? ' ve motor hacmini (cc)' : mKind === 'ozel' ? ' ve ÖTV oranını' : '') + ' gir.</div>'; return; }
-  const rate = mKind === 'elek' ? 0.03 : mKind === 'ozel' ? parseTL(otvTxt) / 100 : (cc > 250 ? 0.37 : 0.08);
+  const price = parseTL(mEl('price').value), dk = parseTL(mEl('dk').value), out = mEl('result'), rate = mRate();
+  if(!price || rate == null){ out.innerHTML = '<div class="empty-state" style="padding:10px;">Motor fiyatını' + (rate == null ? ' ve ÖTV oranını' : '') + ' gir.</div>'; return; }
   const pct = '%' + (rate * 100).toLocaleString('tr-TR', {maximumFractionDigits: 2});
-  let rows, total;
-  if(!ters){
-    const kdvli = price * 1.2, otv = kdvli * rate;
-    rows = [['Motor fiyatı (KDV hariç)', price], ['KDV (%20)', kdvli - price], ["KDV'li fiyat", kdvli], ['ÖTV (' + pct + ')', otv], ['Değerli kağıt bedeli', dk]];
-    total = ['Asgari nakit tutar', kdvli + otv + dk];
-  } else {
-    const dkIn = mEl('dkIn').checked, T = price - (dkIn ? dk : 0);
-    const kdvli = T / (1 + rate), motor = kdvli / 1.2;
-    rows = [['Satış tutarı', price]];
-    if(dkIn) rows.push(['Değerli kağıt bedeli (−)', dk]);
-    rows.push(['Kalan tutar', T], ['ÖTV (' + pct + ')', T - kdvli], ["KDV'li fiyat", kdvli], ['KDV (%20)', kdvli - motor]);
-    total = ['Motor fiyatı (KDV ve ÖTV hariç)', motor];
-  }
+  const kdvli = price * 1.2, otv = kdvli * rate;
+  const rows = [['Motor fiyatı (KDV hariç)', price], ['KDV (%20)', kdvli - price], ["KDV'li fiyat", kdvli], ['ÖTV (' + pct + ')', otv], ['Değerli kağıt bedeli', dk]];
+  const total = ['Asgari nakit tutar', kdvli + otv + dk];
   out.innerHTML = rows.map(r => `<div class="res-row"><span>${r[0]}</span><b>${fmtTL(r[1])}</b></div>`).join('')
     + `<div class="res-row total"><span>${total[0]}</span><span>${fmtTL(total[1])}</span></div>`;
 }
-function mSetMode(m){
-  mMode = m;
-  mEl('tabDuz').classList.toggle('active', m === 'duz');
-  mEl('tabTers').classList.toggle('active', m === 'ters');
-  mEl('priceLbl').textContent = m === 'duz' ? 'Motor Fiyatı (KDV ve ÖTV hariç)' : 'Toplam Satış Tutarı (₺)';
-  mEl('dkWrap').classList.toggle('hidden', m === 'duz');
-  mCalc();
-}
-mEl('tabDuz').addEventListener('click', () => mSetMode('duz'));
-mEl('tabTers').addEventListener('click', () => mSetMode('ters'));
 ['price', 'dk'].forEach(k => mEl(k).addEventListener('input', e => { liveMoney(e.target); mCalc(); }));
-mEl('cc').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); mCalc(); });
-mEl('dkIn').addEventListener('change', mCalc);
 mEl('otv').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^\d,]/g, '').replace(/,(?=.*,)/g, ''); mCalc(); });
 document.querySelectorAll('#m-kind .chip').forEach(ch => ch.addEventListener('click', () => {
   mKind = ch.dataset.k;
   document.querySelectorAll('#m-kind .chip').forEach(x => x.classList.toggle('sel', x === ch));
-  const n = mKind === 'normal', o = mKind === 'ozel';
-  mEl('ccLbl').classList.toggle('hidden', !n); mEl('cc').classList.toggle('hidden', !n);
+  const o = mKind === 'ozel';
   mEl('otvLbl').classList.toggle('hidden', !o); mEl('otv').classList.toggle('hidden', !o);
   mCalc();
 }));
@@ -2136,10 +2103,9 @@ document.querySelectorAll('#m-kind .chip').forEach(ch => ch.addEventListener('cl
 let mSupOn = false, mIncNo = true, mIncYes = true;
 function mCalc(){ mCalcCore(); mMsgRender(); }
 function mCostData(){
-  const price = parseTL(mEl('price').value), dk = parseTL(mEl('dk').value), cc = parseInt(mEl('cc').value) || 0, otvTxt = mEl('otv').value.trim();
-  if(!price || (mKind === 'normal' && !cc) || (mKind === 'ozel' && !otvTxt)) return null;
-  const rate = mKind === 'elek' ? 0.03 : mKind === 'ozel' ? parseTL(otvTxt) / 100 : (cc > 250 ? 0.37 : 0.08);
-  const P = mMode === 'duz' ? price : (price - (mEl('dkIn').checked ? dk : 0)) / (1 + rate) / 1.2;
+  const price = parseTL(mEl('price').value), dk = parseTL(mEl('dk').value), rate = mRate();
+  if(!price || rate == null) return null;
+  const P = price;
   const kdvli = P * 1.2, otv = kdvli * rate;
   return {P, kdv: kdvli - P, kdvli, otv, dk, rate, total: kdvli + otv + dk};
 }
@@ -2693,7 +2659,12 @@ let isMode = 'indirimli';
 const isVal = {normal: '', indirimli: '', oran: ''};
 const isNum = v => { const t = String(v || '').trim().replace(/\s|₺|%/g, ''); if(!t) return NaN; const n = Number(/,/.test(t) ? t.replace(/\./g, '').replace(',', '.') : (/^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t)); return n; };
 const isTL = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ₺';
-const isPct = n => '%' + n.toLocaleString('tr-TR', {maximumFractionDigits: 2});
+const isPct = (n, d = 2) => '%' + n.toLocaleString('tr-TR', {maximumFractionDigits: d});
+const isK = n => Math.round(n * 100) / 100;   // kuruşa yuvarla
+// N fiyatına uygulandığında kuruşu kuruşuna I'yı veren en kısa ondalıklı oran
+function isTamOran(N, I){ const O = 100 - I * 100 / N; for(let d = 2; d <= 10; d++){ const o = Math.round(O * 10 ** d) / 10 ** d; if(isK(N * (100 - o) / 100) === isK(I)) return {o, d}; } return {o: O, d: 10}; }
+// %O uygulandığında kuruşu kuruşuna I'yı veren normal fiyat (kuruş)
+function isTamNormal(I, O){ const x = isK(I * 100 / (100 - O)); for(let k = 0; k <= 50; k++) for(const c of [x + k / 100, x - k / 100]) if(isK(isK(c) * (100 - O) / 100) === isK(I)) return isK(c); return x; }
 function isRender(){
   document.getElementById('is-mode').innerHTML = IS_MODES.map(([k, t]) => `<div class="chip ${isMode === k ? 'sel' : ''}" data-k="${k}">${t} hesapla</div>`).join('');
   document.querySelectorAll('#is-mode .chip').forEach(c => c.addEventListener('click', () => { isMode = c.dataset.k; isRender(); }));
@@ -2705,16 +2676,20 @@ function isRender(){
 }
 function isCalc(){
   const N = isNum(isVal.normal), I = isNum(isVal.indirimli), O = isNum(isVal.oran), out = document.getElementById('is-out');
-  let normal, ind, oran, err = '';
-  if(isMode === 'indirimli' && N > 0 && O >= 0 && O < 100){ normal = N; oran = O; ind = N * (100 - O) / 100; }
-  else if(isMode === 'normal' && I > 0 && O >= 0 && O < 100){ ind = I; oran = O; normal = I * 100 / (100 - O); }
-  else if(isMode === 'oran' && N > 0 && I >= 0){ normal = N; ind = I; oran = 100 - I * 100 / N; if(I > N) err = 'İndirimli fiyat normal fiyattan yüksek (bu bir zam).'; }
+  let normal, ind, oran, od = 4, err = '';
+  if(isMode === 'indirimli' && N > 0 && O >= 0 && O < 100){ normal = isK(N); oran = O; ind = isK(N * (100 - O) / 100); }
+  else if(isMode === 'normal' && I > 0 && O >= 0 && O < 100){ ind = isK(I); oran = O; normal = isTamNormal(I, O); }
+  else if(isMode === 'oran' && N > 0 && I >= 0){ normal = isK(N); ind = isK(I); const t = isTamOran(N, I); oran = t.o; od = t.d; if(I > N) err = 'İndirimli fiyat normal fiyattan yüksek (bu bir zam).'; }
   else if((O >= 100) && isMode !== 'oran') err = 'İndirim oranı 100\'den küçük olmalı.';
   if(normal == null){ out.innerHTML = err ? `<div class="au-err">${err}</div>` : '<div class="sub" style="margin-top:8px;">İki alanı doldurunca sonuç burada görünür.</div>'; return; }
-  const ana = {indirimli: ['İndirimli fiyat', isTL(ind)], normal: ['Normal fiyat', isTL(normal)], oran: ['İndirim oranı', isPct(oran)]}[isMode];
+  const kopya = {indirimli: ind.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2}), normal: normal.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2}), oran: oran.toLocaleString('tr-TR', {maximumFractionDigits: od})}[isMode];
+  const ana = {indirimli: ['İndirimli fiyat', isTL(ind)], normal: ['Normal fiyat', isTL(normal)], oran: ['İndirim oranı', isPct(oran, od)]}[isMode];
   out.innerHTML = (err ? `<div class="au-err">${err}</div>` : '') + `<div class="is-res main"><span>${ana[0]}</span><b>${ana[1]}</b></div>
+    <button type="button" class="aks-kodbtn" id="is-kopya" data-k="${esc(kopya)}"><span>${esc(kopya)}</span><b>⧉ Kopyala</b></button>
+    ${isMode !== 'indirimli' ? `<div class="sub" style="margin:6px 0 2px;">Kontrol: ${isTL(normal)} × (100 − ${isPct(oran, od).slice(1)}) / 100 = <b>${isTL(isK(normal * (100 - oran) / 100))}</b> (kuruşu kuruşuna)</div>` : ''}
     <div class="is-res"><span>İndirim tutarı</span><b>${isTL(normal - ind)}</b></div>
-    ${isMode !== 'normal' ? `<div class="is-res"><span>Normal fiyat</span><span>${isTL(normal)}</span></div>` : ''}${isMode !== 'indirimli' ? `<div class="is-res"><span>İndirimli fiyat</span><span>${isTL(ind)}</span></div>` : ''}${isMode !== 'oran' ? `<div class="is-res"><span>İndirim oranı</span><span>${isPct(oran)}</span></div>` : ''}`;
+    ${isMode !== 'normal' ? `<div class="is-res"><span>Normal fiyat</span><span>${isTL(normal)}</span></div>` : ''}${isMode !== 'indirimli' ? `<div class="is-res"><span>İndirimli fiyat</span><span>${isTL(ind)}</span></div>` : ''}${isMode !== 'oran' ? `<div class="is-res"><span>İndirim oranı</span><span>${isPct(oran, od)}</span></div>` : ''}`;
+  document.getElementById('is-kopya').onclick = e => kdCopy(e.currentTarget.dataset.k);
 }
 document.getElementById('is-reset').addEventListener('click', () => { isVal.normal = isVal.indirimli = isVal.oran = ''; isRender(); });
 

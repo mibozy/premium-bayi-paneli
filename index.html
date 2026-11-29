@@ -320,6 +320,7 @@
   .tile.ghost{opacity:.95;transform:scale(1.06);box-shadow:0 18px 40px rgba(0,0,0,.45);animation:none !important;}
   @keyframes wob{from{transform:rotate(-1.2deg);}to{transform:rotate(1.2deg);}}
 
+
   /* ================= AYDINLIK MOD ================= */
   html.light{--asphalt:#EEF1F6;--asphalt-2:rgba(20,30,50,.05);--card:rgba(255,255,255,.82);--off-white:#161A21;--steel:#3B424D;--steel-dim:#5F6874;--line:rgba(20,30,50,.13);--bd:#C5CCD6;--bd2:#98A2B0;--sheet:#FFFFFF;--th:#E3E8F0;--sticky:#F4F6FA;--stripe:#A66C00;--stripe-dim:#F4D98A;--g1:#D99A00;--g2:#E2701F;--blue:#2F7FC1;--green:#2E9A55;--orange:#B55C00;--purple:#7442E6;--danger:#C93E3E;color-scheme:light;}
   html.light,html.light body{background-color:#EEF1F6;color:var(--off-white);}
@@ -604,6 +605,38 @@
   .km-note:last-child{border-bottom:none;}
   .km-table tbody tr{cursor:default;}
   .km-table td.km-first{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;}
+  /* ================= CİLA (build42): okunurluk, seçili durumlar, odak, başlık ================= */
+  .hdr-btns{flex-wrap:wrap;gap:6px;margin:12px 0 16px;}
+  .hdr-btns .tt,.hdr-btns .vt,.hdr-btns .ht-btn{padding:6px 10px;font-size:11.5px;border-radius:999px;margin:0;}
+  .hdr-btns .ht-btn.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#1a1204;}
+  /* seçili çipler: net, dolu vurgu */
+  .chip{border-radius:999px;border-color:var(--line);}
+  .chip.sel,.type-btn.active{background:linear-gradient(135deg,var(--g1),var(--g2)) !important;border-color:transparent !important;color:#1a1204 !important;font-weight:800;box-shadow:0 4px 14px rgba(255,138,61,.28);}
+  /* alanlar: yumuşak köşe + odak halkası */
+  .field,textarea{border-radius:12px;border-color:var(--line);transition:border-color .15s,box-shadow .15s;}
+  .field:focus,textarea:focus{outline:none;border-color:color-mix(in srgb,var(--g2) 70%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--g2) 22%,transparent);}
+  .field::placeholder,textarea::placeholder{color:var(--steel-dim);opacity:.7;}
+  .fl{font-size:11px;letter-spacing:.6px;margin:4px 0 6px 2px;}
+  /* başlık satırı: telefonda kaydırınca üstte kalır */
+  .back-row{position:sticky;top:0;z-index:20;margin:-18px -14px 14px;padding:12px 14px;background:color-mix(in srgb,var(--asphalt) 72%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);}
+  body.desktop .back-row{margin:-36px -44px 20px;padding:18px 44px;}
+  .back-btn{border-radius:12px;border-color:var(--line);}
+  .view-title{letter-spacing:-.3px;}
+  /* kartlar ve sonuçlar */
+  .section{border:1px solid var(--line);}
+  .section-title{font-size:15px;letter-spacing:-.2px;}
+  .empty-state{opacity:.85;}
+  .res-row{font-variant-numeric:tabular-nums;}
+  .res-row.total{font-size:18px;}
+  .is-res b{font-variant-numeric:tabular-nums;}
+  #is-out .aks-kodbtn{max-width:none;margin-top:8px;}
+  body{min-height:100vh;}
+  .field.chk{border-color:#E8A23B !important;box-shadow:0 0 0 2px rgba(232,162,59,.25);}
+  .is-res.main{border:none;background:linear-gradient(135deg,color-mix(in srgb,var(--g1) 22%,transparent),color-mix(in srgb,var(--g2) 18%,transparent));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--g2) 55%,transparent);}
+  .ht-btn{border-radius:999px;}
+  /* ana ekran kutuları: ad ve bilgi daha okunur */
+  .tile .tile-name{letter-spacing:-.1px;}
+  .tile .tile-stat b{font-weight:800;}
 </style>
 </head>
 <body>
@@ -623,10 +656,9 @@
       <h1>Bayi <span>Paneli</span></h1>
       <div class="hero-date" id="heroDate"></div>
       <div class="cloud-bar"><span class="cl-dot" id="cl-dot"></span><span id="cl-user"></span><span class="cl-st" id="cl-st"></span><button type="button" class="ht-btn" id="cl-out">Çıkış</button></div>
-      <div class="hdr-btns"><button class="tt" type="button"></button><button class="vt" type="button"></button></div>
+      <div class="hdr-btns"><button class="tt" type="button"></button><button class="vt" type="button"></button><button type="button" class="ht-btn" id="hm-edit">Düzeni değiştir</button><button type="button" class="ht-btn hidden" id="hm-reset">Varsayılan sıra</button></div>
       <div class="km-stale hidden" data-nav-km="1"></div>
     </div>
-    <div class="home-tools"><button type="button" class="ht-btn" id="hm-edit">Düzeni değiştir</button><button type="button" class="ht-btn hidden" id="hm-reset">Varsayılan sıra</button></div>
     <div class="tile-grid" id="tileGrid"></div>
     <div class="linkgrid" id="linkGrid"></div>
     <div class="section" style="margin-top:12px;">
@@ -978,6 +1010,7 @@
         <div class="sz-date" id="sz-teslim"></div>
       </div>
       <div data-st="4">
+      <div id="sz-kontrol"></div>
       <div class="au-err hidden" id="sz-need"></div>
       <div class="pv-acts"><button class="primary-btn" id="sz-pv">Önizle / Yazdır</button><button class="primary-btn pv-sec" id="sz-dl">Word olarak indir</button></div>
       </div>
@@ -3072,13 +3105,22 @@ function szVote(key, votes){
   vs.forEach(v => { if(score(v) > score(best)) best = v; });
   return best.replace(/^[^A-Za-z0-9ÇĞİÖŞÜçğıöşü(]+/, '').trim();
 }
+const SZ_DOMAIN = ['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com', 'icloud.com', 'live.com', 'windowslive.com', 'yandex.com', 'mynet.com', 'hotmail.com.tr', 'outlook.com.tr', 'yahoo.com.tr', 'msn.com', 'me.com'];
+// "gmai1.corn" → "gmail.com" gibi OCR hatalarını bilinen e-posta sağlayıcısına göre düzelt (en fazla 2 harf farkı)
+function szEmailFix(e){
+  const m = e.replace(/,/g, '.').match(/^(.+)@(.+)$/); if(!m) return e;
+  const d = m[2].replace(/c[o0]rn$|c[o0]m$|c0m$/, 'com').replace(/\.+/g, '.');
+  if(SZ_DOMAIN.includes(d)) return m[1] + '@' + d;
+  let best = null; SZ_DOMAIN.filter(x => x.length >= 8).forEach(x => { const k = szLev(d, x); if(k <= (x.length >= 10 ? 2 : 1) && (!best || k < best.k)) best = {x, k}; });
+  return m[1] + '@' + (best ? best.x : d);
+}
 function szClean(o){
   const up = t => String(t || '').toLocaleUpperCase('tr').replace(/\s+/g, ' ').trim();
   const r = {};
   r.ad = up(o.ad); r.adres = up(o.adres); r.il = up(o.il); r.semt = up(o.semt);
   const d = String(o.gsm || '').replace(/\D/g, '');
   r.gsm = d.length === 10 ? `(${d.slice(0, 3)})${d.slice(3, 6)} ${d.slice(6)}` : d.length === 11 && d[0] === '0' ? `(${d.slice(1, 4)})${d.slice(4, 7)} ${d.slice(7)}` : String(o.gsm || '').trim();
-  r.email = String(o.email || '').toLowerCase().replace(/\s/g, '');
+  r.email = szEmailFix(String(o.email || '').toLowerCase().replace(/\s/g, ''));
   r.kimlik = String(o.kimlik || '').replace(/\D/g, '');
   r.modelkod = String(o.modelkod || '').toUpperCase().replace(/\s/g, '');
   r.model = up(o.model); r.renk = up(o.renk);
@@ -3155,6 +3197,14 @@ function szCheckAll(){
   const d = String(f.tel || '').replace(/\D/g, ''); if(f.tel && d.length !== 10){ need.push('telefon 10 haneli değil'); szEl('tel').classList.add('bad'); }
   if(f.email && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(f.email)){ need.push('e-posta biçimi hatalı'); szEl('email').classList.add('bad'); } else szEl('email').classList.remove('bad');
   if(!sz.teslim) need.push('teslim tarihi seçilmedi');
+  // okuma şüphesi: engellemez, sarı işaret + ekran görüntüsüyle karşılaştır
+  const kon = [], ch = (k, c, t) => { szEl(k).classList.toggle('chk', !!c); if(c) kon.push(t); };
+  ch('tel', d.length === 10 && d[0] !== '5', 'Telefon 5 ile başlamıyor (cep numarası değilse doğru olabilir).');
+  ch('email', f.email && /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(f.email) && !SZ_DOMAIN.includes(f.email.split('@')[1]), `E-posta alan adı (${esc((f.email || '').split('@')[1] || '')}) bilinen sağlayıcılardan değil; harfleri kontrol et.`);
+  ch('ad', /\d|(^|\s)\S(\s|$)/.test(szUp(f.ad)), 'Ad soyadda rakam ya da tek harf var; kontrol et.');
+  ch('il', f.il && !SZ_ILCE[szUp(f.il)], 'İl, Türkiye illeri listesinde yok; kontrol et.');
+  ch('semt', f.semt && SZ_ILCE[szUp(f.il)] && !SZ_ILCE[szUp(f.il)].includes(szUp(f.semt)), `İlçe, ${esc(szUp(f.il))} ilçeleri arasında yok; kontrol et.`);
+  szEl('kontrol').innerHTML = kon.map(t => `<div class="sz-warn y">⚠ ${t}</div>`).join('');
   szEl('need').classList.toggle('hidden', !need.length);
   szEl('need').textContent = need.length ? 'Eksik: ' + need.join(', ') + '.' : '';
   szEl('dl').disabled = !!need.length; szEl('dl').style.opacity = need.length ? .5 : 1;

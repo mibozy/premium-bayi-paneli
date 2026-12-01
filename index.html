@@ -684,6 +684,26 @@
   .sek-kap{position:relative;max-width:100%;max-height:100%;touch-action:none;user-select:none;} .sek-kap img{display:block;max-width:100%;max-height:calc(100vh - 120px);}
   .sek-r{position:absolute;border:2px solid #ff8a3d;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;touch-action:none;}
   .sek-r i{position:absolute;width:22px;height:22px;background:#ff8a3d;border:2px solid #fff;border-radius:50%;} .sek-r i[data-c="nw"]{left:-12px;top:-12px;cursor:nwse-resize;} .sek-r i[data-c="ne"]{right:-12px;top:-12px;cursor:nesw-resize;} .sek-r i[data-c="sw"]{left:-12px;bottom:-12px;cursor:nesw-resize;} .sek-r i[data-c="se"]{right:-12px;bottom:-12px;cursor:nwse-resize;}
+
+  /* ---- Hızlı Yazdır ---- */
+  .hy-drop{border:2px dashed color-mix(in srgb,var(--g2) 55%,var(--line));border-radius:18px;padding:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--g2) 6%,transparent);transition:background .15s;}
+  .hy-drop.on{background:color-mix(in srgb,var(--g2) 18%,transparent);}
+  .hy-drop-t b{display:block;font-size:16px;} .hy-drop-t span{font-size:12.5px;color:var(--steel-dim);}
+  .hy-drop kbd{font:inherit;font-weight:800;padding:1px 6px;border:1px solid var(--line);border-radius:5px;}
+  .hy-drop-b{display:flex;gap:8px;flex-wrap:wrap;} .hy-drop-b .ht-btn{margin:0;}
+  .hy-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 10px;} .hy-top .primary-btn{width:auto;margin:0;padding:11px 18px;} .hy-top .ht-btn{margin:0;}
+  #hy-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-items:start;}
+  .hy-pg{border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--card);}
+  .hy-pgbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;} .hy-pgbar b{flex:1;font-size:13.5px;}
+  .hy-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  .hy-seg button{border:0;background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:700;padding:6px 10px;cursor:pointer;}
+  .hy-seg button.sel{background:linear-gradient(135deg,var(--g1),var(--g2));color:#1a1204;}
+  .hy-a4{display:grid;gap:4%;padding:5%;background:#fff;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.2);aspect-ratio:210/297;width:100%;margin:0 auto;}
+  .hy-a4.y{aspect-ratio:297/210;}
+  .hy-cell{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;outline:1px dashed #d5d9e0;}
+  .hy-cell img{max-width:100%;max-height:100%;object-fit:contain;display:block;}
+  .hy-tools{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;gap:2px;background:rgba(10,12,17,.82);border-radius:999px;padding:3px;opacity:.92;}
+  .hy-tools button{border:0;background:transparent;color:#fff;font-size:13px;width:28px;height:26px;border-radius:999px;cursor:pointer;} .hy-tools button:hover{background:rgba(255,255,255,.15);} .hy-tools button:disabled{opacity:.3;}
 </style>
 </head>
 <body>
@@ -901,6 +921,22 @@
     <div class="sz-acts" style="margin-top:0;"><button type="button" class="ht-btn" id="se-wa">Form linkini WhatsApp'ta gönder</button><button type="button" class="ht-btn" id="se-copy">Linki kopyala</button><button type="button" class="ht-btn" id="se-new">Formu burada aç</button></div>
     <div class="sub" id="se-info" style="margin:10px 0;"></div>
     <div id="se-list"></div>
+  </div>
+
+  <!-- ============ HIZLI YAZDIR ============ -->
+  <div id="hizliView" class="hidden">
+    <div class="back-row">
+      <button class="back-btn" data-nav="home">‹</button>
+      <div class="view-title">Hızlı Yazdır</div>
+    </div>
+    <div class="hy-drop" id="hy-drop">
+      <div class="hy-drop-t"><b>Ekran görüntüsünü yapıştır</b><span>Bilgisayarda <kbd>Ctrl</kbd>+<kbd>V</kbd> ya da sürükle-bırak · telefonda düğmeler</span></div>
+      <div class="hy-drop-b"><button type="button" class="ht-btn" id="hy-pano">📋 Panodan yapıştır</button><button type="button" class="ht-btn" id="hy-sec">🖼 Görüntü seç</button></div>
+      <input type="file" id="hy-file" accept="image/*" multiple class="hidden">
+    </div>
+    <div class="hy-top"><span class="sub" id="hy-info"></span><span class="pv-sp"></span><button type="button" class="ht-btn warn hidden" id="hy-temizle">Hepsini temizle</button><button type="button" class="primary-btn" id="hy-yaz" disabled>🖨 Tümünü yazdır</button></div>
+    <div id="hy-list"></div>
+    <div class="sub" style="margin-top:10px;">Görüntüler sadece bu cihazda saklanır, buluta gönderilmez. Yazdırma ekranından "PDF olarak kaydet" de seçebilirsin.</div>
   </div>
 
   <!-- ============ İSKONTO HESAPLAMA ============ -->
@@ -1619,7 +1655,7 @@ async function copyText(text){
 /* ============================================================
    ROUTER
    ============================================================ */
-const VIEWS = ['homeView','raporView','sayacView','satisView','maliyetView','teknikView','notlarView','kampanyaView','yenisatisView','kullaniciView','sozlesmeView','odemeView','iskontoView','kodView','testView','evrakView','leadView','aksesuarView','sepetView'];
+const VIEWS = ['homeView','raporView','sayacView','satisView','maliyetView','teknikView','notlarView','kampanyaView','yenisatisView','kullaniciView','sozlesmeView','odemeView','iskontoView','kodView','testView','evrakView','hizliView','leadView','aksesuarView','sepetView'];
 function showView(name){
   VIEWS.forEach(v => document.getElementById(v).classList.toggle('hidden', v !== name + 'View'));
   const vel = document.getElementById(name + 'View'); vel.classList.remove('view-in'); void vel.offsetWidth; vel.classList.add('view-in');
@@ -1634,6 +1670,7 @@ document.querySelectorAll('[data-nav]').forEach(btn => {
 });
 
 const TILE_ICONS = {
+  yazdir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
   aksesuar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
   lead: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>',
   test: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M15 6h3l-3.5 11H9l-2-6h6"/><path d="M8 6h3"/></svg>',
@@ -1744,6 +1781,7 @@ function renderHomeTiles(){
     {id:'lead', cls:'sky', name:'Lead Ekle', icon:TILE_ICONS.lead, stat: 'Görüşülen müşteriyi tabloya ekle'},
     {id:'test', cls:'lime', name:'Test Sürüşleri', icon:TILE_ICONS.test, badge: tsYeni, stat: tsYeni ? `<b>${tsYeni}</b> yeni başvuru` : 'Başvurular · sözleşme · ehliyet'},
     {id:'evrak', cls:'teal', name:'Satış Evrakları', icon:TILE_ICONS.sozlesme, badge: seYeni, stat: seYeni ? `<b>${seYeni}</b> yeni başvuru` : 'Müşteri formu · kimlik · e-tebligat'},
+    {id:'hizli', cls:'blue', name:'Hızlı Yazdır', icon:TILE_ICONS.yazdir, stat: 'Ekran görüntüsü → A4'},
     {id:'iskonto', cls:'amber', name:'İskonto Hesaplama', icon:TILE_ICONS.iskonto, stat: 'İndirimli · normal fiyat · oran'},
     {id:'kod', cls:'sky', name:'Kod Düzeltici', icon:TILE_ICONS.kod, stat: 'Stok kodundan tireyi kaldır'},
   ];
@@ -1777,6 +1815,7 @@ function renderHomeTiles(){
       if(id === 'iskonto') isRender();
       if(id === 'test') tsOpenList();
       if(id === 'evrak') seOpenList();
+      if(id === 'hizli') hyOpen();
       if(id === 'lead') ldOpen();
       if(id === 'aksesuar') aksOpen();
       if(id === 'kod') setTimeout(() => { try{ document.getElementById('kd-in').focus(); }catch(e){} }, 50);
@@ -2627,7 +2666,7 @@ function setMode(m){
   document.querySelectorAll('.vt').forEach(b => b.textContent = m === 'desktop' ? 'Mobil görünüm' : 'Masaüstü görünüm');
 }
 function renderSide(){
-  const nav = [['home', 'Ana Sayfa', HOME_ICON], ['rapor', 'R25 Talep Raporu', TILE_ICONS.rapor], ['sayac', 'Günlük Sayaç', TILE_ICONS.sayac], ['notlar', 'Günlük Notlar', TILE_ICONS.notlar], ['satis', 'Satış Checklist', TILE_ICONS.satis], ['yenisatis', 'Yeni Satış', TILE_ICONS.yenisatis], ['maliyet', 'Maliyet Hesaplama', TILE_ICONS.maliyet], ['kampanya', 'Kampanyalar', TILE_ICONS.kampanya], ['teknik', 'Teknik Bilgiler', TILE_ICONS.teknik], ['aksesuar', 'Aksesuar & Setler', TILE_ICONS.aksesuar], ['lead', 'Lead Ekle', TILE_ICONS.lead], ['test', 'Test Sürüşleri', TILE_ICONS.test], ['evrak', 'Satış Evrakları', TILE_ICONS.sozlesme], ['iskonto', 'İskonto Hesaplama', TILE_ICONS.iskonto], ['kod', 'Kod Düzeltici', TILE_ICONS.kod]];
+  const nav = [['home', 'Ana Sayfa', HOME_ICON], ['rapor', 'R25 Talep Raporu', TILE_ICONS.rapor], ['sayac', 'Günlük Sayaç', TILE_ICONS.sayac], ['notlar', 'Günlük Notlar', TILE_ICONS.notlar], ['satis', 'Satış Checklist', TILE_ICONS.satis], ['yenisatis', 'Yeni Satış', TILE_ICONS.yenisatis], ['maliyet', 'Maliyet Hesaplama', TILE_ICONS.maliyet], ['kampanya', 'Kampanyalar', TILE_ICONS.kampanya], ['teknik', 'Teknik Bilgiler', TILE_ICONS.teknik], ['aksesuar', 'Aksesuar & Setler', TILE_ICONS.aksesuar], ['lead', 'Lead Ekle', TILE_ICONS.lead], ['test', 'Test Sürüşleri', TILE_ICONS.test], ['evrak', 'Satış Evrakları', TILE_ICONS.sozlesme], ['hizli', 'Hızlı Yazdır', TILE_ICONS.yazdir], ['iskonto', 'İskonto Hesaplama', TILE_ICONS.iskonto], ['kod', 'Kod Düzeltici', TILE_ICONS.kod]];
   const box = document.getElementById('sideNav');
   if(clAdmin()) nav.push(['kullanici', 'Kullanıcılar', TILE_ICONS.kullanici]);
   nav.splice(1, nav.length - 1, ...byHomeOrder(nav.slice(1), n => n[0]));
@@ -4472,11 +4511,11 @@ async function seKucuk(r, k){
   try{ const j = await seIslenmis(r, k, 700), el = document.getElementById('sei-' + k); if(!el) return; if(el.src.startsWith('blob:')) URL.revokeObjectURL(el.src); el.src = URL.createObjectURL(j.blob); }catch(e){}
 }
 // Kırpma: köşelerden ya da ortadan sürükle; oranlar (0..1) döndürülmüş görüntüye göre saklanır
-async function seKirpAc(r, k, sonra){
-  const ay = (r.ayar || {})[k] || {}, j = await tsJpeg(await seDosya(r, k), ay.rot || 0, 1400), url = URL.createObjectURL(j.blob);
+// Kırpma ekranı: köşelerden ya da ortadan sürükle; oranlar (0..1) gösterilen görüntüye göre
+function kirpAc(url, baslik, kirp){ return new Promise(sonuc => {
   const o = document.getElementById('seKirp'); o.classList.remove('hidden');
-  let [x, y, w, h] = ay.kirp || [0.05, 0.05, 0.9, 0.9];
-  o.innerHTML = `<div class="sek-bar"><b>${SE_DOSYA[k]} · kırp</b><span class="pv-sp"></span><button class="ht-btn" id="sek-sifir">Tamamı</button><button class="ht-btn" id="sek-x">Vazgeç</button><button class="primary-btn" id="sek-ok">Kaydet</button></div>
+  let [x, y, w, h] = kirp || [0.05, 0.05, 0.9, 0.9];
+  o.innerHTML = `<div class="sek-bar"><b>${esc(baslik)} · kırp</b><span class="pv-sp"></span><button class="ht-btn" id="sek-sifir">Tamamı</button><button class="ht-btn" id="sek-x">Vazgeç</button><button class="primary-btn" id="sek-ok">Kaydet</button></div>
     <div class="sek-alan"><div class="sek-kap" id="sek-kap"><img src="${url}" alt="" draggable="false"><div class="sek-r" id="sek-r">${['nw', 'ne', 'sw', 'se'].map(c => `<i data-c="${c}"></i>`).join('')}</div></div></div>
     <div class="sub" style="text-align:center;padding:6px;">Kutuyu köşelerinden ya da ortasından sürükleyerek ayarla.</div>`;
   const kap = document.getElementById('sek-kap'), rk = document.getElementById('sek-r');
@@ -4492,18 +4531,167 @@ async function seKirpAc(r, k, sonra){
       x = x1; y = y1; w = x2 - x1; h = y2 - y1; }
     ciz(); });
   rk.addEventListener('pointerup', () => { drag = null; });
-  const kapat = () => { o.classList.add('hidden'); o.innerHTML = ''; URL.revokeObjectURL(url); };
-  document.getElementById('sek-x').addEventListener('click', kapat);
+  const kapat = v => { o.classList.add('hidden'); o.innerHTML = ''; sonuc(v); };
+  document.getElementById('sek-x').addEventListener('click', () => kapat(undefined));
   document.getElementById('sek-sifir').addEventListener('click', () => { x = 0; y = 0; w = 1; h = 1; ciz(); });
   document.getElementById('sek-ok').addEventListener('click', () => {
-    const a = {...(r.ayar || {})}, full = x <= 0.001 && y <= 0.001 && w >= 0.999 && h >= 0.999;
-    a[k] = {rot: ay.rot || 0, ...(full ? {} : {kirp: [x, y, w, h].map(v => Math.round(v * 10000) / 10000)})};
-    seKaydet(r, {ayar: a}); kapat(); sonra();
+    const full = x <= 0.001 && y <= 0.001 && w >= 0.999 && h >= 0.999;
+    kapat(full ? null : [x, y, w, h].map(v => Math.round(v * 10000) / 10000));
   });
+}); }
+async function seKirpAc(r, k, sonra){
+  const ay = (r.ayar || {})[k] || {}, j = await tsJpeg(await seDosya(r, k), ay.rot || 0, 1400), url = URL.createObjectURL(j.blob);
+  const res = await kirpAc(url, SE_DOSYA[k], ay.kirp); URL.revokeObjectURL(url);
+  if(res === undefined) return;
+  const a = {...(r.ayar || {})}; a[k] = {rot: ay.rot || 0, ...(res ? {kirp: res} : {})};
+  seKaydet(r, {ayar: a}); sonra();
 }
 document.getElementById('se-wa').addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent('Merhaba, satış işlemleriniz için gerekli bilgi ve evrakları bu formdan adım adım iletebilirsiniz: ' + seLink()), '_blank'));
 document.getElementById('se-copy').addEventListener('click', () => kdCopy(seLink()));
 document.getElementById('se-new').addEventListener('click', () => seFormOpen(false));
+
+/* ================= HIZLI YAZDIR (ekran görüntüsü yapıştır → A4: döndür, kırp, sırala, toplu yazdır) =================
+   Görüntüler sadece bu cihazda (IndexedDB) saklanır; buluta gitmez. */
+var hy = {sayfa: [], img: {}, url: {}}, hyDb = null;
+const HY_DUZEN = {1: '1 görüntü', 2: '2 görüntü', 4: '4 görüntü'};
+function hyIdb(){
+  if(hyDb) return hyDb;
+  hyDb = new Promise((ok, no) => { const q = indexedDB.open('bayi-hizli-yazdir', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+  return hyDb;
+}
+async function hyIdbOp(mode, fn){ const db = await hyIdb(); return new Promise((ok, no) => { const t = db.transaction('k', mode), st = t.objectStore('k'), r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); }
+const hyGet = k => hyIdbOp('readonly', st => st.get(k));
+const hyPut = (k, v) => hyIdbOp('readwrite', st => { st.put(v, k); });
+const hyDel = k => hyIdbOp('readwrite', st => { st.delete(k); });
+// sayfa düzeni + görüntü ayarları (blob'lar ayrı anahtarlarda)
+function hyMetaKaydet(){ hyPut('meta', {sayfa: hy.sayfa, img: Object.fromEntries(Object.entries(hy.img).map(([id, x]) => [id, {rot: x.rot, kirp: x.kirp || null}]))}).catch(() => {}); }
+async function hyYukle(){
+  try{ const m = await hyGet('meta'); if(!m) return;
+    hy.sayfa = m.sayfa || [];
+    for(const id of hy.sayfa.flatMap(s => s.imgs)){ const b = await hyGet('b:' + id); if(b) hy.img[id] = {blob: b, ...(m.img[id] || {rot: 0})}; }
+    hy.sayfa.forEach(s => { s.imgs = s.imgs.filter(id => hy.img[id]); });
+  }catch(e){}
+}
+// döndür + kırp uygulanmış görüntü (PNG: yazılar net kalsın)
+async function hyIsle(id, max){
+  const x = hy.img[id], im = await tsBitmap(x.blob);
+  let w = im.width, h = im.height; const k = Math.min(1, (max || 3000) / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+  const r = ((x.rot || 0) % 360 + 360) % 360, sw = r % 180 ? h : w, sh = r % 180 ? w : h;
+  const c = document.createElement('canvas'); c.width = sw; c.height = sh;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, sw, sh); g.translate(sw / 2, sh / 2); g.rotate(r * Math.PI / 180); g.drawImage(im, -w / 2, -h / 2, w, h);
+  if(!x.kirp) return new Promise(ok => c.toBlob(ok, 'image/png'));
+  const [kx, ky, kw, kh] = x.kirp, d = document.createElement('canvas'); d.width = Math.max(1, Math.round(kw * sw)); d.height = Math.max(1, Math.round(kh * sh));
+  d.getContext('2d').drawImage(c, kx * sw, ky * sh, kw * sw, kh * sh, 0, 0, d.width, d.height);
+  return new Promise(ok => d.toBlob(ok, 'image/png'));
+}
+async function hyEkle(dosyalar){
+  const resimler = [...dosyalar].filter(f => f && /^image\//.test(f.type));
+  if(!resimler.length){ showToast('Panoda / seçimde görüntü yok', 2500); return; }
+  for(const f of resimler){
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    hy.img[id] = {blob: f, rot: 0, kirp: null};
+    let son = hy.sayfa[hy.sayfa.length - 1];
+    if(!son || son.imgs.length >= son.duzen) hy.sayfa.push(son = {yon: son ? son.yon : 'd', duzen: son ? son.duzen : 1, imgs: []});
+    son.imgs.push(id);
+    await hyPut('b:' + id, f).catch(() => {});
+  }
+  hyMetaKaydet(); hyRender(); showToast(resimler.length + ' görüntü eklendi', 1600);
+}
+async function hyPanodan(){
+  try{
+    const items = await navigator.clipboard.read(), fl = [];
+    for(const it of items){ const t = it.types.find(x => x.startsWith('image/')); if(t) fl.push(new File([await it.getType(t)], 'pano.' + t.split('/')[1], {type: t})); }
+    hyEkle(fl);
+  }catch(e){ showToast('Panoya erişilemedi. Bilgisayarda Ctrl+V ile yapıştır, telefonda "Görüntü seç"i kullan.', 4000); }
+}
+async function hyKucuk(id){
+  if(hy.url[id]) return hy.url[id];
+  return hy.url[id] = URL.createObjectURL(await hyIsle(id, 900));
+}
+function hyUrlSil(id){ if(hy.url[id]){ URL.revokeObjectURL(hy.url[id]); delete hy.url[id]; } }
+// sayfa içi hücre yerleşimi: [sütun, satır]
+const hyIzgara = s => s.duzen === 4 ? [2, 2] : s.duzen === 2 ? (s.yon === 'y' ? [2, 1] : [1, 2]) : [1, 1];
+async function hyRender(){
+  const box = document.getElementById('hy-list'), n = hy.sayfa.reduce((a, s) => a + s.imgs.length, 0);
+  hy.sayfa = hy.sayfa.filter(s => s.imgs.length);
+  document.getElementById('hy-info').textContent = n ? `${n} görüntü · ${hy.sayfa.length} A4 sayfa` : '';
+  document.getElementById('hy-yaz').disabled = !n; document.getElementById('hy-temizle').classList.toggle('hidden', !n);
+  if(!n){ box.innerHTML = '<div class="empty-state">Henüz görüntü yok.</div>'; return; }
+  box.innerHTML = hy.sayfa.map((s, si) => { const [c, r] = hyIzgara(s);
+    return `<div class="hy-pg">
+      <div class="hy-pgbar"><b>Sayfa ${si + 1}</b>
+        <div class="hy-seg">${[['d', 'Dikey'], ['y', 'Yatay']].map(([k, l]) => `<button type="button" class="${s.yon === k ? 'sel' : ''}" data-yon="${si}:${k}">${l}</button>`).join('')}</div>
+        <div class="hy-seg">${[1, 2, 4].map(k => `<button type="button" class="${s.duzen === k ? 'sel' : ''}" data-duz="${si}:${k}" title="${HY_DUZEN[k]}">${k}</button>`).join('')}</div></div>
+      <div class="hy-a4 ${s.yon}" style="grid-template-columns:repeat(${c},1fr);grid-template-rows:repeat(${r},1fr);">${s.imgs.map((id, ii) => `<div class="hy-cell" data-id="${id}"><img alt="" id="hyi-${id}">
+        <div class="hy-tools"><button type="button" data-a="rot" title="Döndür">↻</button><button type="button" data-a="kirp" title="Kırp">✂</button><button type="button" data-a="geri" title="Öne al" ${si || ii ? '' : 'disabled'}>‹</button><button type="button" data-a="ileri" title="Arkaya al">›</button><button type="button" data-a="sil" title="Sil">🗑</button></div></div>`).join('')}</div></div>`; }).join('');
+  box.querySelectorAll('[data-yon]').forEach(b => b.addEventListener('click', () => { const [i, k] = b.dataset.yon.split(':'); hy.sayfa[+i].yon = k; hyMetaKaydet(); hyRender(); }));
+  box.querySelectorAll('[data-duz]').forEach(b => b.addEventListener('click', () => { const [i, k] = b.dataset.duz.split(':'); hyDuzen(+i, +k); }));
+  box.querySelectorAll('.hy-cell [data-a]').forEach(b => b.addEventListener('click', () => hyIslem(b.closest('.hy-cell').dataset.id, b.dataset.a, b)));
+  for(const s of hy.sayfa) for(const id of s.imgs){ const el = document.getElementById('hyi-' + id); if(el) el.src = await hyKucuk(id); }
+}
+// sayfa düzeni değişince görüntüler sırayı koruyarak sayfalara yeniden dağılır
+function hyDuzen(si, k){
+  const sira = hy.sayfa.flatMap(s => s.imgs), once = hy.sayfa.slice(0, si), bas = once.reduce((a, s) => a + s.imgs.length, 0), yon = hy.sayfa[si].yon;
+  const kalan = sira.slice(bas), yeni = [];
+  for(let i = 0; i < kalan.length; i += k) yeni.push({yon, duzen: k, imgs: kalan.slice(i, i + k)});
+  hy.sayfa = once.concat(yeni); hyMetaKaydet(); hyRender();
+}
+async function hyIslem(id, a, btn){
+  const sira = hy.sayfa.flatMap(s => s.imgs), i = sira.indexOf(id);
+  if(a === 'rot'){ hy.img[id].rot = ((hy.img[id].rot || 0) + 90) % 360; hy.img[id].kirp = null; hyUrlSil(id); }
+  if(a === 'kirp'){   // kırpma, döndürülmüş ama kırpılmamış görüntü üzerinde yapılır
+    const x = hy.img[id], eski = x.kirp; x.kirp = null;
+    const tam = URL.createObjectURL(await hyIsle(id, 1600)); x.kirp = eski;
+    const res = await kirpAc(tam, 'Görüntü', eski); URL.revokeObjectURL(tam);
+    if(res === undefined) return;
+    x.kirp = res; hyUrlSil(id);
+  }
+  if(a === 'sil'){ hy.sayfa.forEach(s => { s.imgs = s.imgs.filter(z => z !== id); }); delete hy.img[id]; hyUrlSil(id); hyDel('b:' + id).catch(() => {}); }
+  if(a === 'geri' || a === 'ileri'){
+    const j = a === 'geri' ? i - 1 : i + 1; if(j < 0 || j >= sira.length) return;
+    [sira[i], sira[j]] = [sira[j], sira[i]]; let p = 0; hy.sayfa.forEach(s => { s.imgs = sira.slice(p, p + s.imgs.length); p += s.imgs.length; });
+  }
+  hyMetaKaydet(); hyRender();
+}
+async function hyYazdir(){
+  const btn = document.getElementById('hy-yaz'); btn.disabled = true; const eski = btn.textContent; btn.textContent = 'Hazırlanıyor…';
+  try{
+    const pages = [];
+    for(const s of hy.sayfa){ const [c, r] = hyIzgara(s), imgs = [];
+      for(const id of s.imgs) imgs.push(await seB64(await hyIsle(id, 3000)));
+      pages.push(`<div class="pg ${s.yon}" style="grid-template-columns:repeat(${c},1fr);grid-template-rows:repeat(${r},minmax(0,1fr));">${imgs.map(b => `<div class="c"><img src="data:image/png;base64,${b}" alt=""></div>`).join('')}</div>`); }
+    const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Hızlı Yazdır</title><style>
+      @page{size:A4 portrait;margin:0;} @page yatay{size:A4 landscape;margin:0;}
+      *{box-sizing:border-box;} html,body{margin:0;background:#e9ecef;}
+      .pg{width:210mm;height:297mm;margin:0 auto 8mm;background:#fff;padding:8mm;display:grid;gap:5mm;break-after:page;overflow:hidden;}
+      .pg.y{width:297mm;height:210mm;page:yatay;} .pg:last-child{break-after:auto;}
+      .c{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;}
+      .c img{max-width:100%;max-height:100%;object-fit:contain;display:block;}
+      @media print{html,body{background:#fff;} .pg{margin:0;}}
+    </style></head><body>${pages.join('')}</body></html>`;
+    pvOpen('Hızlı Yazdır · ' + hy.sayfa.length + ' sayfa', {html, dlLabel: 'Kapat', download: pvClose});
+  }catch(e){ showToast('Hazırlanamadı: ' + (e.message || e), 3500); }
+  btn.disabled = false; btn.textContent = eski;
+}
+async function hyOpen(){ if(!hy.yuklendi){ hy.yuklendi = true; await hyYukle(); } hyRender(); }
+document.getElementById('hy-pano').addEventListener('click', hyPanodan);
+document.getElementById('hy-sec').addEventListener('click', () => document.getElementById('hy-file').click());
+document.getElementById('hy-file').addEventListener('change', e => { hyEkle(e.target.files); e.target.value = ''; });
+document.getElementById('hy-yaz').addEventListener('click', hyYazdir);
+document.getElementById('hy-temizle').addEventListener('click', e => arm(e.currentTarget, async () => {
+  Object.keys(hy.img).forEach(id => { hyUrlSil(id); hyDel('b:' + id).catch(() => {}); });
+  hy.img = {}; hy.sayfa = []; hyMetaKaydet(); hyRender(); showToast('Hepsi silindi', 1600);
+}, 'Hepsi silinsin mi? Tekrar dokun'));
+// Ctrl+V: bu ekran açıkken yapıştırılan görüntüler eklenir
+document.addEventListener('paste', e => {
+  if(document.body.dataset.view !== 'hizli') return;
+  const fl = [...(e.clipboardData && e.clipboardData.files || [])]; if(!fl.length) return;
+  e.preventDefault(); hyEkle(fl);
+});
+const hyDrop = document.getElementById('hy-drop');
+hyDrop.addEventListener('dragover', e => { e.preventDefault(); hyDrop.classList.add('on'); });
+hyDrop.addEventListener('dragleave', () => hyDrop.classList.remove('on'));
+hyDrop.addEventListener('drop', e => { e.preventDefault(); hyDrop.classList.remove('on'); hyEkle(e.dataTransfer.files); });
 
 /* ---- test motorları (yönetici) ---- */
 function tsMotorsOpen(){

@@ -637,6 +637,47 @@
   /* ana ekran kutuları: ad ve bilgi daha okunur */
   .tile .tile-name{letter-spacing:-.1px;}
   .tile .tile-stat b{font-weight:800;}
+
+  /* ---- Satış evrakı formu ---- */
+  .se-big{background:linear-gradient(135deg,#ff8a3d,#c8102e);box-shadow:0 8px 24px rgba(200,16,46,.3);margin-top:10px;}
+  .se-prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:16px 0 6px;} .se-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));transition:width .35s;}
+  .se-step{font-size:12px;font-weight:800;color:var(--steel-dim);letter-spacing:.4px;}
+  .se-pane{animation:viewIn .35s cubic-bezier(.2,.8,.2,1);margin-top:6px;}
+  .se-q{font-size:19px;font-weight:800;letter-spacing:-.3px;margin:4px 0 12px;}
+  .se-opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px;margin:0 0 10px;border-radius:16px;border:1.5px solid var(--line);background:var(--asphalt-2);color:inherit;font:inherit;cursor:pointer;}
+  .se-opt .i{font-size:28px;} .se-opt b{display:block;font-size:16px;} .se-opt small{color:var(--steel-dim);font-size:12.5px;}
+  .se-opt.sel,.se-opt:hover{border-color:var(--g2);box-shadow:0 0 0 3px color-mix(in srgb,var(--g2) 20%,transparent);}
+  .se-alt{font-size:11.5px;color:var(--steel-dim);margin:-6px 0 10px 2px;}
+  .se-pre{border:1px dashed color-mix(in srgb,var(--g2) 60%,transparent);border-radius:12px;padding:8px 10px;margin:0 0 12px;font-size:12.5px;}
+  .se-pre-h{font-size:10.5px;font-weight:800;color:var(--steel-dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+  .se-pre div:not(.se-pre-h){display:flex;gap:8px;} .se-pre span{min-width:62px;color:var(--steel-dim);} .se-pre b{font-family:ui-monospace,monospace;letter-spacing:.3px;word-break:break-all;}
+  .se-row{display:flex;gap:8px;align-items:flex-start;} .se-row .field{flex:1;} .se-row .ht-btn{white-space:nowrap;margin:0;padding:11px 12px;}
+  .se-seri{margin:0 0 12px;}
+  .se-up{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 0 10px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;}
+  .se-up.ok{border-style:solid;border-color:#2e9d5b;} .se-up.bad{border-color:#E5484D;}
+  .se-up-i{width:58px;height:42px;flex:none;border-radius:8px;background:var(--asphalt-2);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;} .se-up-i img{width:100%;height:100%;object-fit:cover;}
+  .se-up-t{flex:1;min-width:0;} .se-up-t b{display:block;font-size:14px;} .se-up-t span{display:block;font-size:12px;color:var(--steel-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .se-up-s{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:var(--asphalt-2);} .se-up.ok .se-up-s{background:#2e9d5b;color:#fff;}
+  .se-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;} .se-chips .chip{font:inherit;font-size:13.5px;color:inherit;}
+  .se-ol{padding-left:22px;margin:10px 0;font-size:13.5px;line-height:1.55;} .se-ol li{margin-bottom:4px;}
+  .se-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px;} .se-btns a{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-size:13.5px;padding:12px 8px;margin:0;}
+  .se-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;} .se-nav .primary-btn{width:auto;min-width:150px;margin:0;}
+  @media (max-width:420px){ .se-btns{grid-template-columns:1fr;} }
+  /* ---- ekip: detay ---- */
+  .se-sec{font-weight:800;font-size:14px;margin:14px 0 6px;} .se-sec small{font-weight:600;color:var(--steel-dim);}
+  .se-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;} .se-tags span{padding:4px 10px;border-radius:99px;background:var(--asphalt-2);border:1px solid var(--line);font-size:12px;font-weight:700;}
+  .se-kvr{display:grid;grid-template-columns:118px 1fr 40px;gap:6px;align-items:center;margin-bottom:6px;} .se-kvr span{font-size:12px;color:var(--steel-dim);font-weight:700;} .se-kvr .field{margin:0;padding:9px 10px;font-family:ui-monospace,monospace;font-size:13px;}
+  .se-cp{height:38px;border-radius:10px;border:1px solid var(--line);background:var(--asphalt-2);color:var(--stripe);font-weight:900;cursor:pointer;font-size:15px;} .se-cp:disabled{opacity:.3;}
+  .se-imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
+  .se-im{border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center;} .se-im img{width:100%;height:110px;object-fit:contain;background:#fff;border-radius:8px;}
+  .se-im .n{font-size:11.5px;font-weight:700;margin:4px 0;} .se-im .b{display:flex;gap:4px;justify-content:center;} .se-im .b .ht-btn{margin:0;padding:6px 9px;}
+  .se-docs{display:flex;flex-wrap:wrap;gap:6px;}
+  .se-kirp{position:fixed;inset:0;z-index:120;background:rgba(10,12,17,.96);display:flex;flex-direction:column;}
+  .sek-bar{display:flex;gap:8px;align-items:center;padding:10px 12px;color:#fff;} .sek-bar .primary-btn{width:auto;margin:0;padding:10px 16px;}
+  .sek-alan{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0;}
+  .sek-kap{position:relative;max-width:100%;max-height:100%;touch-action:none;user-select:none;} .sek-kap img{display:block;max-width:100%;max-height:calc(100vh - 120px);}
+  .sek-r{position:absolute;border:2px solid #ff8a3d;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;touch-action:none;}
+  .sek-r i{position:absolute;width:22px;height:22px;background:#ff8a3d;border:2px solid #fff;border-radius:50%;} .sek-r i[data-c="nw"]{left:-12px;top:-12px;cursor:nwse-resize;} .sek-r i[data-c="ne"]{right:-12px;top:-12px;cursor:nesw-resize;} .sek-r i[data-c="sw"]{left:-12px;bottom:-12px;cursor:nesw-resize;} .sek-r i[data-c="se"]{right:-12px;bottom:-12px;cursor:nwse-resize;}
 </style>
 </head>
 <body>
@@ -843,6 +884,17 @@
     <div class="sz-acts" style="margin-top:0;"><button type="button" class="ht-btn" id="ts-wa">Başvuru linkini WhatsApp'ta gönder</button><button type="button" class="ht-btn" id="ts-copy">Linki kopyala</button><button type="button" class="ht-btn" id="ts-new">Formu burada aç</button><button type="button" class="ht-btn adm" id="ts-motors">Test motorları</button></div>
     <div class="sub" id="ts-info" style="margin:10px 0;"></div>
     <div id="ts-list"></div>
+  </div>
+
+  <!-- ============ SATIŞ EVRAKLARI ============ -->
+  <div id="evrakView" class="hidden">
+    <div class="back-row">
+      <button class="back-btn" data-nav="home">‹</button>
+      <div class="view-title">Satış Evrakları</div>
+    </div>
+    <div class="sz-acts" style="margin-top:0;"><button type="button" class="ht-btn" id="se-wa">Form linkini WhatsApp'ta gönder</button><button type="button" class="ht-btn" id="se-copy">Linki kopyala</button><button type="button" class="ht-btn" id="se-new">Formu burada aç</button></div>
+    <div class="sub" id="se-info" style="margin:10px 0;"></div>
+    <div id="se-list"></div>
   </div>
 
   <!-- ============ İSKONTO HESAPLAMA ============ -->
@@ -1137,6 +1189,7 @@
     </div>
     <div class="sub" id="au-load" style="margin-top:14px;"></div>
     <button type="button" class="ts-big" id="au-test">Test Sürüşü Başvurusu<small>Müşteri başvuru formu · giriş gerekmez</small></button>
+    <button type="button" class="ts-big se-big" id="au-evrak">Satış Evrakı Formu<small>Kimlik, iletişim ve şirket evrakları · giriş gerekmez</small></button>
   </div>
 </div>
 <div id="tsForm" class="ts-form hidden">
@@ -1147,6 +1200,16 @@
     <div id="ts-body"></div>
   </div>
 </div>
+<div id="seForm" class="ts-form hidden">
+  <div class="ts-card">
+    <div class="ts-head"><img alt="" id="se-logo"><button type="button" class="ht-btn" id="se-x">Kapat</button></div>
+    <h1 style="margin:6px 0 2px;">Satış <span>Evrakları</span></h1>
+    <div class="sub">Premium Motorlu Araçlar · Adım adım ilerleyin, birkaç dakika sürer.</div>
+    <div id="se-body"></div>
+    <div class="signature" style="margin:18px 0 0;">Made By : İbrahim Boz</div>
+  </div>
+</div>
+<div id="seKirp" class="se-kirp hidden"></div>
 <div class="pv hidden" id="pv">
   <div class="pv-bar"><b id="pv-t"></b><span class="pv-sp"></span><button class="primary-btn" id="pv-print">Yazdır</button><button class="ht-btn" id="pv-dl">İndir</button><button class="ht-btn" id="pv-x">Kapat</button></div>
   <div class="pv-note hidden" id="pv-note"></div>
@@ -1550,7 +1613,7 @@ async function copyText(text){
 /* ============================================================
    ROUTER
    ============================================================ */
-const VIEWS = ['homeView','raporView','sayacView','satisView','maliyetView','teknikView','notlarView','kampanyaView','yenisatisView','kullaniciView','sozlesmeView','odemeView','iskontoView','kodView','testView','leadView','aksesuarView','sepetView'];
+const VIEWS = ['homeView','raporView','sayacView','satisView','maliyetView','teknikView','notlarView','kampanyaView','yenisatisView','kullaniciView','sozlesmeView','odemeView','iskontoView','kodView','testView','evrakView','leadView','aksesuarView','sepetView'];
 function showView(name){
   VIEWS.forEach(v => document.getElementById(v).classList.toggle('hidden', v !== name + 'View'));
   const vel = document.getElementById(name + 'View'); vel.classList.remove('view-in'); void vel.offsetWidth; vel.classList.add('view-in');
@@ -1674,6 +1737,7 @@ function renderHomeTiles(){
     {id:'aksesuar', cls:'amber', name:'Aksesuar & Setler', icon:TILE_ICONS.aksesuar, stat: 'Yamaha · Premium · Motoliz · setler'},
     {id:'lead', cls:'sky', name:'Lead Ekle', icon:TILE_ICONS.lead, stat: 'Görüşülen müşteriyi tabloya ekle'},
     {id:'test', cls:'lime', name:'Test Sürüşleri', icon:TILE_ICONS.test, badge: tsYeni, stat: tsYeni ? `<b>${tsYeni}</b> yeni başvuru` : 'Başvurular · sözleşme · ehliyet'},
+    {id:'evrak', cls:'teal', name:'Satış Evrakları', icon:TILE_ICONS.sozlesme, badge: seYeni, stat: seYeni ? `<b>${seYeni}</b> yeni başvuru` : 'Müşteri formu · kimlik · e-tebligat'},
     {id:'iskonto', cls:'amber', name:'İskonto Hesaplama', icon:TILE_ICONS.iskonto, stat: 'İndirimli · normal fiyat · oran'},
     {id:'kod', cls:'sky', name:'Kod Düzeltici', icon:TILE_ICONS.kod, stat: 'Stok kodundan tireyi kaldır'},
   ];
@@ -1706,6 +1770,7 @@ function renderHomeTiles(){
       if(id === 'teknik') { tkSel = null; tkAdding = false; tkRender(); }
       if(id === 'iskonto') isRender();
       if(id === 'test') tsOpenList();
+      if(id === 'evrak') seOpenList();
       if(id === 'lead') ldOpen();
       if(id === 'aksesuar') aksOpen();
       if(id === 'kod') setTimeout(() => { try{ document.getElementById('kd-in').focus(); }catch(e){} }, 50);
@@ -2556,7 +2621,7 @@ function setMode(m){
   document.querySelectorAll('.vt').forEach(b => b.textContent = m === 'desktop' ? 'Mobil görünüm' : 'Masaüstü görünüm');
 }
 function renderSide(){
-  const nav = [['home', 'Ana Sayfa', HOME_ICON], ['rapor', 'R25 Talep Raporu', TILE_ICONS.rapor], ['sayac', 'Günlük Sayaç', TILE_ICONS.sayac], ['notlar', 'Günlük Notlar', TILE_ICONS.notlar], ['satis', 'Satış Checklist', TILE_ICONS.satis], ['yenisatis', 'Yeni Satış', TILE_ICONS.yenisatis], ['maliyet', 'Maliyet Hesaplama', TILE_ICONS.maliyet], ['kampanya', 'Kampanyalar', TILE_ICONS.kampanya], ['teknik', 'Teknik Bilgiler', TILE_ICONS.teknik], ['aksesuar', 'Aksesuar & Setler', TILE_ICONS.aksesuar], ['lead', 'Lead Ekle', TILE_ICONS.lead], ['test', 'Test Sürüşleri', TILE_ICONS.test], ['iskonto', 'İskonto Hesaplama', TILE_ICONS.iskonto], ['kod', 'Kod Düzeltici', TILE_ICONS.kod]];
+  const nav = [['home', 'Ana Sayfa', HOME_ICON], ['rapor', 'R25 Talep Raporu', TILE_ICONS.rapor], ['sayac', 'Günlük Sayaç', TILE_ICONS.sayac], ['notlar', 'Günlük Notlar', TILE_ICONS.notlar], ['satis', 'Satış Checklist', TILE_ICONS.satis], ['yenisatis', 'Yeni Satış', TILE_ICONS.yenisatis], ['maliyet', 'Maliyet Hesaplama', TILE_ICONS.maliyet], ['kampanya', 'Kampanyalar', TILE_ICONS.kampanya], ['teknik', 'Teknik Bilgiler', TILE_ICONS.teknik], ['aksesuar', 'Aksesuar & Setler', TILE_ICONS.aksesuar], ['lead', 'Lead Ekle', TILE_ICONS.lead], ['test', 'Test Sürüşleri', TILE_ICONS.test], ['evrak', 'Satış Evrakları', TILE_ICONS.sozlesme], ['iskonto', 'İskonto Hesaplama', TILE_ICONS.iskonto], ['kod', 'Kod Düzeltici', TILE_ICONS.kod]];
   const box = document.getElementById('sideNav');
   if(clAdmin()) nav.push(['kullanici', 'Kullanıcılar', TILE_ICONS.kullanici]);
   nav.splice(1, nav.length - 1, ...byHomeOrder(nav.slice(1), n => n[0]));
@@ -4058,6 +4123,382 @@ async function tsDetail(id){
   render();
   document.getElementById('sheetBg').classList.add('open');
 }
+/* ================= SATIŞ EVRAKI (müşteri girişsiz doldurur; ekip panelden görür, kopyalar, kırpar, yazdırır) ================= */
+var seF = null, seAdim = 0, seYeni = 0, seList = null, seBlob = {};
+const seLink = () => location.origin + location.pathname + '#satis-evrak';
+const SE_CARI = 38, SE_ADRES = 33;
+const SE_TUR = {sahis: 'Şahıs', sahis_sirket: 'Şahıs şirketi', sirket: 'Ltd. / A.Ş.'};
+const SE_DOSYA = {kimlik_on: 'Kimlik ön yüz', kimlik_arka: 'Kimlik arka yüz', tebligat: 'E-Tebligat ekran görüntüsü', levha: 'Vergi levhası', sicil: 'Ticaret sicil gazetesi', faaliyet: 'Faaliyet belgesi', imza: 'İmza sirküleri'};
+const SE_GIB = 'https://dijital.gib.gov.tr/portal/login';
+const SE_YT = 'https://www.youtube.com/results?search_query=' + encodeURIComponent('e-tebligat nasıl yapılır');
+// Türkçe büyük harf (İ/I doğru)
+const seUp = t => String(t || '').toLocaleUpperCase('tr');
+// Metni kelime bölmeden n karakterlik iki satıra ayır (Otosoft: Cari Adı + Devamı, Adres Satır 1 + 2)
+function seBol(t, n){
+  t = seUp(t).replace(/\s+/g, ' ').trim(); if(t.length <= n) return [t, ''];
+  let i = t.lastIndexOf(' ', n); if(i <= 0) i = n;
+  return [t.slice(0, i).trim(), t.slice(i).trim()];
+}
+const seTelFmt = d => d ? `(${d.slice(0, 3)})${d.slice(3, 6)} ${d.slice(6, 10)}`.trim() : '';
+const seTarihOk = t => { const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(t || ''); if(!m) return false; const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 && +m[3] > 1900 && d < new Date(); };
+const seSeriOk = s => /^[A-Z]\d{2}[A-Z0-9]\d{5}$/.test(s || '');
+// Kimlik kartı örneği (seri numarasının yeri)
+const SE_KIMLIK_SVG = `<svg viewBox="0 0 340 214" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:420px;display:block;margin:6px auto;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)">
+  <defs><linearGradient id="seKg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e7e9"/><stop offset=".55" stop-color="#e9eef6"/><stop offset="1" stop-color="#f3e2e4"/></linearGradient></defs>
+  <rect width="340" height="214" rx="14" fill="url(#seKg)"/><rect width="340" height="30" rx="14" fill="#c8102e"/><rect y="16" width="340" height="14" fill="#c8102e"/>
+  <text x="170" y="20" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Arial">TÜRKİYE CUMHURİYETİ KİMLİK KARTI</text>
+  <rect x="16" y="44" width="78" height="100" rx="6" fill="#cfd6e0"/><circle cx="55" cy="80" r="17" fill="#aeb8c6"/><path d="M27 138c4-22 52-22 56 0z" fill="#aeb8c6"/>
+  <g font-family="Arial" fill="#5a6270" font-size="7"><text x="108" y="46">T.C. Kimlik No</text><text x="108" y="74">Soyadı</text><text x="108" y="100">Adı</text><text x="108" y="126">Doğum Tarihi</text><text x="200" y="126">Cinsiyet</text><text x="108" y="160">Seri No</text><text x="220" y="160">Son Geçerlilik</text></g>
+  <g font-family="Arial" fill="#1b1d21" font-size="10" font-weight="700"><text x="108" y="58">12345678901</text><text x="108" y="86">ÖRNEK</text><text x="108" y="112">AD</text><text x="108" y="138">01.01.1990</text><text x="200" y="138">E / M</text><text x="220" y="172">01.01.2034</text></g>
+  <rect x="102" y="150" width="96" height="30" rx="6" fill="rgba(255,138,61,.18)" stroke="#ff8a3d" stroke-width="2.5"><animate attributeName="stroke-opacity" values="1;.25;1" dur="1.4s" repeatCount="indefinite"/></rect>
+  <text x="108" y="173" font-family="Arial" fill="#1b1d21" font-size="12" font-weight="800">K82T19057</text>
+  <path d="M150 206 L150 186" stroke="#ff8a3d" stroke-width="3" stroke-linecap="round"/><path d="M143 193 L150 184 L157 193" fill="none" stroke="#ff8a3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+function seYeniForm(){
+  return {tur: '', ad: '', soyad: '', unvan: '', yad: '', ysoyad: '', adres: '', il: '', ilce: '', gsm1: '', gsm2: '', email: '', tc: '', seri: '', dogum: '',
+    vd: '', vno: '', efatura: '', plaka: null, kvkk: false, d: {}};
+}
+const seAdimlar = () => ['tur', 'kisi', 'iletisim', 'kimlik'].concat(seF.tur && seF.tur !== 'sahis' ? ['sirket'] : [], ['tebligat', 'son']);
+function seFormOpen(fromLink){
+  seF = seYeniForm(); seAdim = 0;
+  document.getElementById('seForm').classList.remove('hidden');
+  document.getElementById('se-logo').src = 'data:image/png;base64,' + OD_LOGO;
+  document.body.style.overflow = 'hidden';
+  document.getElementById('se-x').classList.toggle('hidden', !!fromLink && !(sbSess && me && me.active));
+  seRender();
+}
+function seFormClose(){ document.getElementById('seForm').classList.add('hidden'); document.body.style.overflow = ''; if(location.hash === '#satis-evrak') history.replaceState(null, '', location.pathname); }
+// Bir adımın eksiklerini döndür (alan anahtarı → mesaj)
+function seKontrol(a){
+  const f = seF, e = [];
+  const q = (c, k, m) => { if(c) e.push([k, m]); };
+  if(a === 'tur') q(!f.tur, 'tur', 'Müşteri tipini seçin');
+  if(a === 'kisi'){
+    if(f.tur === 'sirket'){
+      q(f.unvan.trim().length < 3, 'unvan', 'Şirket unvanını yazın');
+      q(f.unvan.trim().length >= 3 && seBol(f.unvan, SE_CARI)[1].length > SE_CARI, 'unvan', `Unvan en fazla ${SE_CARI * 2} karakter olabilir`);
+      q(f.yad.trim().length < 2, 'yad', 'Yetkilinin adını yazın'); q(f.ysoyad.trim().length < 2, 'ysoyad', 'Yetkilinin soyadını yazın');
+    }else{
+      q(f.ad.trim().length < 2, 'ad', 'Adınızı yazın'); q(f.soyad.trim().length < 2, 'soyad', 'Soyadınızı yazın');
+      q(seBol(f.ad + ' ' + f.soyad, SE_CARI)[1].length > SE_CARI, 'ad', `Ad soyad en fazla ${SE_CARI * 2} karakter olabilir`);
+    }
+  }
+  if(a === 'iletisim'){
+    q(f.adres.trim().length < 10, 'adres', 'Adres en az 10 karakter olmalı');
+    q(f.adres.trim().length >= 10 && seBol(f.adres, SE_ADRES)[1].length > SE_ADRES, 'adres', `Adres en fazla ${SE_ADRES * 2} karakter olabilir`);
+    q(!f.il, 'il', 'İl seçin'); q(!f.ilce, 'ilce', 'İlçe seçin');
+    q(!/^5\d{9}$/.test(f.gsm1), 'gsm1', 'Cep telefonunu (5XX) ile 10 hane yazın');
+    q(f.gsm2 && !/^\d{10}$/.test(f.gsm2), 'gsm2', 'İkinci telefon 10 hane olmalı');
+    q(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(f.email.trim()), 'email', 'Geçerli bir e-posta adresi yazın');
+  }
+  if(a === 'kimlik'){
+    q(!tsTcOk(f.tc), 'tc', 'T.C. kimlik numarası geçersiz');
+    q(!seSeriOk(f.seri), 'seri', 'Seri numarasını kimlikteki gibi yazın (örn. K82T19057)');
+    q(!seTarihOk(f.dogum), 'dogum', 'Doğum tarihini GG.AA.YYYY olarak yazın');
+    q(!f.d.kimlik_on, 'kimlik_on', 'Kimliğin ön yüzünü yükleyin'); q(!f.d.kimlik_arka, 'kimlik_arka', 'Kimliğin arka yüzünü yükleyin');
+  }
+  if(a === 'sirket'){
+    q(f.vd.trim().length < 2, 'vd', 'Vergi dairesini yazın'); q(!/^\d{10,11}$/.test(f.vno), 'vno', 'Vergi numarası 10 hane olmalı');
+    q(!f.d.levha, 'levha', 'Vergi levhasını yükleyin');
+    if(f.tur === 'sirket'){
+      q(!f.d.sicil, 'sicil', 'Ticaret sicil gazetesini yükleyin'); q(!f.d.faaliyet, 'faaliyet', 'Faaliyet belgesini yükleyin'); q(!f.d.imza, 'imza', 'İmza sirkülerini yükleyin');
+      q(!f.efatura, 'efatura', 'E-Fatura mı e-Arşiv mi seçin');
+    }
+  }
+  if(a === 'tebligat') q(!f.d.tebligat, 'tebligat', 'E-Tebligat ekran görüntüsünü yükleyin');
+  if(a === 'son'){ q(f.plaka === null, 'plaka', 'Özel plaka sorusunu cevaplayın'); q(!f.kvkk, 'kvkk', 'KVKK onayını işaretleyin'); }
+  return e;
+}
+function seRender(){
+  const f = seF, b = document.getElementById('se-body'), ad = seAdimlar(), a = ad[seAdim], sirket = f.tur === 'sirket';
+  const inp = (k, l, o) => { o = o || {};
+    return `<div><div class="fl ${o.opt ? '' : 'ts-req'}">${l}</div><input class="field" data-k="${k}" value="${esc(f[k])}" ${o.attr || ''}>${o.alt ? `<div class="se-alt">${o.alt}</div>` : ''}</div>`; };
+  const yuk = (k, l, img) => { const v = f.d[k];
+    return `<div class="se-up ${v ? 'ok' : ''}" data-up="${k}" data-img="${img ? 1 : ''}"><div class="se-up-i">${v ? (v.url ? `<img src="${v.url}" alt="">` : '📄') : (img ? '📷' : '📎')}</div>
+      <div class="se-up-t"><b>${l}</b><span>${v ? (v.ad || 'Yüklendi') + ' · değiştirmek için dokunun' : img ? 'Fotoğraf çekin ya da seçin' : 'Fotoğraf ya da PDF yükleyin'}</span></div><div class="se-up-s">${v ? '✓' : '+'}</div></div>`; };
+  const onizle = (l1, l2, b1, b2) => `<div class="se-pre"><div class="se-pre-h">Kayıtta böyle görünecek</div><div><span>${b1}</span><b>${esc(l1) || '—'}</b></div>${l2 ? `<div><span>${b2}</span><b>${esc(l2)}</b></div>` : ''}</div>`;
+  let h = '';
+  if(a === 'tur') h = `<div class="se-q">Satın alma kimin adına olacak?</div>
+    ${[['sahis', '👤', 'Şahıs', 'Kendi adıma alıyorum'], ['sahis_sirket', '🏪', 'Şahıs şirketi', 'Şahıs şirketim adına (vergi levhası gerekir)'], ['sirket', '🏢', 'Ltd. / A.Ş.', 'Limited veya anonim şirket adına']].map(([k, i, t, s]) =>
+      `<button type="button" class="se-opt ${f.tur === k ? 'sel' : ''}" data-tur="${k}"><span class="i">${i}</span><span><b>${t}</b><small>${s}</small></span></button>`).join('')}`;
+  if(a === 'kisi'){
+    if(sirket){ const [c1, c2] = seBol(f.unvan, SE_CARI);
+      h = `<div class="se-q">Şirket ve yetkili bilgileri</div>
+        <div><div class="fl ts-req">Şirket unvanı (tam)</div><textarea class="field" data-k="unvan" rows="2" maxlength="${SE_CARI * 2 + 10}">${esc(f.unvan)}</textarea><div class="se-alt">Vergi levhasındaki tam unvanı yazın · ${f.unvan.trim().length}/${SE_CARI * 2}</div></div>
+        <div class="ts-two">${inp('yad', 'Yetkili adı (tam)', {attr: 'autocomplete="given-name"'})}${inp('ysoyad', 'Yetkili soyadı', {attr: 'autocomplete="family-name"'})}</div>
+        ${onizle(c1, c2, 'Cari adı', 'Devamı')}`;
+    }else{ const [c1, c2] = seBol(f.ad + ' ' + f.soyad, SE_CARI);
+      h = `<div class="se-q">Ad soyad</div>
+        <div class="ts-two">${inp('ad', 'Adınız (tüm adlarınız)', {attr: 'autocomplete="given-name"', alt: 'İkinci adınız varsa onu da yazın'})}${inp('soyad', 'Soyadınız', {attr: 'autocomplete="family-name"'})}</div>
+        ${onizle(c1, c2, 'Cari adı', 'Devamı')}`;
+    }
+  }
+  if(a === 'iletisim'){ const il = (TS_ILLER.find(x => x[0] === f.il) || [null, []])[1], [a1, a2] = seBol(f.adres, SE_ADRES);
+    h = `<div class="se-q">${sirket ? 'Şirket adresi ve iletişim' : 'Adres ve iletişim'}</div>
+      <div><div class="fl ts-req">Açık adres</div><textarea class="field" data-k="adres" rows="2" maxlength="${SE_ADRES * 2 + 10}" placeholder="MAHALLE, CADDE / SOKAK, BİNA NO, DAİRE NO">${esc(f.adres)}</textarea><div class="se-alt">İl ve ilçe hariç · ${f.adres.trim().length}/${SE_ADRES * 2}</div></div>
+      ${onizle(a1, a2, 'Adres 1', 'Adres 2')}
+      <div class="ts-two"><div><div class="fl ts-req">İl</div><select class="field" data-k="il"><option value="">Seçin</option>${TS_ILLER.map(x => `<option ${f.il === x[0] ? 'selected' : ''}>${x[0]}</option>`).join('')}</select></div>
+        <div><div class="fl ts-req">İlçe</div><select class="field" data-k="ilce" ${f.il ? '' : 'disabled'}><option value="">${f.il ? 'Seçin' : 'Önce il'}</option>${il.slice().sort((x, y) => x.localeCompare(y, 'tr')).map(x => `<option ${f.ilce === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
+      <div class="ts-two">${inp('gsm1', 'Cep telefonu', {attr: 'inputmode="numeric" placeholder="(5XX)XXX XXXX" autocomplete="tel-national"'})}${inp('gsm2', 'İkinci telefon', {opt: 1, attr: 'inputmode="numeric" placeholder="(isteğe bağlı)"'})}</div>
+      ${inp('email', 'E-posta', {attr: 'type="email" inputmode="email" autocomplete="email" autocapitalize="off"'})}`;
+  }
+  if(a === 'kimlik') h = `<div class="se-q">${sirket ? 'Yetkilinin kimlik bilgileri' : 'Kimlik bilgileri'}</div>
+      ${inp('tc', 'T.C. Kimlik No', {attr: 'inputmode="numeric" maxlength="11" autocomplete="off"'})}
+      <div><div class="fl ts-req">Kimlik seri no</div><div class="se-row"><input class="field" data-k="seri" value="${esc(f.seri)}" maxlength="9" placeholder="K82T19057" autocomplete="off" style="font-family:ui-monospace,monospace;letter-spacing:1px;"><button type="button" class="ht-btn" id="se-seri-nerede">Nerede yazıyor?</button></div>
+        <div class="se-seri hidden" id="se-seri-ornek">${SE_KIMLIK_SVG}<div class="se-alt" style="text-align:center;">Seri no, kimliğin <b>ön yüzünde</b> "Seri No" yazan yerdedir (örnekteki gibi 9 karakter).</div></div></div>
+      ${inp('dogum', 'Doğum tarihi', {attr: 'inputmode="numeric" maxlength="10" placeholder="GG.AA.YYYY" autocomplete="bday"'})}
+      <div class="fl ts-req" style="margin-top:6px;">Kimlik fotoğrafları</div>${yuk('kimlik_on', 'Kimlik · ön yüz', 1)}${yuk('kimlik_arka', 'Kimlik · arka yüz', 1)}`;
+  if(a === 'sirket') h = `<div class="se-q">Şirket evrakları</div>
+      <div class="ts-two">${inp('vd', 'Vergi dairesi')}${inp('vno', 'Vergi numarası', {attr: 'inputmode="numeric" maxlength="11"'})}</div>
+      ${yuk('levha', 'Vergi levhası')}${sirket ? yuk('sicil', 'Ticaret sicil gazetesi') + yuk('faaliyet', 'Faaliyet belgesi') + yuk('imza', 'İmza sirküleri') +
+        `<div class="fl ts-req" style="margin-top:8px;">Şirketiniz hangisinin mükellefi?</div><div class="se-chips">${[['e-fatura', 'E-Fatura mükellefi'], ['e-arsiv', 'E-Arşiv']].map(([k, l]) => `<button type="button" class="chip ${f.efatura === k ? 'sel' : ''}" data-ef="${k}">${l}</button>`).join('')}</div>` : ''}`;
+  if(a === 'tebligat') h = `<div class="se-q">E-Tebligat aktivasyonu</div>
+      <div class="ts-info">Araç kaydı için e-tebligat adresinizin açık olması zorunludur. ${sirket || f.tur === 'sahis_sirket' ? '<br><b>Şirket adına:</b> e-tebligat için şirket bilgileri (vergi numarası ve yetkili e-Devlet girişi) gerekir.' : ''}</div>
+      <ol class="se-ol"><li><b>Dijital Vergi Dairesi</b>'ne girin (aşağıdaki düğme yeni sekmede açar).</li><li>Sayfanın sol altındaki <b>E-DEVLET</b> ile giriş seçin.</li><li>E-Devlet şifrenizle giriş yapın.</li><li>Telefon güncellemesi için telefon numaranızı girin.</li><li>Gelen <b>ilk SMS</b> onayını girin.</li><li>E-Tebligat <b>"Aktivasyon Yap"</b> alanına basın.</li><li>İletişim bilgilerine <b>telefon</b> ve <b>e-posta</b> girip <b>KAYDET</b>'e basın.</li><li><b>"E-Tebligat Sistemi Taahhütname Metni"</b>nde ONAY'a basın.</li><li><b>İkinci SMS</b>'te "ONAYLA"ya basın.</li><li>Hepsi bu kadar. Aktivasyon tamamlanan ekranın <b>ekran görüntüsünü</b> alıp aşağıya yükleyin.</li></ol>
+      <div class="se-btns"><a class="primary-btn" href="${SE_GIB}" target="_blank" rel="noopener" id="se-gib">Dijital Vergi Dairesi'ni aç ↗</a><a class="primary-btn pv-sec" href="${SE_YT}" target="_blank" rel="noopener" id="se-yt">▶ Nasıl yapılır? (video)</a></div>
+      ${yuk('tebligat', 'E-Tebligat ekran görüntüsü', 1)}`;
+  if(a === 'son') h = `<div class="se-q">Plaka</div>
+      <div class="ts-info">Bayi, ${sirket ? 'şirketin' : 'kişinin'} ikametgâh iline göre (ör. Ankara için <b>06</b>) sistem üzerinden <b>sıradan, rastgele</b> plaka tahsisi yapar.<br><b>Özel plaka</b> isterseniz işlemi Emniyet'e giderek kendiniz yapmanız gerekir; bayinin bu konuda yetkisi yoktur.</div>
+      <div class="fl ts-req">Özel plaka istiyor musunuz?</div>
+      <div class="se-chips">${[[false, 'Hayır, sıradan plaka yeterli'], [true, 'Evet, özel plaka istiyorum']].map(([k, l]) => `<button type="button" class="chip ${f.plaka === k ? 'sel' : ''}" data-pl="${k}">${l}</button>`).join('')}</div>
+      ${f.plaka === true ? '<div class="se-alt" style="margin-top:6px;">Not: Özel plakayı Emniyet\'ten kendiniz almalısınız; aldığınızda satış temsilcinize bildirin.</div>' : ''}
+      <label class="ts-kvkk"><input type="checkbox" id="se-kvkk" ${f.kvkk ? 'checked' : ''}><span>Kimlik, iletişim ve şirket bilgilerimin araç satış işlemlerinin yapılması amacıyla Premium Motorlu Araçlar Ltd. Şti. tarafından 6698 sayılı KVKK kapsamında işlenmesini ve saklanmasını kabul ediyorum.</span></label>`;
+  b.innerHTML = `<div class="se-prog"><i style="width:${Math.round((seAdim + 1) / ad.length * 100)}%"></i></div><div class="se-step">Adım ${seAdim + 1} / ${ad.length}</div>
+    <div class="se-pane">${h}</div><div class="au-err hidden" id="se-err"></div>
+    <div class="se-nav">${seAdim ? '<button type="button" class="ht-btn" id="se-geri">‹ Geri</button>' : '<span></span>'}<button type="button" class="primary-btn" id="se-ileri">${a === 'son' ? 'Gönder' : 'Devam ›'}</button></div>
+    <input type="file" id="se-file" class="hidden">`;
+  seBagla(a);
+}
+function seBagla(a){
+  const f = seF, b = document.getElementById('se-body');
+  b.querySelectorAll('[data-k]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+    const k = el.dataset.k; let v = el.value;
+    if(['tc', 'vno'].includes(k)) v = v.replace(/\D/g, '').slice(0, 11);
+    else if(k === 'gsm1' || k === 'gsm2'){ let d = v.replace(/\D/g, ''); if(d.startsWith('90') && d.length > 10) d = d.slice(2); if(d.startsWith('0')) d = d.slice(1); d = d.slice(0, 10); f[k] = d; el.value = seTelFmt(d); el.classList.remove('bad'); return; }
+    else if(k === 'dogum'){ const d = v.replace(/\D/g, '').slice(0, 8); v = [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('.'); }
+    else if(k === 'seri') v = seUp(v).replace(/[^A-Z0-9]/g, '').slice(0, 9);
+    else if(k !== 'email' && el.tagName !== 'SELECT'){ const p = el.selectionStart; v = seUp(v); if(v !== el.value){ el.value = v; try{ el.setSelectionRange(p, p); }catch(e){} } }
+    if(k === 'email') v = v.replace(/\s/g, '').toLowerCase();
+    if(el.value !== v) el.value = v;
+    f[k] = v; el.classList.remove('bad');
+    if(k === 'il'){ f.ilce = ''; seRender(); return; }
+    if(['ad', 'soyad', 'unvan', 'adres'].includes(k)) seOnizle(a);
+  }));
+  b.querySelectorAll('[data-k="gsm1"],[data-k="gsm2"]').forEach(el => { el.value = seTelFmt(f[el.dataset.k]); });
+  b.querySelectorAll('[data-tur]').forEach(x => x.addEventListener('click', () => { f.tur = x.dataset.tur; seAdim++; seRender(); }));
+  b.querySelectorAll('[data-ef]').forEach(x => x.addEventListener('click', () => { f.efatura = x.dataset.ef; seRender(); }));
+  b.querySelectorAll('[data-pl]').forEach(x => x.addEventListener('click', () => { f.plaka = x.dataset.pl === 'true'; seRender(); }));
+  const kv = document.getElementById('se-kvkk'); if(kv) kv.addEventListener('change', e => { f.kvkk = e.target.checked; });
+  const sn = document.getElementById('se-seri-nerede'); if(sn) sn.addEventListener('click', () => document.getElementById('se-seri-ornek').classList.toggle('hidden'));
+  const file = document.getElementById('se-file'); let hedef = null;
+  b.querySelectorAll('[data-up]').forEach(x => x.addEventListener('click', () => { hedef = x.dataset.up; file.accept = x.dataset.img ? 'image/*' : 'image/*,application/pdf'; file.value = ''; file.click(); }));
+  file.onchange = async () => {
+    const fl = file.files && file.files[0]; if(!fl || !hedef) return;
+    try{
+      let v;
+      if(fl.type === 'application/pdf'){ if(fl.size > 10 * 1048576) throw new Error('PDF en fazla 10 MB olabilir'); v = {blob: fl, pdf: true, ad: fl.name}; }
+      else{ let j = await tsJpeg(fl, 0, hedef.startsWith('kimlik') ? 1800 : 2200);
+        if(hedef.startsWith('kimlik') && j.h > j.w) j = await tsJpeg(j.blob, 90, 1800);   // kimlik kartı yataydır: dik çekildiyse çevir
+        v = {blob: j.blob, url: URL.createObjectURL(j.blob), ad: fl.name}; }
+      if(f.d[hedef] && f.d[hedef].url) URL.revokeObjectURL(f.d[hedef].url);
+      f.d[hedef] = v; seRender();
+    }catch(e){ showToast(e.message || 'Dosya okunamadı, başka bir dosya deneyin', 3500); }
+  };
+  const g = document.getElementById('se-geri'); if(g) g.addEventListener('click', () => { seAdim--; seRender(); document.getElementById('seForm').scrollTo(0, 0); });
+  document.getElementById('se-ileri').addEventListener('click', () => {
+    const e = seKontrol(a), err = document.getElementById('se-err');
+    if(e.length){
+      e.forEach(([k]) => { const el = b.querySelector(`[data-k="${k}"],[data-up="${k}"]`); if(el) el.classList.add('bad'); });
+      err.innerHTML = e.map(x => '• ' + x[1]).join('<br>'); err.classList.remove('hidden'); err.scrollIntoView({block: 'center', behavior: 'smooth'}); return;
+    }
+    if(a === 'son') return seGonder();
+    seAdim++; seRender(); document.getElementById('seForm').scrollTo(0, 0);
+  });
+}
+// Önizlemeyi (cari adı / adres satırları) yazarken güncelle, odak kaybolmasın
+function seOnizle(a){
+  const f = seF, p = document.querySelector('#se-body .se-pre');
+  const satir = a === 'iletisim' ? seBol(f.adres, SE_ADRES) : seBol(f.tur === 'sirket' ? f.unvan : f.ad + ' ' + f.soyad, SE_CARI);
+  const alt = document.querySelector(`#se-body [data-k="${a === 'iletisim' ? 'adres' : 'unvan'}"] + .se-alt`);
+  if(alt) alt.textContent = (a === 'iletisim' ? 'İl ve ilçe hariç · ' : 'Vergi levhasındaki tam unvanı yazın · ') + (a === 'iletisim' ? f.adres : f.unvan).trim().length + '/' + (a === 'iletisim' ? SE_ADRES : SE_CARI) * 2;
+  if(!p) return;
+  const l = a === 'iletisim' ? ['Adres 1', 'Adres 2'] : ['Cari adı', 'Devamı'];
+  p.innerHTML = `<div class="se-pre-h">Kayıtta böyle görünecek</div><div><span>${l[0]}</span><b>${esc(satir[0]) || '—'}</b></div>${satir[1] ? `<div><span>${l[1]}</span><b>${esc(satir[1])}</b></div>` : ''}`;
+}
+async function seGonder(){
+  const f = seF, err = document.getElementById('se-err'), go = document.getElementById('se-ileri'), id = tsUuid(), sirket = f.tur === 'sirket';
+  go.disabled = true; go.textContent = 'Gönderiliyor…'; err.classList.add('hidden');
+  try{
+    const dosyalar = {};
+    for(const k of Object.keys(f.d)){
+      const v = f.d[k], yol = `evrak/${id}/${k}.${v.pdf ? 'pdf' : 'jpg'}`;
+      go.textContent = 'Yükleniyor: ' + SE_DOSYA[k] + '…';
+      await tsAnon('/storage/v1/object/evrak/' + yol, {method: 'POST', headers: {'Content-Type': v.pdf ? 'application/pdf' : 'image/jpeg', 'x-upsert': 'false'}, body: v.blob});
+      dosyalar[k] = yol;
+    }
+    const [c1, c2] = seBol(sirket ? f.unvan : f.ad + ' ' + f.soyad, SE_CARI), [a1, a2] = seBol(f.adres, SE_ADRES), [g, ay, y] = f.dogum.split('.');
+    const row = {id, tur: f.tur, cari_adi: c1, cari_devam: c2, yetkili_ad: seUp(sirket ? f.yad : f.ad).trim(), yetkili_soyad: seUp(sirket ? f.ysoyad : f.soyad).trim(),
+      adres1: a1, adres2: a2, il: f.il, ilce: f.ilce, gsm1: f.gsm1, gsm2: f.gsm2, email: f.email.trim().toLowerCase(), tc: f.tc,
+      cuzdan_seri: f.seri.slice(0, 3), cuzdan_no: f.seri.slice(3), dogum: `${y}-${ay}-${g}`,
+      vergi_dairesi: f.tur === 'sahis' ? '' : seUp(f.vd).trim(), vergi_no: f.tur === 'sahis' ? '' : f.vno, efatura: sirket ? f.efatura : '', ozel_plaka: !!f.plaka, kvkk: true, dosyalar};
+    go.textContent = 'Gönderiliyor…';
+    await tsAnon('/rest/v1/satis_basvuru', {method: 'POST', headers: {'Content-Type': 'application/json', Prefer: 'return=minimal'}, body: JSON.stringify(row)});
+    document.getElementById('se-body').innerHTML = `<div class="ts-done"><div style="font-size:46px;">✅</div><b>Bilgileriniz alındı, teşekkürler!</b><div class="sub">Evraklarınız satış temsilcimize iletildi. İşlemleriniz hazırlanınca sizinle iletişime geçeceğiz.</div></div>`;
+    if(sbSess && me && me.active){ seList = null; setTimeout(seCount, 500); }
+  }catch(e){
+    err.innerHTML = 'Gönderilemedi: ' + esc(e.message || 'bağlantı hatası') + '. Lütfen tekrar deneyin.'; err.classList.remove('hidden');
+    go.disabled = false; go.textContent = 'Gönder';
+  }
+}
+document.getElementById('au-evrak').addEventListener('click', () => seFormOpen(false));
+document.getElementById('se-x').addEventListener('click', seFormClose);
+if(location.hash === '#satis-evrak') setTimeout(() => seFormOpen(true), 0);
+
+/* ---- EKİP: gelen evraklar ---- */
+async function seCount(){
+  if(!sbSess || !me || !me.active) return;
+  try{ seYeni = (await clRest('satis_basvuru?select=id&durum=eq.yeni')).length; }catch(e){ seYeni = 0; }
+  if((document.body.dataset.view || 'home') === 'home') renderHomeTiles();
+}
+async function seOpenList(){
+  const info = document.getElementById('se-info'), box = document.getElementById('se-list');
+  info.textContent = 'Yükleniyor…';
+  try{ seList = await clRest('satis_basvuru?select=*&order=created_at.desc'); }
+  catch(e){ info.textContent = /does not exist|schema cache|relation/i.test(e.message || '') ? 'Satış evrakı tablosu henüz kurulmadı (supabase_satis_evrak.sql çalıştırılmalı).' : 'Başvurular alınamadı: ' + e.message; box.innerHTML = ''; return; }
+  seYeni = seList.filter(x => x.durum === 'yeni').length;
+  info.textContent = seList.length ? `${seList.length} başvuru${seYeni ? ' · ' + seYeni + ' yeni' : ''}` : 'Henüz başvuru yok. Müşteriye linki gönder ya da formu burada aç.';
+  box.innerHTML = seList.map(r => `<div class="ts-row" data-id="${r.id}"><div class="t"><span>${esc((r.cari_adi + ' ' + r.cari_devam).trim())}</span><span class="ts-badge ${r.durum}">${{yeni: 'Yeni', goruldu: 'Açıldı', tamam: 'Tamamlandı'}[r.durum]}</span></div>
+    <div class="s">${SE_TUR[r.tur]} · ${esc(r.il)} / ${esc(r.ilce)}${r.ozel_plaka ? ' · özel plaka istiyor' : ''} · ${new Date(r.created_at).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div></div>`).join('');
+  box.querySelectorAll('.ts-row').forEach(el => el.addEventListener('click', () => seDetay(el.dataset.id)));
+}
+async function seDosya(r, k){
+  const key = r.id + k;
+  if(!seBlob[key]){
+    const res = await fetch(SB_URL + '/storage/v1/object/authenticated/evrak/' + r.dosyalar[k], {headers: {apikey: SB_KEY, Authorization: 'Bearer ' + await clToken()}});
+    if(!res.ok) throw new Error(SE_DOSYA[k] + ' alınamadı');
+    seBlob[key] = await res.blob();
+  }
+  return seBlob[key];
+}
+// Döndür + kırp uygulanmış JPEG
+async function seIslenmis(r, k, max){
+  const ay = (r.ayar || {})[k] || {}, j = await tsJpeg(await seDosya(r, k), ay.rot || 0, max || 2200);
+  if(!ay.kirp) return j;
+  const im = await tsBitmap(j.blob), [x, y, w, h] = ay.kirp, c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * im.width)); c.height = Math.max(1, Math.round(h * im.height));
+  c.getContext('2d').drawImage(im, x * im.width, y * im.height, w * im.width, h * im.height, 0, 0, c.width, c.height);
+  return {blob: await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.9)), w: c.width, h: c.height};
+}
+const seB64 = blob => new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+function seSayfa(baslik, imgs, genislik){
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${esc(baslik)}</title><style>
+    @page{size:A4;margin:10mm 12mm;} *{box-sizing:border-box;} html,body{margin:0;background:#e9ecef;}
+    .pg{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:10mm;}
+    img{display:block;width:${genislik}mm;max-width:100%;height:auto;max-height:${imgs.length > 1 ? 130 : 270}mm;object-fit:contain;object-position:left top;margin:0 auto 6mm;}
+    @media print{html,body{background:#fff;}.pg{width:auto;min-height:0;padding:0;margin:0;}}
+  </style></head><body><div class="pg">${imgs.map(b => `<img src="data:image/jpeg;base64,${b}" alt="">`).join('')}</div></body></html>`;
+}
+function seIndir(blob, ad, uz){
+  const tr = {'ı':'i','İ':'I','ş':'s','Ş':'S','ğ':'g','Ğ':'G','ü':'u','Ü':'U','ö':'o','Ö':'O','ç':'c','Ç':'C'};
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ad.replace(/[ıİşŞğĞüÜöÖçÇ]/g, c => tr[c]).replace(/[^A-Za-z0-9 ._-]/g, '').trim() + '.' + uz;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function seYazdir(r, kler, baslik, genislik){
+  try{ const bl = [], b = []; for(const k of kler){ const j = await seIslenmis(r, k, 2200); bl.push([k, j.blob]); b.push(await seB64(j.blob)); }
+    pvOpen(baslik + ' · ' + r.cari_adi, {html: seSayfa(baslik, b, genislik), dlLabel: 'JPG indir', download: () => bl.forEach(([k, x]) => seIndir(x, SE_DOSYA[k] + ' - ' + r.cari_adi, 'jpg'))}); }
+  catch(e){ showToast(e.message, 3500); }
+}
+let seSaveT = null, sePend = {};
+function seKaydet(r, alan){
+  Object.assign(r, alan); const q = sePend[r.id] = Object.assign(sePend[r.id] || {}, alan);
+  clearTimeout(seSaveT);
+  seSaveT = setTimeout(() => { for(const id in sePend){ const body = {...sePend[id], guncelleyen: clUid()}; delete sePend[id];
+    clRest('satis_basvuru?id=eq.' + id, {method: 'PATCH', body, prefer: 'return=minimal'}).catch(e => showToast('Kaydedilemedi: ' + e.message, 3500)); } }, 350);
+}
+async function seDetay(id){
+  const r = seList.find(x => x.id === id); if(!r) return;
+  if(r.durum === 'yeni'){ r.durum = 'goruldu'; clRest('satis_basvuru?id=eq.' + r.id, {method: 'PATCH', body: {durum: 'goruldu'}, prefer: 'return=minimal'}).then(seCount).catch(() => {}); }
+  const sh = document.getElementById('sheet');
+  const dg = r.dogum ? r.dogum.split('-').reverse().join('.') : '';
+  const alanlar = [['cari_adi', 'Cari Adı'], ['cari_devam', 'Cari Adı Devamı'], ['yetkili_ad', 'Yetkili Adı'], ['yetkili_soyad', 'Yetkili Soyadı'], ['adres1', 'Adres Satır 1'], ['adres2', 'Adres Satır 2'],
+    ['il', 'İli'], ['ilce', 'İlçe'], ['gsm1', 'GSM 1', 1], ['gsm2', 'GSM 2', 1], ['email', 'E-Mail'],
+    ...(r.tur !== 'sahis' ? [['vergi_dairesi', 'Vergi Dairesi'], ['vergi_no', 'Vergi Numarası']] : []),
+    ['cuzdan_seri', 'Cüzdan Seri'], ['cuzdan_no', 'No'], ['tc', 'Kimlik No'], ['dogum', 'Doğum Tarihi', 2]];
+  const deger = ([k, , t]) => t === 1 ? seTelFmt(r[k]) : t === 2 ? dg : (r[k] || '');
+  const render = () => {
+    const resimler = Object.keys(r.dosyalar || {}).filter(k => /\.jpg$/.test(r.dosyalar[k])), pdfler = Object.keys(r.dosyalar || {}).filter(k => /\.pdf$/.test(r.dosyalar[k]));
+    sh.innerHTML = `<h3>${esc((r.cari_adi + ' ' + r.cari_devam).trim())}</h3><div class="hint">${SE_TUR[r.tur]} · ${new Date(r.created_at).toLocaleString('tr-TR')}</div>
+      <div class="se-tags"><span>${r.ozel_plaka ? '🔖 Özel plaka istiyor (Emniyet\'ten kendisi alacak)' : 'Sıradan plaka'}</span>${r.efatura ? `<span>${r.efatura === 'e-fatura' ? 'E-Fatura mükellefi' : 'E-Arşiv carisi'}</span>` : ''}</div>
+      <div class="se-sec">Otosoft cari kayıt bilgileri <small>(kopyalamak için dokun)</small></div>
+      <div class="se-kv">${alanlar.map(x => { const v = deger(x); return `<div class="se-kvr"><span>${x[1]}</span><input class="field" data-f="${x[0]}" data-t="${x[2] || ''}" value="${esc(v)}"><button type="button" class="se-cp" data-v="${esc(v)}" ${v ? '' : 'disabled'}>⧉</button></div>`; }).join('')}</div>
+      <div class="se-sec">Görseller <small>(döndür, kırp, yazdır)</small></div>
+      <div class="se-imgs">${resimler.map(k => `<div class="se-im"><img id="sei-${k}" alt=""><div class="n">${SE_DOSYA[k]}${((r.ayar || {})[k] || {}).kirp ? ' · kırpıldı' : ''}</div><div class="b"><button type="button" class="ht-btn" data-rot="${k}">↻</button><button type="button" class="ht-btn" data-kirp="${k}">✂ Kırp</button>${k.startsWith('kimlik') ? '' : `<button type="button" class="ht-btn" data-yaz="${k}">🖨</button>`}</div></div>`).join('')}</div>
+      <div class="pv-acts"><button class="primary-btn" id="sed-kimlik">🖨 Kimlik ön + arka (tek A4)</button>${r.dosyalar.tebligat ? '<button class="primary-btn pv-sec" id="sed-teb">🖨 E-Tebligat</button>' : ''}</div>
+      ${pdfler.length ? `<div class="se-sec">Belgeler (PDF)</div><div class="se-docs">${pdfler.map(k => `<button type="button" class="ht-btn" data-pdf="${k}">📄 ${SE_DOSYA[k]}</button>`).join('')}</div>` : ''}
+      <div class="sz-acts"><button type="button" class="ht-btn" id="sed-done">${r.durum === 'tamam' ? 'Tamamlandı ✓' : 'Tamamlandı olarak işaretle'}</button><button type="button" class="ht-btn warn" id="sed-del">Başvuruyu ve evrakları sil</button><button type="button" class="ht-btn" id="sed-close">Kapat</button></div>`;
+    sh.querySelectorAll('.se-cp').forEach(btn => btn.addEventListener('click', () => kdCopy(btn.dataset.v)));
+    sh.querySelectorAll('input[data-f]').forEach(i => i.addEventListener('input', () => {
+      const k = i.dataset.f, t = i.dataset.t; let v = i.value;
+      if(t === '1') v = v.replace(/\D/g, '').slice(-10); else if(t === '2'){ const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(v); if(!m) return; v = `${m[3]}-${m[2]}-${m[1]}`; } else if(k !== 'email') v = seUp(v);
+      seKaydet(r, {[k]: v}); i.nextElementSibling.dataset.v = t === '1' ? seTelFmt(v) : t === '2' ? i.value : v; i.nextElementSibling.disabled = !i.value;
+    }));
+    sh.querySelectorAll('[data-rot]').forEach(btn => btn.addEventListener('click', () => { const k = btn.dataset.rot, ay = {...(r.ayar || {})}; ay[k] = {rot: (((ay[k] || {}).rot || 0) + 90) % 360}; seKaydet(r, {ayar: ay}); seKucuk(r, k); }));
+    sh.querySelectorAll('[data-kirp]').forEach(btn => btn.addEventListener('click', () => seKirpAc(r, btn.dataset.kirp, render)));
+    sh.querySelectorAll('[data-yaz]').forEach(btn => btn.addEventListener('click', () => seYazdir(r, [btn.dataset.yaz], SE_DOSYA[btn.dataset.yaz], 186)));
+    sh.querySelectorAll('[data-pdf]').forEach(btn => btn.addEventListener('click', async () => { try{ const k = btn.dataset.pdf; pvOpen(SE_DOSYA[k] + ' · ' + r.cari_adi, {pdf: await seDosya(r, k), dlLabel: 'İndir', download: async () => seIndir(await seDosya(r, k), SE_DOSYA[k] + ' - ' + r.cari_adi, 'pdf')}); }catch(e){ showToast(e.message, 3500); } }));
+    document.getElementById('sed-kimlik').addEventListener('click', () => seYazdir(r, ['kimlik_on', 'kimlik_arka'], 'Kimlik', TS_EHL_W));
+    const tb = document.getElementById('sed-teb'); if(tb) tb.addEventListener('click', () => seYazdir(r, ['tebligat'], 'E-Tebligat', 186));
+    document.getElementById('sed-done').addEventListener('click', () => { seKaydet(r, {durum: r.durum === 'tamam' ? 'goruldu' : 'tamam'}); render(); });
+    document.getElementById('sed-del').addEventListener('click', e => arm(e.currentTarget, async () => {
+      try{
+        await clFetch(SB_URL + '/storage/v1/object/evrak', {method: 'DELETE', headers: {apikey: SB_KEY, Authorization: 'Bearer ' + await clToken(), 'Content-Type': 'application/json'}, body: JSON.stringify({prefixes: Object.values(r.dosyalar || {})})});
+        await clRest('satis_basvuru?id=eq.' + r.id, {method: 'DELETE', prefer: 'return=minimal'});
+        closeSheet(); showToast('Başvuru ve evraklar silindi', 2500); seOpenList(); seCount();
+      }catch(er){ showToast('Silinemedi: ' + er.message, 4000); }
+    }, 'Kalıcı silinsin mi? Tekrar dokun'));
+    document.getElementById('sed-close').addEventListener('click', () => { closeSheet(); seOpenList(); });
+    resimler.forEach(k => seKucuk(r, k));
+  };
+  render();
+  document.getElementById('sheetBg').classList.add('open');
+}
+async function seKucuk(r, k){
+  try{ const j = await seIslenmis(r, k, 700), el = document.getElementById('sei-' + k); if(!el) return; if(el.src.startsWith('blob:')) URL.revokeObjectURL(el.src); el.src = URL.createObjectURL(j.blob); }catch(e){}
+}
+// Kırpma: köşelerden ya da ortadan sürükle; oranlar (0..1) döndürülmüş görüntüye göre saklanır
+async function seKirpAc(r, k, sonra){
+  const ay = (r.ayar || {})[k] || {}, j = await tsJpeg(await seDosya(r, k), ay.rot || 0, 1400), url = URL.createObjectURL(j.blob);
+  const o = document.getElementById('seKirp'); o.classList.remove('hidden');
+  let [x, y, w, h] = ay.kirp || [0.05, 0.05, 0.9, 0.9];
+  o.innerHTML = `<div class="sek-bar"><b>${SE_DOSYA[k]} · kırp</b><span class="pv-sp"></span><button class="ht-btn" id="sek-sifir">Tamamı</button><button class="ht-btn" id="sek-x">Vazgeç</button><button class="primary-btn" id="sek-ok">Kaydet</button></div>
+    <div class="sek-alan"><div class="sek-kap" id="sek-kap"><img src="${url}" alt="" draggable="false"><div class="sek-r" id="sek-r">${['nw', 'ne', 'sw', 'se'].map(c => `<i data-c="${c}"></i>`).join('')}</div></div></div>
+    <div class="sub" style="text-align:center;padding:6px;">Kutuyu köşelerinden ya da ortasından sürükleyerek ayarla.</div>`;
+  const kap = document.getElementById('sek-kap'), rk = document.getElementById('sek-r');
+  const ciz = () => { rk.style.left = x * 100 + '%'; rk.style.top = y * 100 + '%'; rk.style.width = w * 100 + '%'; rk.style.height = h * 100 + '%'; };
+  ciz();
+  let drag = null;
+  rk.addEventListener('pointerdown', e => { e.preventDefault(); const b = kap.getBoundingClientRect(); drag = {c: e.target.dataset.c || 'm', sx: e.clientX, sy: e.clientY, x, y, w, h, bw: b.width, bh: b.height}; rk.setPointerCapture(e.pointerId); });
+  rk.addEventListener('pointermove', e => { if(!drag) return; const dx = (e.clientX - drag.sx) / drag.bw, dy = (e.clientY - drag.sy) / drag.bh, m = 0.05, cl = v => Math.min(1, Math.max(0, v));
+    if(drag.c === 'm'){ x = cl(Math.min(drag.x + dx, 1 - drag.w)); y = cl(Math.min(drag.y + dy, 1 - drag.h)); }
+    else{ let x1 = drag.x, y1 = drag.y, x2 = drag.x + drag.w, y2 = drag.y + drag.h;
+      if(drag.c.includes('w')) x1 = cl(Math.min(x1 + dx, x2 - m)); if(drag.c.includes('e')) x2 = cl(Math.max(x2 + dx, x1 + m));
+      if(drag.c.includes('n')) y1 = cl(Math.min(y1 + dy, y2 - m)); if(drag.c.includes('s')) y2 = cl(Math.max(y2 + dy, y1 + m));
+      x = x1; y = y1; w = x2 - x1; h = y2 - y1; }
+    ciz(); });
+  rk.addEventListener('pointerup', () => { drag = null; });
+  const kapat = () => { o.classList.add('hidden'); o.innerHTML = ''; URL.revokeObjectURL(url); };
+  document.getElementById('sek-x').addEventListener('click', kapat);
+  document.getElementById('sek-sifir').addEventListener('click', () => { x = 0; y = 0; w = 1; h = 1; ciz(); });
+  document.getElementById('sek-ok').addEventListener('click', () => {
+    const a = {...(r.ayar || {})}, full = x <= 0.001 && y <= 0.001 && w >= 0.999 && h >= 0.999;
+    a[k] = {rot: ay.rot || 0, ...(full ? {} : {kirp: [x, y, w, h].map(v => Math.round(v * 10000) / 10000)})};
+    seKaydet(r, {ayar: a}); kapat(); sonra();
+  });
+}
+document.getElementById('se-wa').addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent('Merhaba, satış işlemleriniz için gerekli bilgi ve evrakları bu formdan adım adım iletebilirsiniz: ' + seLink()), '_blank'));
+document.getElementById('se-copy').addEventListener('click', () => kdCopy(seLink()));
+document.getElementById('se-new').addEventListener('click', () => seFormOpen(false));
+
 /* ---- test motorları (yönetici) ---- */
 function tsMotorsOpen(){
   const sh = document.getElementById('sheet');
@@ -5462,7 +5903,7 @@ async function clEnter(){
   clApply();
   clRtStart();
   clSync('full');
-  setTimeout(tsCount, 1500);
+  setTimeout(tsCount, 1500); setTimeout(seCount, 1800);
 }
 function clApply(){
   authShow(null);

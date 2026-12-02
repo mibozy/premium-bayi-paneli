@@ -704,6 +704,9 @@
   .hy-cell img{max-width:100%;max-height:100%;object-fit:contain;display:block;}
   .hy-tools{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;gap:2px;background:rgba(10,12,17,.82);border-radius:999px;padding:3px;opacity:.92;}
   .hy-tools button{border:0;background:transparent;color:#fff;font-size:13px;width:28px;height:26px;border-radius:999px;cursor:pointer;} .hy-tools button:hover{background:rgba(255,255,255,.15);} .hy-tools button:disabled{opacity:.3;}
+
+  .hd-lim{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0;} .hd-lim>span{font-size:12px;font-weight:700;color:var(--steel-dim);margin-right:2px;}
+  .hd-lim .chip{font:inherit;font-size:12.5px;color:inherit;} .hd-lim .field{width:96px;margin:0;padding:7px 10px;font-size:13px;}
 </style>
 </head>
 <body>
@@ -866,7 +869,9 @@
       <button type="button" class="chip" data-t="indirim">% İndirimli</button>
       <button type="button" class="chip" data-t="motoliz">Motoliz</button>
       <button type="button" class="chip" data-t="set">Setler</button>
+      <button type="button" class="chip" data-t="hediye">🎁 Hediye</button>
     </div>
+    <div class="hd-lim hidden" id="aks-hlim"></div>
     <div class="aks-bar" id="aks-bar">
       <input class="field" id="aks-q" type="search" placeholder="Ürün adı veya stok kodu ara" autocomplete="off">
       <select class="field" id="aks-kat"></select>
@@ -5050,7 +5055,8 @@ function aksHeader(){
   aksEl('tabs').querySelectorAll('.chip').forEach(c => c.classList.toggle('sel', c.dataset.t === aks.tab));
   aksEl('q').placeholder = aks.tab === 'set' ? 'Set ara (ad, motor, ürün, kod)' : aks.tab === 'genel' ? 'Her yerde ara: ürün adı veya stok kodu' : 'Ürün adı veya stok kodu ara';
   aksEl('kat').classList.toggle('hidden', aks.tab !== 'yamaha');
-  aksEl('sira').classList.toggle('hidden', aks.tab === 'set');
+  aksEl('sira').classList.toggle('hidden', aks.tab === 'set' || aks.tab === 'hediye');
+  aksEl('hlim').classList.toggle('hidden', aks.tab !== 'hediye');
   aksEl('bar').classList.toggle('tek', aks.tab !== 'yamaha');
   aksAktifRender();
 }
@@ -5104,6 +5110,7 @@ async function aksRender(){
   try{
     if(tab === 'yamaha') await aksYamahaListe(seq);
     else if(tab === 'genel') await aksGenelListe(seq);
+    else if(tab === 'hediye') await aksHediyeListe(seq);
     else await aksMagazaListe(seq, tab);
   }catch(e){
     if(seq !== aks.seq) return;
@@ -5227,6 +5234,53 @@ async function aksMagazaListe(seq, site){
       <div class="p">${ind ? `<small><s>${aksTL(x.eski_fiyat)}</s></small>` : ''}${aksTL(x.fiyat)}</div></div>`; }).join('') || '<div class="empty-state">Ürün bulunamadı.</div>';
   aksEl('more').classList.toggle('hidden', rows.length <= aks.lim);
   aksBagla();
+}
+// 🎁 Hediye: seçili motora (ya da aramaya yazılan modele) uygun, bütçe altı ürünler
+const HD_LIM = [500, 1000, 2500, 5000];
+const HD_GENEL = ['anahtarlik', 'sapka', 'tisort', 't shirt', 'bere', 'boyunluk', 'kupa', 'bardak', 'termos', 'yamalube', 'zincir', 'temizleyici', 'cila', 'bakim spreyi', 'sticker', 'cikartma', 'bandana', 'balaklava', 'canta askisi'];
+async function aksModelNesne(ad){
+  const keys = (await aksAracYukle()).filter(x => x.ad === ad).map(x => x.key), mw = aksN(ad).split(' ').filter(w => !AKS_GENEL.test(w));
+  return {ad, keys, varyant: [...new Set([mw.join(''), mw.join(' ')])]};
+}
+async function aksHediyeListe(seq){
+  const lim = +lsGet('aks:hlim') || 1000, box = aksEl('list'), L = 40;
+  const hl = aksEl('hlim');
+  hl.innerHTML = `<span>Bütçe en fazla</span>${HD_LIM.map(v => `<button type="button" class="chip ${v === lim ? 'sel' : ''}" data-hl="${v}">${v.toLocaleString('tr-TR')} ₺</button>`).join('')}<input class="field" id="aks-hl-in" inputmode="numeric" placeholder="Başka" value="${HD_LIM.includes(lim) ? '' : lim}">`;
+  hl.querySelectorAll('[data-hl]').forEach(b => b.onclick = () => { lsSet('aks:hlim', b.dataset.hl); aksRender(); });
+  const hin = document.getElementById('aks-hl-in'); hin.onchange = () => { const v = parseInt(hin.value.replace(/\D/g, '')); if(v > 0){ lsSet('aks:hlim', String(v)); aksRender(); } };
+  let {words, model} = await aksModelAyir(aks.q);
+  if(seq !== aks.seq) return;
+  if(!model){ const a = aksArac(); if(a) model = await aksModelNesne(a.ad); }
+  if(seq !== aks.seq) return;
+  const and = words.length ? `&and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})` : '';
+  const fy = `&fiyat=gt.0&fiyat=lte.${lim}&order=fiyat.desc&limit=${L + 1}`, sel = 'site,id,ad,url,kategori,fiyat,eski_fiyat,resim,kod,indirim';
+  const genelOr = `or=(${HD_GENEL.map(k => `ara.ilike.*${encodeURIComponent(k)}*`).join(',')})`;
+  const [yam, magOzel, genel] = await Promise.all([
+    model ? clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null&${aksModelYamaha(model)}${and}${fy}`).catch(() => []) : [],
+    model ? clRest(`urunler?select=${sel}&aktif=is.true&site=in.(premium,motoliz)&${aksModelMagaza(model)}${and}${fy}`).catch(() => []) : [],
+    clRest(`urunler?select=${sel}&aktif=is.true&site=in.(premium,motoliz)&${genelOr}${and}${fy}`).catch(() => [])]);
+  if(seq !== aks.seq) return;
+  await aksKeyYukle();
+  const ys = yam.filter(r => !aksGerekliVar(r, null)).slice(0, L);   // gerekli parça isteyenler hediyeye uygun değil
+  const ozelId = new Set(magOzel.map(x => x.site + x.id)), gs = genel.filter(x => !ozelId.has(x.site + x.id)).slice(0, L);
+  aks.rows = magOzel.slice(0, L).concat(gs);
+  await aksPremYukle(ys.flatMap(r => r.varyant.map(v => v.kod)));
+  if(seq !== aks.seq) return;
+  const bas = (t, k) => `<div class="aks-sec" style="margin-top:14px;">${t} (${k})</div>`, site = x => x.site === 'premium' ? 'Premium Shop' : 'Motoliz';
+  const magRow = (x, i) => `<div class="aks-row" data-gm="${i}">${x.resim ? `<img loading="lazy" src="${esc(x.resim)}" alt="" onerror="this.style.visibility='hidden'">` : ''}<div class="t"><div class="n">${esc(x.ad)}</div>
+      <div class="s">${site(x)}${x.kategori ? ' · ' + esc(x.kategori) : ''}${x.eski_fiyat > x.fiyat ? ` · <b style="color:#2e9d5b;">%${x.indirim || ''} indirim</b>` : ''}</div>${x.kod ? `<button type="button" class="aks-cp" data-k="${esc(x.kod)}">⧉ ${esc(x.kod)}</button>` : ''}</div>
+      <div class="p">${x.eski_fiyat > x.fiyat ? `<small><s>${aksTL(x.eski_fiyat)}</s></small>` : ''}${aksTL(x.fiyat)}</div></div>`;
+  const mN = Math.min(magOzel.length, L);
+  aksInfo(model ? `<b>${esc(model.ad)}</b> için ${lim.toLocaleString('tr-TR')} ₺ ve altı hediyeler · pahalıdan ucuza` : `Motor seç ya da aramaya model yaz (ör. "r25"): o motora özel hediyeler de çıkar. Şimdilik sadece her motora uygun hediyeler.`);
+  box.innerHTML = (ys.length ? bas('Yamaha resmi · motora uyumlu', ys.length) + ys.map(r => { const v = aksVarSec(r), pr = aks.prem.get(v.kod);
+      return `<div class="aks-row" data-y="${r.key}">${r.resim ? `<img loading="lazy" src="${esc(r.resim)}" alt="" onerror="this.style.visibility='hidden'">` : ''}<div class="t"><div class="n">${esc(r.ad)}</div>
+        <div class="s">${esc(r.tur || '')}${r.varyant.length > 1 ? ' · ' + r.varyant.length + ' renk/seçenek' : ''}</div><button type="button" class="aks-cp" data-k="${esc(v.kod)}">⧉ ${esc(v.kod)}</button></div>
+        <div class="p">${aksTL(v.fiyat)}<small>Yamaha</small>${pr ? aksTL(pr.fiyat) + '<small>Premium</small>' : ''}</div></div>`; }).join('') : '')
+    + (mN ? bas('Premium Shop & Motoliz · motora özel', mN) + aks.rows.slice(0, mN).map((x, i) => magRow(x, i)).join('') : '')
+    + (gs.length ? bas('Her motora uygun hediyeler', gs.length) + gs.map((x, i) => magRow(x, mN + i)).join('') : '')
+    || '<div class="empty-state">Bu bütçede hediye bulunamadı. Bütçeyi artırmayı dene.</div>';
+  aksBagla();
+  box.querySelectorAll('.aks-row[data-gm]').forEach(r => r.addEventListener('click', () => aksMDetay(aks.rows[+r.dataset.gm])));
 }
 // Genel arama: Yamaha resmi (tüm ürünler), Premium Shop, Motoliz ve setler birlikte, ad veya stok koduyla
 async function aksGenelListe(seq){

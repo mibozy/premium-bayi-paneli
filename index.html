@@ -5112,10 +5112,34 @@ async function aksRender(){
   box.style.opacity = '';
 }
 const aksYSel = 'key,ad,tur,kategori,resim,fiyat,varyant,paket,gerekli';
+// Arama metninde bir Yamaha modeli var mı? ("r25 quickshifter", "mt 07 grenaj", "tracer 9 gt çanta")
+// Varsa: kalan kelimeler + model (Yamaha: uyumlu araç anahtarları; mağazalar: ürün adında model geçmeli)
+async function aksAracYukle(){ if(!aks.araclar){ try{ aks.araclar = await clRest('yamaha_arac?select=key,ad,yil,tur&order=ad.asc,yil.desc&limit=3000'); }catch(e){ return []; } } return aks.araclar; }
+const AKS_GENEL = /^(yamaha|yzf|abs)$/;
+async function aksModelAyir(q){
+  const words = aksN(q).split(' ').filter(Boolean), qt = new Set(spKelimeler(q));
+  if(!words.length || !qt.size) return {words, model: null};
+  const gr = new Map(); (await aksAracYukle()).forEach(a => { if(!gr.has(a.ad)) gr.set(a.ad, []); gr.get(a.ad).push(a.key); });
+  let model = null;
+  for(const [ad, keys] of gr){ const v = spKelimeler(ad); if(v.length && v.every(w => qt.has(w)) && (!model || v.length > model.v.length)) model = {ad, keys, v}; }
+  if(!model) return {words, model: null};
+  const vs = new Set(model.v), mw = aksN(model.ad).split(' ').filter(w => !AKS_GENEL.test(w));
+  model.varyant = [...new Set([mw.join(''), mw.join(' ')])];   // "mt07" / "mt 07"
+  return {words: words.filter(w => { const t = spKelimeler(w); return !AKS_GENEL.test(w) && !(t.length && t.every(x => vs.has(x))); }), model};
+}
+const aksModelYamaha = m => `uyumlu=ov.{${m.keys.join(',')}}`;
+const aksModelMagaza = m => `or=(${m.varyant.map(v => `ara.ilike.*${encodeURIComponent(v)}*`).join(',')})`;
+const aksModelBilgi = m => m ? ` · <b>${esc(m.ad)}</b> modeline uyanlar` : '';
 async function aksYamahaListe(seq){
-  const a = aksArac(), words = aksN(aks.q).split(' ').filter(Boolean);
+  const {words, model} = await aksModelAyir(aks.q), a = model ? null : aksArac();
   let rows;
-  if(a){
+  if(seq !== aks.seq) return;
+  if(model){
+    aksEl('kat').innerHTML = `<option value="">${esc(model.ad)}</option>`;
+    rows = await clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null&${aksModelYamaha(model)}${words.length ? `&and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})` : ''}&order=${aks.sira === 'ind' ? 'ad.asc' : aksSiraUrl(aks.sira, 'ad.asc')}&limit=${aks.lim + 1}`);
+    if(seq !== aks.seq) return;
+    if(aks.sira === 'ind'){ await aksPremYukle(rows.map(r => aksVarSec(r).kod)); aksSirala(rows, 'ind', r => aksVarSec(r).fiyat, aksYInd); }
+  }else if(a){
     if(aks.allKey !== a.key || !aks.all){ aks.all = await clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null&uyumlu=cs.{${a.key}}&order=ad.asc&limit=3000`); aks.allKey = a.key; }
     if(seq !== aks.seq) return;
     const kats = [...new Set(aks.all.map(r => r.kategori || 'Diğer'))].sort((x, y) => x.localeCompare(y, 'tr'));
@@ -5125,9 +5149,8 @@ async function aksYamahaListe(seq){
     if(aks.sira === 'ind') await aksPremYukle(rows.map(r => aksVarSec(r).kod));
     aksSirala(rows, aks.sira, r => aksVarSec(r).fiyat, aksYInd);
   }else{
-    aksEl('kat').innerHTML = `<option value="">Önce motor seç</option>`;
-    if(!words.length){ aksEl('list').innerHTML = ''; aksInfo('Motor seç: o motora uyan tüm Yamaha aksesuarları, hazır paketler ve gerekli parçalar listelenir. Ya da ürün adı / stok kodu ara.'); await aksYukleniyor(); return; }
-    rows = await clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null&and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})&order=${aks.sira === 'ind' ? 'ad.asc' : aksSiraUrl(aks.sira, 'ad.asc')}&limit=${aks.lim + 1}`);
+    aksEl('kat').innerHTML = `<option value="">Kategori için motor seç</option>`;
+    rows = await clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null${words.length ? `&and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})` : ''}&order=${aks.sira === 'ind' ? 'ad.asc' : aksSiraUrl(aks.sira, 'ad.asc')}&limit=${aks.lim + 1}`);
     if(seq !== aks.seq) return;
     if(aks.sira === 'ind'){ await aksPremYukle(rows.map(r => aksVarSec(r).kod)); aksSirala(rows, 'ind', r => aksVarSec(r).fiyat, aksYInd); }
   }
@@ -5135,7 +5158,7 @@ async function aksYamahaListe(seq){
   await aksKeyYukle(); const aksUy = a && aks.all ? new Set(aks.all.map(x => x.key)) : null;
   await aksPremYukle(goster.flatMap(r => r.varyant.map(v => v.kod)));
   if(seq !== aks.seq) return;
-  aksInfo(`${rows.length > aks.lim && !a ? aks.lim + '+' : rows.length} ürün${a ? ' · ' + esc(aksAracAd(a)) + ' ile uyumlu' : ''}${aks.sira ? ' · ' + aksSiraAd[aks.sira] + ' sıralı' : ''}`);
+  aksInfo(`${rows.length > aks.lim && !a ? aks.lim + '+' : rows.length} ürün${a ? ' · ' + esc(aksAracAd(a)) + ' ile uyumlu' : ''}${aksModelBilgi(model)}${!a && !model && !words.length ? ' · tüm Yamaha aksesuarları (motor seçmek ya da aramaya model yazmak listeyi daraltır)' : ''}${aks.sira ? ' · ' + aksSiraAd[aks.sira] + ' sıralı' : ''}`);
   await aksYukleniyor(true);
   aksEl('list').innerHTML = goster.map(r => { const v = aksVarSec(r), pr = aks.prem.get(v.kod);
     return `<div class="aks-row" data-y="${r.key}">${r.resim ? `<img loading="lazy" src="${esc(r.resim)}" alt="" onerror="this.style.visibility='hidden'">` : ''}<div class="t"><div class="n">${r.paket ? '<span class="aks-tag">PAKET</span>' : ''}${esc(r.ad)}</div>
@@ -5184,16 +5207,19 @@ async function aksPremYukle(kodlar){
 }
 async function aksMagazaListe(seq, site){
   const indTab = site === 'indirim'; if(indTab) site = 'premium';   // Premium Shop "İndirimli" bölümü: indirimdeki tüm ürünler, en yüksek indirim üstte
-  const a = indTab ? null : aksArac(), modelFiltre = a && lsGet('aks:modelsuz') !== '1';
+  const {words: qw, model} = await aksModelAyir(aks.q);
+  if(seq !== aks.seq) return;
+  const a = indTab || model ? null : aksArac(), modelFiltre = a && lsGet('aks:modelsuz') !== '1';
   const mw = modelFiltre ? (a.tur === 'scooters' || !/\d/.test(aksN(a.ad).split(' ')[1] || '') ? [aksN(a.ad).split(' ')[0]] : aksN(a.ad).split(' ').slice(0, 2)) : [];
-  const words = aksN(aks.q).split(' ').filter(Boolean).concat(mw);
+  const words = qw.concat(mw);
   let u = `urunler?select=site,id,ad,url,kategori,fiyat,eski_fiyat,resim,kod,indirim&aktif=is.true&site=eq.${site}`;
   if(words.length) u += `&and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})`;
+  if(model) u += '&' + aksModelMagaza(model);
   u += (indTab ? '&indirim=gt.0' : '') + `&order=${aksSiraUrl(aks.sira, indTab ? 'indirim.desc,ad.asc' : 'ad.asc')}&limit=${aks.lim + 1}`;
   const rows = await clRest(u);
   if(seq !== aks.seq) return;
   aks.rows = rows.slice(0, aks.lim);
-  aksInfo(`${rows.length > aks.lim ? aks.lim + '+' : rows.length} ${indTab ? 'indirimli Premium Shop ürünü' + (aks.sira ? '' : ' · en yüksek indirim üstte') : 'ürün'}${aks.sira ? ' · ' + aksSiraAd[aks.sira] + ' sıralı' : ''}` + (a ? ` · <button type="button" class="aks-cp" id="aks-mf">${modelFiltre ? '✓ Sadece adında "' + esc(mw.join(' ').toUpperCase()) + '" geçenler' : 'Motor adına göre süz: kapalı'}</button>` : ''));
+  aksInfo(`${rows.length > aks.lim ? aks.lim + '+' : rows.length} ${indTab ? 'indirimli Premium Shop ürünü' + (aks.sira ? '' : ' · en yüksek indirim üstte') : 'ürün'}${aksModelBilgi(model)}${aks.sira ? ' · ' + aksSiraAd[aks.sira] + ' sıralı' : ''}` + (a ? ` · <button type="button" class="aks-cp" id="aks-mf">${modelFiltre ? '✓ Sadece adında "' + esc(mw.join(' ').toUpperCase()) + '" geçenler' : 'Motor adına göre süz: kapalı'}</button>` : ''));
   const mf = document.getElementById('aks-mf'); if(mf) mf.onclick = () => { lsSet('aks:modelsuz', modelFiltre ? '1' : '0'); aksRender(); };
   aksEl('list').innerHTML = aks.rows.map(x => { const ind = x.eski_fiyat > x.fiyat;
     return `<div class="aks-row" data-m="${esc(x.id)}">${x.resim ? `<img loading="lazy" src="${esc(x.resim)}" alt="" onerror="this.style.visibility='hidden'">` : ''}<div class="t"><div class="n">${esc(x.ad)}</div>
@@ -5204,22 +5230,25 @@ async function aksMagazaListe(seq, site){
 }
 // Genel arama: Yamaha resmi (tüm ürünler), Premium Shop, Motoliz ve setler birlikte, ad veya stok koduyla
 async function aksGenelListe(seq){
-  const words = aksN(aks.q).split(' ').filter(Boolean), box = aksEl('list'), L = 30;
-  if(!words.length){ box.innerHTML = ''; aksInfo('Ürün adı veya stok kodu yaz: Yamaha resmi, Premium Shop, Motoliz ve setlerin hepsinde birlikte aranır.'); return; }
-  const and = `and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})`, ord = aksSiraUrl(aks.sira, 'ad.asc');
+  const tum = aksN(aks.q).split(' ').filter(Boolean), box = aksEl('list'), L = 30;
+  if(!tum.length){ box.innerHTML = ''; aksInfo('Ürün adı veya stok kodu yaz: Yamaha resmi, Premium Shop, Motoliz ve setlerin hepsinde birlikte aranır. Model de yazabilirsin (ör. "r25 quickshifter").'); return; }
+  const {words, model} = await aksModelAyir(aks.q);
+  if(seq !== aks.seq) return;
+  const and = [words.length ? `and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})` : '', model ? aksModelMagaza(model) : ''].filter(Boolean).join('&') || 'id=not.is.null', ord = aksSiraUrl(aks.sira, 'ad.asc');
+  const yand = [words.length ? `and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})` : '', model ? aksModelYamaha(model) : ''].filter(Boolean).join('&');
   const mag = site => clRest(`urunler?select=site,id,ad,url,kategori,fiyat,eski_fiyat,resim,kod,indirim&aktif=is.true&site=eq.${site}&${and}&order=${ord}&limit=${L + 1}`).catch(() => []);
   const [yam, prem, mot, setler] = await Promise.all([
-    clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null&${and}&order=${aks.sira === 'ind' ? 'ad.asc' : ord}&limit=${L + 1}`).catch(() => []),
+    clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null&${yand}&order=${aks.sira === 'ind' ? 'ad.asc' : ord}&limit=${L + 1}`).catch(() => []),
     mag('premium'), mag('motoliz'), aksSetlerYukle().catch(() => [])]);
   if(seq !== aks.seq) return;
-  const st = setler.filter(x => (t => words.every(w => t.includes(w)))(aksN([x.ad, x.arac, x.aciklama].concat((x.kalemler || []).flatMap(k => [k.ad, k.kod])).join(' '))));
+  const st = setler.filter(x => (t => tum.every(w => t.includes(w)))(aksN([x.ad, x.arac, x.aciklama].concat((x.kalemler || []).flatMap(k => [k.ad, k.kod])).join(' '))));
   const ys = yam.slice(0, L);
   await aksPremYukle(ys.flatMap(r => r.varyant.map(v => v.kod)));
   if(seq !== aks.seq) return;
   aksSirala(ys, aks.sira, r => aksVarSec(r).fiyat, aksYInd);
   aks.rows = prem.slice(0, L).concat(mot.slice(0, L));
   const n = x => x.length > L ? L + '+' : x.length, top = ys.length + aks.rows.length + st.length;
-  aksInfo(`${top} sonuç · Yamaha ${n(yam)} · Premium ${n(prem)} · Motoliz ${n(mot)} · Set ${st.length}${aks.sira ? ' · ' + aksSiraAd[aks.sira] + ' sıralı' : ''}${[yam, prem, mot].some(x => x.length > L) ? '<br>Her bölümde ilk ' + L + ' sonuç gösteriliyor; daha fazlası için aramayı daralt.' : ''}`);
+  aksInfo(`${top} sonuç${aksModelBilgi(model)} · Yamaha ${n(yam)} · Premium ${n(prem)} · Motoliz ${n(mot)} · Set ${st.length}${aks.sira ? ' · ' + aksSiraAd[aks.sira] + ' sıralı' : ''}${[yam, prem, mot].some(x => x.length > L) ? '<br>Her bölümde ilk ' + L + ' sonuç gösteriliyor; daha fazlası için aramayı daralt.' : ''}`);
   const bas = (t, k) => `<div class="aks-sec" style="margin-top:14px;">${t} (${k})</div>`;
   const magRow = (x, i) => { const ind = x.eski_fiyat > x.fiyat;
     return `<div class="aks-row" data-gm="${i}">${x.resim ? `<img loading="lazy" src="${esc(x.resim)}" alt="" onerror="this.style.visibility='hidden'">` : ''}<div class="t"><div class="n">${esc(x.ad)}</div>

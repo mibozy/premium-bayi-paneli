@@ -726,7 +726,7 @@
       <h1>Bayi <span>Paneli</span></h1>
       <div class="hero-date" id="heroDate"></div>
       <div class="cloud-bar"><span class="cl-dot" id="cl-dot"></span><span id="cl-user"></span><span class="cl-st" id="cl-st"></span><button type="button" class="ht-btn" id="cl-out">Çıkış</button></div>
-      <div class="hdr-btns"><button class="tt" type="button"></button><button class="vt" type="button"></button><button type="button" class="ht-btn" id="hm-edit">Düzeni değiştir</button><button type="button" class="ht-btn hidden" id="hm-reset">Varsayılan sıra</button></div>
+      <div class="hdr-btns"><button class="tt" type="button"></button><button class="vt" type="button"></button><button type="button" class="ht-btn hidden" id="hm-yukle">📲 Uygulamayı yükle</button><button type="button" class="ht-btn" id="hm-edit">Düzeni değiştir</button><button type="button" class="ht-btn hidden" id="hm-reset">Varsayılan sıra</button></div>
       <div class="km-stale hidden" data-nav-km="1"></div>
     </div>
     <div class="tile-grid" id="tileGrid"></div>
@@ -1744,6 +1744,19 @@ function initHomeDrag(){
   const end = () => { if(!drag) return; drag.ghost.remove(); drag.t.classList.remove('dragging'); drag = null; saveHomeOrder(); };
   grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
   document.getElementById('hm-edit').addEventListener('click', () => { const was = homeEdit; setHomeEdit(!homeEdit); if(was) showToast('Sıra kaydedildi'); });
+  // Uygulama olarak yükle (bilgisayar + telefon). iPhone'da tarayıcı izin vermez: Paylaş → Ana Ekrana Ekle tarifi
+  let pwaIstem = null;
+  const pwaAcik = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const pwaIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const pwaBtn = document.getElementById('hm-yukle');
+  if(!pwaAcik() && pwaIos) pwaBtn.classList.remove('hidden');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pwaIstem = e; if(!pwaAcik()) pwaBtn.classList.remove('hidden'); });
+  addEventListener('appinstalled', () => { pwaIstem = null; pwaBtn.classList.add('hidden'); showToast('Bayi Paneli uygulama olarak yüklendi', 2500); });
+  pwaBtn.addEventListener('click', async () => {
+    if(pwaIstem){ pwaIstem.prompt(); const r = await pwaIstem.userChoice.catch(() => null); if(r && r.outcome === 'accepted') pwaBtn.classList.add('hidden'); pwaIstem = null; return; }
+    showToast(pwaIos ? 'Safari\'de alttaki Paylaş (□↑) düğmesine dokun → "Ana Ekrana Ekle"' : 'Tarayıcı menüsünden (⋮) "Uygulamayı yükle" ya da "Ana ekrana ekle"yi seç', 6000);
+  });
+  if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   document.getElementById('hm-reset').addEventListener('click', () => { localStorage.removeItem(HOME_ORD_KEY); renderHomeTiles(); renderSide(); showToast('Varsayılan sıraya dönüldü'); });
 }
 

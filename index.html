@@ -883,6 +883,7 @@
       <select class="field" id="aks-kat"></select>
     </div>
     <select class="field aks-sira" id="aks-sira"><option value="">Sıralama: varsayılan</option><option value="ind">İndirim oranı: yüksekten düşüğe</option><option value="fd">Fiyat: yüksekten düşüğe</option><option value="fa">Fiyat: düşükten yükseğe</option></select>
+    <select class="field aks-sira" id="aks-stok"><option value="">Stok: hepsi</option><option value="var">Stok: sadece stokta olanlar</option><option value="yok">Stok: sadece stokta olmayanlar</option></select>
     <div class="aks-aktif hidden" id="aks-aktif"></div>
     <div class="sub" id="aks-info" style="margin:6px 0 10px;"></div>
     <button type="button" class="ht-btn hidden" id="aks-stokbtn" style="margin:0 0 10px;">📦 Stok yenile (DMS)</button>
@@ -5066,7 +5067,7 @@ const aksTabloYok = e => /does not exist|schema cache|relation|404/i.test(e && e
 function aksInfo(t){ aksEl('info').innerHTML = t; }
 
 function aksOpen(){
-  aks.tab = lsGet('aks:tab') || 'yamaha'; aks.sira = lsGet('aks:sira') || ''; aksEl('sira').value = aks.sira;
+  aks.tab = lsGet('aks:tab') || 'yamaha'; aks.sira = lsGet('aks:sira') || ''; aksEl('sira').value = aks.sira; aks.stokf = lsGet('aks:stokf') || ''; aksEl('stok').value = aks.stokf;
   aksHeader(); aksRender();
 }
 function aksHeader(){
@@ -5076,6 +5077,7 @@ function aksHeader(){
   aksEl('q').placeholder = aks.tab === 'set' ? 'Set ara (ad, motor, ürün, kod)' : aks.tab === 'genel' ? 'Her yerde ara: ürün adı veya stok kodu' : 'Ürün adı veya stok kodu ara';
   aksEl('kat').classList.toggle('hidden', aks.tab !== 'yamaha');
   aksEl('sira').classList.toggle('hidden', aks.tab === 'set' || aks.tab === 'hediye');
+  aksEl('stok').classList.toggle('hidden', aks.tab === 'set');
   aksEl('hlim').classList.toggle('hidden', aks.tab !== 'hediye');
   aksEl('bar').classList.toggle('tek', aks.tab !== 'yamaha');
   aksEl('stokbtn').classList.toggle('hidden', !(aks.tab === 'yamaha' && clAdmin()));
@@ -5139,7 +5141,10 @@ async function aksRender(){
   }
   box.style.opacity = '';
 }
-const aksYSel = 'key,ad,tur,kategori,resim,fiyat,varyant,paket,gerekli';
+const aksYSel = 'key,ad,tur,kategori,resim,fiyat,varyant,paket,gerekli,stok';
+// Stok süzgeci: stok sütunu DMS anlık görüntüsünden gelir (yamaha_stok → stok_yay). Kaydı olmayan ürünler (stok boş) iki süzgeçte de çıkmaz.
+const aksStokQ = () => aks.stokf === 'var' ? '&stok=gt.0' : aks.stokf === 'yok' ? '&stok=eq.0' : '';
+const aksStokOk = r => !aks.stokf || (aks.stokf === 'var' ? r.stok > 0 : r.stok === 0);
 // Arama metninde bir Yamaha modeli var mı? ("r25 quickshifter", "mt 07 grenaj", "tracer 9 gt çanta")
 // Varsa: kalan kelimeler + model (Yamaha: uyumlu araç anahtarları; mağazalar: ürün adında model geçmeli)
 async function aksAracYukle(){ if(!aks.araclar){ try{ aks.araclar = await clRest('yamaha_arac?select=key,ad,yil,tur&order=ad.asc,yil.desc&limit=3000'); }catch(e){ return []; } } return aks.araclar; }
@@ -5164,7 +5169,7 @@ async function aksYamahaListe(seq){
   if(seq !== aks.seq) return;
   if(model){
     aksEl('kat').innerHTML = `<option value="">${esc(model.ad)}</option>`;
-    rows = await clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null&${aksModelYamaha(model)}${words.length ? `&and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})` : ''}&order=${aks.sira === 'ind' ? 'ad.asc' : aksSiraUrl(aks.sira, 'ad.asc')}&limit=${aks.lim + 1}`);
+    rows = await clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null${aksStokQ()}&${aksModelYamaha(model)}${words.length ? `&and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})` : ''}&order=${aks.sira === 'ind' ? 'ad.asc' : aksSiraUrl(aks.sira, 'ad.asc')}&limit=${aks.lim + 1}`);
     if(seq !== aks.seq) return;
     if(aks.sira === 'ind'){ await aksPremYukle(rows.map(r => aksVarSec(r).kod)); aksSirala(rows, 'ind', r => aksVarSec(r).fiyat, aksYInd); }
   }else if(a){
@@ -5172,13 +5177,13 @@ async function aksYamahaListe(seq){
     if(seq !== aks.seq) return;
     const kats = [...new Set(aks.all.map(r => r.kategori || 'Diğer'))].sort((x, y) => x.localeCompare(y, 'tr'));
     aksEl('kat').innerHTML = `<option value="">Tüm kategoriler</option><option value="__paket" ${aks.kat === '__paket' ? 'selected' : ''}>Hazır paketler (set)</option>` + kats.map(k => `<option ${aks.kat === k ? 'selected' : ''}>${esc(k)}</option>`).join('');
-    rows = aks.all.filter(r => (!aks.kat || (aks.kat === '__paket' ? r.paket : (r.kategori || 'Diğer') === aks.kat)) && (!words.length || (t => words.every(w => t.includes(w)))(aksN(r.ad + ' ' + (r.tur || '') + ' ' + r.varyant.map(v => v.kod).join(' ')))));
+    rows = aks.all.filter(r => aksStokOk(r) && (!aks.kat || (aks.kat === '__paket' ? r.paket : (r.kategori || 'Diğer') === aks.kat)) && (!words.length || (t => words.every(w => t.includes(w)))(aksN(r.ad + ' ' + (r.tur || '') + ' ' + r.varyant.map(v => v.kod).join(' ')))));
     rows.sort((x, y) => (y.paket - x.paket) || String(x.kategori || '').localeCompare(String(y.kategori || ''), 'tr') || x.ad.localeCompare(y.ad, 'tr'));
     if(aks.sira === 'ind') await aksPremYukle(rows.map(r => aksVarSec(r).kod));
     aksSirala(rows, aks.sira, r => aksVarSec(r).fiyat, aksYInd);
   }else{
     aksEl('kat').innerHTML = `<option value="">Kategori için motor seç</option>`;
-    rows = await clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null${words.length ? `&and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})` : ''}&order=${aks.sira === 'ind' ? 'ad.asc' : aksSiraUrl(aks.sira, 'ad.asc')}&limit=${aks.lim + 1}`);
+    rows = await clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null${aksStokQ()}${words.length ? `&and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})` : ''}&order=${aks.sira === 'ind' ? 'ad.asc' : aksSiraUrl(aks.sira, 'ad.asc')}&limit=${aks.lim + 1}`);
     if(seq !== aks.seq) return;
     if(aks.sira === 'ind'){ await aksPremYukle(rows.map(r => aksVarSec(r).kod)); aksSirala(rows, 'ind', r => aksVarSec(r).fiyat, aksYInd); }
   }
@@ -5291,7 +5296,7 @@ async function aksMagazaListe(seq, site){
   let u = `urunler?select=site,id,ad,url,kategori,fiyat,eski_fiyat,resim,kod,indirim&aktif=is.true&site=eq.${site}`;
   if(words.length) u += `&and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})`;
   if(model) u += '&' + aksModelMagaza(model);
-  u += (indTab ? '&indirim=gt.0' : '') + `&order=${aksSiraUrl(aks.sira, indTab ? 'indirim.desc,ad.asc' : 'ad.asc')}&limit=${aks.lim + 1}`;
+  u += (indTab ? '&indirim=gt.0' : '') + aksStokQ() + `&order=${aksSiraUrl(aks.sira, indTab ? 'indirim.desc,ad.asc' : 'ad.asc')}&limit=${aks.lim + 1}`;
   const rows = await clRest(u);
   if(seq !== aks.seq) return;
   aks.rows = rows.slice(0, aks.lim);
@@ -5325,9 +5330,9 @@ async function aksHediyeListe(seq){
   const fy = `&fiyat=gt.0&fiyat=lte.${lim}&order=fiyat.desc&limit=${L + 1}`, sel = 'site,id,ad,url,kategori,fiyat,eski_fiyat,resim,kod,indirim';
   const genelOr = `or=(${HD_GENEL.map(k => `ara.ilike.*${encodeURIComponent(k)}*`).join(',')})`;
   const [yam, magOzel, genel] = await Promise.all([
-    model ? clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null&${aksModelYamaha(model)}${and}${fy}`).catch(() => []) : [],
-    model ? clRest(`urunler?select=${sel}&aktif=is.true&site=in.(premium,motoliz)&${aksModelMagaza(model)}${and}${fy}`).catch(() => []) : [],
-    clRest(`urunler?select=${sel}&aktif=is.true&site=in.(premium,motoliz)&${genelOr}${and}${fy}`).catch(() => [])]);
+    model ? clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null&${aksModelYamaha(model)}${and}${fy}${aksStokQ()}`).catch(() => []) : [],
+    model ? clRest(`urunler?select=${sel}&aktif=is.true&site=in.(premium,motoliz)&${aksModelMagaza(model)}${and}${fy}${aksStokQ()}`).catch(() => []) : [],
+    clRest(`urunler?select=${sel}&aktif=is.true&site=in.(premium,motoliz)&${genelOr}${and}${fy}${aksStokQ()}`).catch(() => [])]);
   if(seq !== aks.seq) return;
   await aksKeyYukle();
   const ys = yam.filter(r => !aksGerekliVar(r, null)).slice(0, L);   // gerekli parça isteyenler hediyeye uygun değil
@@ -5359,9 +5364,9 @@ async function aksGenelListe(seq){
   if(seq !== aks.seq) return;
   const and = [words.length ? `and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})` : '', model ? aksModelMagaza(model) : ''].filter(Boolean).join('&') || 'id=not.is.null', ord = aksSiraUrl(aks.sira, 'ad.asc');
   const yand = [words.length ? `and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})` : '', model ? aksModelYamaha(model) : ''].filter(Boolean).join('&');
-  const mag = site => clRest(`urunler?select=site,id,ad,url,kategori,fiyat,eski_fiyat,resim,kod,indirim&aktif=is.true&site=eq.${site}&${and}&order=${ord}&limit=${L + 1}`).catch(() => []);
+  const mag = site => clRest(`urunler?select=site,id,ad,url,kategori,fiyat,eski_fiyat,resim,kod,indirim&aktif=is.true&site=eq.${site}&${and}${aksStokQ()}&order=${ord}&limit=${L + 1}`).catch(() => []);
   const [yam, prem, mot, setler] = await Promise.all([
-    clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null&${yand}&order=${aks.sira === 'ind' ? 'ad.asc' : ord}&limit=${L + 1}`).catch(() => []),
+    clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null${aksStokQ()}&${yand}&order=${aks.sira === 'ind' ? 'ad.asc' : ord}&limit=${L + 1}`).catch(() => []),
     mag('premium'), mag('motoliz'), aksSetlerYukle().catch(() => [])]);
   if(seq !== aks.seq) return;
   const st = setler.filter(x => (t => tum.every(w => t.includes(w)))(aksN([x.ad, x.arac, x.aciklama].concat((x.kalemler || []).flatMap(k => [k.ad, k.kod])).join(' '))));
@@ -5654,6 +5659,7 @@ let aksQT = null;
 document.getElementById('aks-q').addEventListener('input', e => { aks.q = e.target.value; aks.lim = 60; clearTimeout(aksQT); aksQT = setTimeout(aksRender, 300); });
 document.getElementById('aks-kat').addEventListener('change', e => { aks.kat = e.target.value; aksRender(); });
 document.getElementById('aks-stokbtn').addEventListener('click', aksStokAc);
+document.getElementById('aks-stok').addEventListener('change', e => { aks.stokf = e.target.value; lsSet('aks:stokf', aks.stokf); aks.lim = 60; aksRender(); });
 document.getElementById('aks-sira').addEventListener('change', e => { aks.sira = e.target.value; lsSet('aks:sira', aks.sira); aks.lim = 60; aksRender(); });
 document.getElementById('aks-more').addEventListener('click', () => { aks.lim += 60; aksRender(); });
 

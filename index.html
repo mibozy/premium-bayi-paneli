@@ -500,6 +500,12 @@
   .aks-row .s{font-size:11.5px;color:var(--steel-dim);margin-top:3px;}
   .aks-row .p{text-align:right;flex:0 0 auto;font-weight:800;font-size:13.5px;line-height:1.35;}
   .aks-row .p small{display:block;font-size:11px;font-weight:700;color:var(--steel-dim);}
+  .aks-stok{display:inline-block;margin:5px 4px 0 0;padding:2px 8px;border-radius:8px;font-size:11.5px;font-weight:800;border:1px solid var(--line);}
+  .aks-stok.var{background:rgba(46,157,91,.16);color:#2e9d5b;border-color:rgba(46,157,91,.4);}
+  .aks-stok.ymtr{background:rgba(59,130,246,.14);color:#4a8df0;border-color:rgba(59,130,246,.4);}
+  .aks-stok.az{background:rgba(232,162,59,.16);color:#E8A23B;border-color:rgba(232,162,59,.4);}
+  .aks-stok.yok{background:rgba(229,72,77,.14);color:#E5484D;border-color:rgba(229,72,77,.4);}
+  .aks-stok.bilinmez{color:var(--steel-dim);}
   .aks-tag{display:inline-block;padding:1px 7px;border-radius:8px;font-size:10.5px;font-weight:800;margin-right:4px;color:#111;background:#E8A23B;}
   .aks-cp{display:inline-block;margin:5px 4px 0 0;border:1px solid var(--line);background:var(--asphalt-2);color:inherit;border-radius:8px;padding:3px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
   .aks-sec{margin:14px 0 6px;font-weight:800;font-size:13px;}
@@ -879,6 +885,7 @@
     <select class="field aks-sira" id="aks-sira"><option value="">Sıralama: varsayılan</option><option value="ind">İndirim oranı: yüksekten düşüğe</option><option value="fd">Fiyat: yüksekten düşüğe</option><option value="fa">Fiyat: düşükten yükseğe</option></select>
     <div class="aks-aktif hidden" id="aks-aktif"></div>
     <div class="sub" id="aks-info" style="margin:6px 0 10px;"></div>
+    <button type="button" class="ht-btn hidden" id="aks-stokbtn" style="margin:0 0 10px;">📦 Stok yenile (DMS)</button>
     <div id="aks-list"></div>
     <button type="button" class="ht-btn hidden" id="aks-more" style="width:100%;">Daha fazla göster</button>
   </div>
@@ -5071,6 +5078,7 @@ function aksHeader(){
   aksEl('sira').classList.toggle('hidden', aks.tab === 'set' || aks.tab === 'hediye');
   aksEl('hlim').classList.toggle('hidden', aks.tab !== 'hediye');
   aksEl('bar').classList.toggle('tek', aks.tab !== 'yamaha');
+  aksEl('stokbtn').classList.toggle('hidden', !(aks.tab === 'yamaha' && clAdmin()));
   aksAktifRender();
 }
 async function aksAktifRender(){
@@ -5176,14 +5184,14 @@ async function aksYamahaListe(seq){
   }
   const goster = rows.slice(0, aks.lim);
   await aksKeyYukle(); const aksUy = a && aks.all ? new Set(aks.all.map(x => x.key)) : null;
-  await aksPremYukle(goster.flatMap(r => r.varyant.map(v => v.kod)));
+  await Promise.all([aksPremYukle(goster.flatMap(r => r.varyant.map(v => v.kod))), aksStokYukle(goster.flatMap(r => r.varyant.map(v => v.kod)))]);
   if(seq !== aks.seq) return;
   aksInfo(`${rows.length > aks.lim && !a ? aks.lim + '+' : rows.length} ürün${a ? ' · ' + esc(aksAracAd(a)) + ' ile uyumlu' : ''}${aksModelBilgi(model)}${!a && !model && !words.length ? ' · tüm Yamaha aksesuarları (motor seçmek ya da aramaya model yazmak listeyi daraltır)' : ''}${aks.sira ? ' · ' + aksSiraAd[aks.sira] + ' sıralı' : ''}`);
   await aksYukleniyor(true);
   aksEl('list').innerHTML = goster.map(r => { const v = aksVarSec(r), pr = aks.prem.get(v.kod);
     return `<div class="aks-row" data-y="${r.key}">${r.resim ? `<img loading="lazy" src="${esc(r.resim)}" alt="" onerror="this.style.visibility='hidden'">` : ''}<div class="t"><div class="n">${r.paket ? '<span class="aks-tag">PAKET</span>' : ''}${esc(r.ad)}</div>
       <div class="s">${esc(r.tur || '')}${r.kategori ? ' · ' + esc(r.kategori) : ''}${r.varyant.length > 1 ? ' · ' + r.varyant.length + ' renk/seçenek' : ''}${aksGerekliVar(r, aksUy) ? ' · <b style="color:#E5484D;">GEREKLİ parça var</b>' : ''}${aksYInd(r) ? ` · <b style="color:#2e9d5b;">Premium'da %${aksYInd(r)} ucuz</b>` : ''}</div>
-      <button type="button" class="aks-cp" data-k="${esc(v.kod)}">⧉ ${esc(v.kod)}</button></div>
+      <button type="button" class="aks-cp" data-k="${esc(v.kod)}">⧉ ${esc(v.kod)}</button>${aksStokRozet(v.kod)}</div>
       <div class="p">${aksTL(v.fiyat)}<small>Yamaha</small>${pr ? aksTL(pr.fiyat) + '<small>Premium</small>' : ''}</div></div>`; }).join('') || '<div class="empty-state">Ürün bulunamadı.</div>';
   aksEl('more').classList.toggle('hidden', rows.length <= aks.lim);
   aksBagla();
@@ -5215,6 +5223,54 @@ function aksRenkSec(varyant, renk){
   return varyant.find(v => { const r = aksN(v.renk); return r && (` ${m} `.includes(` ${r} `) || ` ${r} `.includes(` ${m} `)); }) || null;
 }
 // Yamaha kodlarının Premium Shop fiyatları
+// Yamaha bayi stoğu: DMS'den alınan anlık görüntü (yamaha_stok). Tablo yoksa ya da erişim yoksa rozet gösterilmez.
+aks.stok = new Map();
+async function aksStokYukle(kodlar){
+  const ist = [...new Set(kodlar.filter(k => k && !aks.stok.has(k)))];
+  for(let i = 0; i < ist.length; i += 80){
+    const parca = ist.slice(i, i + 80);
+    try{
+      const r = await clRest(`yamaha_stok?select=kod,bayi,durum,guncelleme&kod=in.(${parca.map(k => '"' + k + '"').join(',')})`);
+      parca.forEach(k => aks.stok.set(k, null)); r.forEach(x => aks.stok.set(x.kod, x));
+    }catch(e){ return; }
+  }
+}
+const aksStokTar = t => { try{ return new Date(t).toLocaleString('tr-TR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); }catch(e){ return ''; } };
+function aksStokRozet(kod){
+  const x = aks.stok.get(kod); if(!x) return '';
+  const ymtrVar = x.durum === 'green', az = x.durum === 'yellow' || x.durum === 'orange';
+  let c, t;
+  if(x.bayi > 0){ c = 'var'; t = '📦 Bayi stoğu: ' + x.bayi + ' adet'; }
+  else if(x.durum === 'yok'){ c = 'bilinmez'; t = 'DMS\'de kayıt yok'; }
+  else if(ymtrVar){ c = 'ymtr'; t = 'Bayide yok · YMTR\'de var'; }
+  else if(az){ c = 'az'; t = 'Bayide yok · YMTR\'de az'; }
+  else{ c = 'yok'; t = 'Stokta yok'; }
+  return `<span class="aks-stok ${c}" title="DMS · ${esc(aksStokTar(x.guncelleme))}">${t}</span>`;
+}
+async function aksStokAc(){
+  const sh = document.getElementById('sheet');
+  let son = ''; try{ const r = await clRest('yamaha_stok?select=guncelleme&order=guncelleme.desc&limit=1'); if(r[0]) son = aksStokTar(r[0].guncelleme); }catch(e){}
+  sh.innerHTML = `<h3>📦 Yamaha stoğunu yenile</h3>
+    <div class="hint">Son güncelleme: <b>${son || 'henüz yok'}</b>. Stok DMS'den alınır; herkese ortak görünür.</div>
+    <ol class="sub" style="margin:8px 0 8px 18px;line-height:1.5;"><li>Brave'de DMS'e gir: <b>Yedek Parça › Fiyat Listesi</b> (Ana Parça Tablosu) sayfası açık olsun.</li><li><b>Stok</b> yer imine bas. Kutu ilerlemeyi gösterir (yaklaşık 5-10 dk).</li><li>Bitince <b>Kopyala</b>'ya bas, buraya dön, aşağıya yapıştırıp <b>Kaydet</b>.</li></ol>
+    <textarea class="field" id="aks-sj" rows="4" placeholder="Kopyalanan stok verisini buraya yapıştır" style="width:100%;"></textarea>
+    <div class="sub" id="aks-sd" style="margin-top:6px;"></div>
+    <div class="pv-acts"><button class="primary-btn" id="aks-sk">Kaydet</button></div>
+    <div class="sz-acts" style="margin-top:8px;"><button type="button" class="ht-btn" id="aks-sx">Kapat</button></div>`;
+  document.getElementById('sheetBg').classList.add('open');
+  document.getElementById('aks-sx').onclick = closeSheet;
+  document.getElementById('aks-sk').onclick = async e => {
+    const b = e.currentTarget, d = document.getElementById('aks-sd'); let o;
+    try{ o = JSON.parse(document.getElementById('aks-sj').value.trim()); if(!o || !Array.isArray(o.s) || !o.s.length) throw 0; }catch(x){ d.textContent = 'Veri okunamadı. Stok yer iminin Kopyala düğmesiyle kopyaladığını yapıştır.'; return; }
+    const t = isNaN(new Date(o.t)) ? new Date().toISOString() : new Date(o.t).toISOString();
+    const rows = o.s.filter(r => Array.isArray(r) && r[0]).map(r => ({kod: String(r[0]), bayi: Math.max(0, Math.round(+r[1] || 0)), durum: String(r[2] || ''), ayrilmis: +r[3] || 0, bekleyen: Math.round(+r[4] || 0), yer: String(r[5] || '').slice(0, 80), guncelleme: t}));
+    b.disabled = true;
+    try{
+      for(let i = 0; i < rows.length; i += 500){ d.textContent = 'Kaydediliyor… ' + Math.min(i + 500, rows.length) + ' / ' + rows.length; await clRest('yamaha_stok?on_conflict=kod', {method: 'POST', body: rows.slice(i, i + 500), prefer: 'resolution=merge-duplicates,return=minimal'}); }
+      aks.stok = new Map(); closeSheet(); showToast('Stok kaydedildi: ' + rows.length + ' ürün', 2600); aksRender();
+    }catch(x){ b.disabled = false; d.textContent = 'Kaydedilemedi: ' + x.message; }
+  };
+}
 async function aksPremYukle(kodlar){
   const ist = [...new Set(kodlar.filter(k => k && !aks.prem.has(k)))];
   for(let i = 0; i < ist.length; i += 80){
@@ -5380,13 +5436,14 @@ async function aksYDetay(key, opt){
   const ger = G.list, secili = new Set(), gerCik = new Set();   // GEREKLİ parçalar varsayılan seçili; çıkarılabilir (sadece uyarı)
   const gerSorun = G.gecerli && !a ? 'motor' : G.eksik ? 'eksik' : '';
   const ciz = async () => {
-    await aksPremYukle([...r.varyant.map(v => v.kod), ...ger.concat(oner, paketIc).flatMap(x => (x.varyant || []).map(v => v.kod))]);
+    const _kd = [...r.varyant.map(v => v.kod), ...ger.concat(oner, paketIc).flatMap(x => (x.varyant || []).map(v => v.kod))];
+    await Promise.all([aksPremYukle(_kd), aksStokYukle(_kd)]);
     const renkSec = x => (x.varyant || []).length > 1 ? `<select class="field aks-vsel" data-vk="${x.key}">${x.varyant.map(v => `<option value="${esc(v.kod)}" ${v.kod === vOf(x).kod ? 'selected' : ''}>${esc(v.renk || '—')} · ${esc(v.kod)} · ${aksTL(v.fiyat)}</option>`).join('')}</select>` : '';
     const parca = (x, sol, tag) => { const v = vOf(x), pr = aks.prem.get(v.kod), u = aksYUrl(x.slug);
       return `<div class="aks-gk${tag === 'ger' ? ' ger' : ''}">${sol}
         <div class="im">${x.resim ? `<img loading="lazy" src="${esc(x.resim)}" alt="" onerror="this.parentNode.textContent='Görsel yok'">` : 'Görsel yok'}</div>
         <div class="bd"><div class="n">${esc(x.ad)}</div><div class="m">${esc(x.tur || '')}${v.renk ? ` · <b>${esc(v.renk)}</b>` : ''}</div>${renkSec(x)}
-          <div class="ft"><button type="button" class="aks-cp" data-k="${esc(v.kod)}">⧉ ${esc(v.kod)}</button>${u ? `<a class="aks-link" href="${esc(u)}" target="_blank" rel="noopener">↗ Yamaha</a>` : ''}</div></div>
+          <div class="ft"><button type="button" class="aks-cp" data-k="${esc(v.kod)}">⧉ ${esc(v.kod)}</button>${aksStokRozet(v.kod)}${u ? `<a class="aks-link" href="${esc(u)}" target="_blank" rel="noopener">↗ Yamaha</a>` : ''}</div></div>
         <div class="pr">${aksTL(v.fiyat)}<small>Yamaha</small>${pr ? aksTL(pr.fiyat) + '<small>Premium</small>' : ''}</div></div>`; };
     const it = (x, chk) => parca(x, `<label class="ck"><input type="checkbox" data-g="${x.key}" ${chk ? 'checked' : ''}></label>`);
     const v0 = r.varyant.find(x => x.kod === vSec) || {};
@@ -5398,7 +5455,7 @@ async function aksYDetay(key, opt){
       ${r.resim ? `<img src="${esc(r.resim)}" alt="" style="max-width:160px;max-height:120px;display:block;margin:8px 0;background:#fff;border-radius:10px;">` : ''}
       ${aksYUrl(r.slug) ? `<div class="aks-links"><a class="aks-link" href="${esc(aksYUrl(r.slug))}" target="_blank" rel="noopener">↗ Yamaha sitesinde aç</a></div>` : ''}
       ${r.varyant.length > 1 ? `<div class="aks-sec">Renk seç (${r.varyant.length})${opt.renk ? ` <span class="sub">· motorun rengi: ${esc(opt.renk)}</span>` : ''}</div>` : ''}
-      <table class="aks-var">${r.varyant.map(v => { const pr = aks.prem.get(v.kod); return `<tr><td><input type="radio" name="aks-v" value="${esc(v.kod)}" ${v.kod === vSec ? 'checked' : ''}></td><td><b>${esc(v.renk || '—')}</b>${opt.renk && aksRenkSec([v], opt.renk) ? ' <span class="aks-tag" style="background:#2e9d5b;color:#fff;">motorun rengi</span>' : ''}<br><button type="button" class="aks-cp" data-k="${esc(v.kod)}">⧉ ${esc(v.kod)}</button></td><td class="r">${aksTL(v.fiyat)}<br><span class="sub">${pr ? 'Premium ' + aksTL(pr.fiyat) : "Premium'da yok"}</span></td></tr>`; }).join('')}</table>
+      <table class="aks-var">${r.varyant.map(v => { const pr = aks.prem.get(v.kod); return `<tr><td><input type="radio" name="aks-v" value="${esc(v.kod)}" ${v.kod === vSec ? 'checked' : ''}></td><td><b>${esc(v.renk || '—')}</b>${opt.renk && aksRenkSec([v], opt.renk) ? ' <span class="aks-tag" style="background:#2e9d5b;color:#fff;">motorun rengi</span>' : ''}<br><button type="button" class="aks-cp" data-k="${esc(v.kod)}">⧉ ${esc(v.kod)}</button></td><td class="r">${aksTL(v.fiyat)}<br><span class="sub">${pr ? 'Premium ' + aksTL(pr.fiyat) : "Premium'da yok"}</span><br>${aksStokRozet(v.kod)}</td></tr>`; }).join('')}</table>
       ${paketIc.length ? `<div class="aks-sec">Paket içeriği (${paketIc.length})</div>` + paketIc.map(x => parca(x, '<span class="ck">•</span>')).join('') : ''}
       ${gerSorun === 'motor' ? `<div class="aks-uyar">⚠ Bu ürünün GEREKLİ parçaları var ve motora göre değişir. Gerekli parçaları görmek için <b>motor seç</b>. Motor seçmeden de ekleyebilirsin.</div>`
         : gerSorun === 'eksik' ? `<div class="aks-uyar">⚠ Bu ürünün ${G.eksik} GEREKLİ parçası henüz yüklenmedi. Montajdan önce Yamaha'ya teyit et.</div>` : ''}
@@ -5596,6 +5653,7 @@ document.getElementById('aks-tabs').querySelectorAll('.chip').forEach(c => c.add
 let aksQT = null;
 document.getElementById('aks-q').addEventListener('input', e => { aks.q = e.target.value; aks.lim = 60; clearTimeout(aksQT); aksQT = setTimeout(aksRender, 300); });
 document.getElementById('aks-kat').addEventListener('change', e => { aks.kat = e.target.value; aksRender(); });
+document.getElementById('aks-stokbtn').addEventListener('click', aksStokAc);
 document.getElementById('aks-sira').addEventListener('change', e => { aks.sira = e.target.value; lsSet('aks:sira', aks.sira); aks.lim = 60; aksRender(); });
 document.getElementById('aks-more').addEventListener('click', () => { aks.lim += 60; aksRender(); });
 

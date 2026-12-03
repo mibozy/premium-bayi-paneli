@@ -5238,7 +5238,7 @@ async function aksStokYukle(kodlar){
 const aksStokTar = t => { try{ return new Date(t).toLocaleString('tr-TR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); }catch(e){ return ''; } };
 function aksStokRozet(kod){
   const x = aks.stok.get(kod); if(!x) return '';
-  const ymtrVar = x.durum === 'green', az = x.durum === 'yellow' || x.durum === 'orange';
+  const ymtrVar = x.durum === 'green', az = x.durum === 'yellow';
   let c, t;
   if(x.bayi > 0){ c = 'var'; t = '📦 Bayi stoğu: ' + x.bayi + ' adet'; }
   else if(x.durum === 'yok'){ c = 'bilinmez'; t = 'DMS\'de kayıt yok'; }

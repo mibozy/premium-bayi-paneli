@@ -5358,8 +5358,8 @@ async function aksHediyeListe(seq){
 }
 // Genel arama: Yamaha resmi (tüm ürünler), Premium Shop, Motoliz ve setler birlikte, ad veya stok koduyla
 async function aksGenelListe(seq){
-  const tum = aksN(aks.q).split(' ').filter(Boolean), box = aksEl('list'), L = 30;
-  if(!tum.length){ box.innerHTML = ''; aksInfo('Ürün adı veya stok kodu yaz: Yamaha resmi, Premium Shop, Motoliz ve setlerin hepsinde birlikte aranır. Model de yazabilirsin (ör. "r25 quickshifter").'); return; }
+  const tum = aksN(aks.q).split(' ').filter(Boolean), box = aksEl('list'), L = !tum.length && aks.stokf ? 100 : 30;
+  if(!tum.length && !aks.stokf){ box.innerHTML = ''; aksInfo('Ürün adı veya stok kodu yaz: Yamaha resmi, Premium Shop, Motoliz ve setlerin hepsinde birlikte aranır. Model de yazabilirsin (ör. "r25 quickshifter"). Yazmadan, yukarıdaki Stok seçimiyle stoktaki (ya da stokta olmayan) ürünlerin hepsini de listeleyebilirsin.'); return; }
   const {words, model} = await aksModelAyir(aks.q);
   if(seq !== aks.seq) return;
   const and = [words.length ? `and=(${words.map(w => `ara.ilike.*${encodeURIComponent(w)}*`).join(',')})` : '', model ? aksModelMagaza(model) : ''].filter(Boolean).join('&') || 'id=not.is.null', ord = aksSiraUrl(aks.sira, 'ad.asc');
@@ -5369,7 +5369,7 @@ async function aksGenelListe(seq){
     clRest(`yamaha_urun?select=${aksYSel}&aktif=is.true&kontrol=not.is.null${aksStokQ()}&${yand}&order=${aks.sira === 'ind' ? 'ad.asc' : ord}&limit=${L + 1}`).catch(() => []),
     mag('premium'), mag('motoliz'), aksSetlerYukle().catch(() => [])]);
   if(seq !== aks.seq) return;
-  const st = setler.filter(x => (t => tum.every(w => t.includes(w)))(aksN([x.ad, x.arac, x.aciklama].concat((x.kalemler || []).flatMap(k => [k.ad, k.kod])).join(' '))));
+  const st = !tum.length ? [] : setler.filter(x => (t => tum.every(w => t.includes(w)))(aksN([x.ad, x.arac, x.aciklama].concat((x.kalemler || []).flatMap(k => [k.ad, k.kod])).join(' '))));
   const ys = yam.slice(0, L);
   await aksPremYukle(ys.flatMap(r => r.varyant.map(v => v.kod)));
   if(seq !== aks.seq) return;

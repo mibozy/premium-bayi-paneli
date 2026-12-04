@@ -506,6 +506,7 @@
   .aks-stok.az{background:rgba(232,162,59,.16);color:#E8A23B;border-color:rgba(232,162,59,.4);}
   .aks-stok.yok{background:rgba(229,72,77,.14);color:#E5484D;border-color:rgba(229,72,77,.4);}
   .aks-stok.bilinmez{color:var(--steel-dim);}
+  .hy-oto{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;margin-right:8px;}
   .aks-tag{display:inline-block;padding:1px 7px;border-radius:8px;font-size:10.5px;font-weight:800;margin-right:4px;color:#111;background:#E8A23B;}
   .aks-cp{display:inline-block;margin:5px 4px 0 0;border:1px solid var(--line);background:var(--asphalt-2);color:inherit;border-radius:8px;padding:3px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
   .aks-sec{margin:14px 0 6px;font-weight:800;font-size:13px;}
@@ -947,7 +948,7 @@
       <div class="hy-drop-b"><button type="button" class="ht-btn" id="hy-pano">📋 Panodan yapıştır</button><button type="button" class="ht-btn" id="hy-sec">🖼 Görüntü seç</button></div>
       <input type="file" id="hy-file" accept="image/*" multiple class="hidden">
     </div>
-    <div class="hy-top"><span class="sub" id="hy-info"></span><span class="pv-sp"></span><button type="button" class="ht-btn warn hidden" id="hy-temizle">Hepsini temizle</button><button type="button" class="primary-btn" id="hy-yaz" disabled>🖨 Tümünü yazdır</button></div>
+    <div class="hy-top"><span class="sub" id="hy-info"></span><span class="pv-sp"></span><label class="hy-oto" title="Açıkken yapıştırılan görüntü listeye eklenmez, hemen yazıcıya gider"><input type="checkbox" id="hy-oto"> ⚡ Yapıştırınca hemen yazdır</label><button type="button" class="ht-btn warn hidden" id="hy-temizle">Hepsini temizle</button><button type="button" class="primary-btn" id="hy-yaz" disabled>🖨 Tümünü yazdır</button></div>
     <div id="hy-list"></div>
     <div class="sub" style="margin-top:10px;">Görüntüler sadece bu cihazda saklanır, buluta gönderilmez. Yazdırma ekranından "PDF olarak kaydet" de seçebilirsin.</div>
   </div>
@@ -4610,9 +4611,37 @@ async function hyIsle(id, max){
   d.getContext('2d').drawImage(c, kx * sw, ky * sh, kw * sw, kh * sh, 0, 0, d.width, d.height);
   return new Promise(ok => d.toBlob(ok, 'image/png'));
 }
+// ⚡ Hemen yazdır: görüntü listeye eklenmez; yönü (yatay/dik) kendisi seçer, 1 görüntü = 1 A4 sayfa. Onaysız yazdırma: tarayıcıyı --kiosk-printing ile aç.
+hy.yazdirFn = w => { w.focus(); w.print(); };
+async function hyHemen(resimler){
+  const pages = [];
+  for(const f of resimler){
+    const tmp = 'oto' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    hy.img[tmp] = {blob: f, rot: 0, kirp: null};
+    try{
+      const bmp = await createImageBitmap(f), yon = bmp.width > bmp.height ? 'y' : 'd'; bmp.close && bmp.close();
+      pages.push(`<div class="pg ${yon}"><div class="c"><img src="data:image/png;base64,${await seB64(await hyIsle(tmp, 3000))}" alt=""></div></div>`);
+    }finally{ delete hy.img[tmp]; }
+  }
+  const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Hızlı Yazdır</title><style>
+    @page{size:A4 portrait;margin:0;} @page yatay{size:A4 landscape;margin:0;}
+    *{box-sizing:border-box;} html,body{margin:0;background:#fff;}
+    .pg{width:210mm;height:297mm;padding:8mm;display:grid;break-after:page;overflow:hidden;}
+    .pg.y{width:297mm;height:210mm;page:yatay;} .pg:last-child{break-after:auto;}
+    .c{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;}
+    .c img{max-width:100%;max-height:100%;object-fit:contain;display:block;}
+  </style></head><body>${pages.join('')}</body></html>`;
+  const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0;'; document.body.appendChild(fr);
+  await new Promise(ok => { fr.onload = ok; fr.srcdoc = html; });
+  await Promise.all([...fr.contentDocument.images].map(i => i.decode().catch(() => {})));
+  hy.yazdirFn(fr.contentWindow);
+  setTimeout(() => fr.remove(), 120000);
+  showToast('⚡ Yazıcıya gönderildi (' + pages.length + ' sayfa)', 2200);
+}
 async function hyEkle(dosyalar){
   const resimler = [...dosyalar].filter(f => f && /^image\//.test(f.type));
   if(!resimler.length){ showToast('Panoda / seçimde görüntü yok', 2500); return; }
+  if(document.getElementById('hy-oto').checked){ try{ await hyHemen(resimler); }catch(e){ showToast('Yazdırılamadı: ' + (e.message || e), 3500); } return; }
   for(const f of resimler){
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     hy.img[id] = {blob: f, rot: 0, kirp: null};
@@ -4700,6 +4729,8 @@ async function hyYazdir(){
   btn.disabled = false; btn.textContent = eski;
 }
 async function hyOpen(){ if(!hy.yuklendi){ hy.yuklendi = true; await hyYukle(); } hyRender(); }
+document.getElementById('hy-oto').checked = lsGet('yz:oto') === '1';
+document.getElementById('hy-oto').addEventListener('change', e => { lsSet('yz:oto', e.target.checked ? '1' : '0'); showToast(e.target.checked ? '⚡ Açık: yapıştırılan görüntü hemen yazıcıya gider' : 'Kapalı: görüntüler listeye eklenir', 2600); });
 document.getElementById('hy-pano').addEventListener('click', hyPanodan);
 document.getElementById('hy-sec').addEventListener('click', () => document.getElementById('hy-file').click());
 document.getElementById('hy-file').addEventListener('change', e => { hyEkle(e.target.files); e.target.value = ''; });

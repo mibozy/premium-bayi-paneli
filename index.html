@@ -5268,7 +5268,7 @@ async function aksStokYukle(kodlar){
   for(let i = 0; i < ist.length; i += 80){
     const parca = ist.slice(i, i + 80);
     try{
-      const r = await clRest(`yamaha_stok?select=kod,bayi,yer&kod=in.(${parca.map(k => '"' + k + '"').join(',')})`);
+      const r = await clRest(`yamaha_stok?select=kod,bayi,magaza,merkez&kod=in.(${parca.map(k => '"' + k + '"').join(',')})`);
       parca.forEach(k => aks.stok.set(k, null)); r.forEach(x => aks.stok.set(x.kod, x));
     }catch(e){ return; }
   }
@@ -5277,7 +5277,8 @@ const aksStokTar = t => { try{ return new Date(t).toLocaleString('tr-TR', {day: 
 function aksStokRozet(kod){
   if(!aks.stokTar) return '';
   const x = aks.stok.get(kod), tit = 'Otosoft · ' + aksStokTar(aks.stokTar);
-  if(x && x.bayi > 0) return `<span class="aks-stok var" title="${esc(tit)}">📦 Bayi stoğu: ${x.bayi} adet${x.yer ? ' · ' + esc(x.yer) : ''}</span>`;
+  if(x && x.bayi > 0) { const dg = [x.magaza > 0 ? 'Mağaza ' + x.magaza : '', x.merkez > 0 ? 'Merkez ' + x.merkez : ''].filter(Boolean).join(' · ');
+    return `<span class="aks-stok var" title="${esc(tit)}">📦 Bayi stoğu: ${x.bayi} adet${dg ? ' · ' + dg : ''}</span>`; }
   return `<span class="aks-stok yok" title="${esc(tit)}">Stokta yok</span>`;
 }
 // Otosoft STOK.xlsx → [{kod, bayi, yer}] (sadece Miktar > 0). Fiyat/maliyet sütunları okunmaz, gönderilmez.
@@ -5321,27 +5322,36 @@ async function aksStokAc(){
   const sh = document.getElementById('sheet');
   let son = ''; try{ const r = await clRest('yamaha_stok?select=guncelleme&order=guncelleme.desc&limit=1'); if(r[0]) son = aksStokTar(r[0].guncelleme); }catch(e){}
   sh.innerHTML = `<h3>📦 Bayi stoğunu güncelle</h3>
-    <div class="hint">Son güncelleme: <b>${son || 'henüz yok'}</b>. Yeni dosya yüklenince <b>eski stok tamamen silinir</b>, yerine bu dosya geçer. Herkese ortak görünür.</div>
-    <ol class="sub" style="margin:8px 0 8px 18px;line-height:1.5;"><li>Otosoft'tan stok listesini <b>Excel (.xlsx)</b> olarak indir.</li><li>Aşağıdan dosyayı seç, özeti kontrol et, <b>Kaydet</b>'e bas.</li></ol>
-    <input type="file" id="aks-sf" accept=".xlsx" class="field" style="width:100%;">
+    <div class="hint">Son güncelleme: <b>${son || 'henüz yok'}</b>. Yeni dosyalar yüklenince <b>eski stok tamamen silinir</b>. Herkese ortak görünür.</div>
+    <ol class="sub" style="margin:8px 0 8px 18px;line-height:1.5;"><li>Otosoft'ta stok listesini <b>her depo için ayrı</b> Excel (.xlsx) olarak indir.</li><li>İki dosyayı da seç, özeti kontrol et, <b>Kaydet</b>'e bas.</li></ol>
+    <label class="sub" style="display:block;margin-top:6px;font-weight:800;">Mağaza deposu</label><input type="file" id="aks-sf1" accept=".xlsx" class="field" style="width:100%;">
+    <label class="sub" style="display:block;margin-top:8px;font-weight:800;">Merkez Depo</label><input type="file" id="aks-sf2" accept=".xlsx" class="field" style="width:100%;">
     <div class="sub" id="aks-sd" style="margin-top:6px;"></div>
     <div class="pv-acts"><button class="primary-btn" id="aks-sk" disabled>Kaydet</button></div>
     <div class="sz-acts" style="margin-top:8px;"><button type="button" class="ht-btn" id="aks-sx">Kapat</button></div>`;
   document.getElementById('sheetBg').classList.add('open');
   document.getElementById('aks-sx').onclick = closeSheet;
-  const d = document.getElementById('aks-sd'), bt = document.getElementById('aks-sk'); let veri = null;
-  document.getElementById('aks-sf').onchange = async e => {
-    const f = e.target.files[0]; veri = null; bt.disabled = true; if(!f) return;
+  const d = document.getElementById('aks-sd'), bt = document.getElementById('aks-sk'); const V = {1: null, 2: null};
+  const ozet = () => {
+    bt.disabled = !(V[1] && V[2]);
+    const p = (ad, o) => o ? ad + ': <b>' + o.rows.length + '</b> ürün, <b>' + o.rows.reduce((a, r) => a + r.bayi, 0) + '</b> adet' : '';
+    d.innerHTML = [p('Mağaza', V[1]), p('Merkez', V[2])].filter(Boolean).join('<br>') + (V[1] && V[2] ? '' : (V[1] || V[2] ? '<br>Diğer depo dosyasını da seç.' : ''));
+  };
+  [1, 2].forEach(n => document.getElementById('aks-sf' + n).onchange = async e => {
+    const f = e.target.files[0]; V[n] = null; ozet(); if(!f) return;
     d.textContent = 'Okunuyor…';
     try{
       const o = await aksStokOku(f);
       if(!o.rows.length) throw new Error('Stoklu ürün bulunamadı. Dosya doğru mu?');
-      veri = o.rows; const top = o.rows.reduce((a, r) => a + r.bayi, 0);
-      d.innerHTML = 'Dosyada <b>' + o.satir + '</b> ürün satırı var; stokta olan <b>' + o.rows.length + '</b> ürün, toplam <b>' + top + '</b> adet.'; bt.disabled = false;
+      V[n] = o; ozet();
     }catch(x){ d.textContent = 'Okunamadı: ' + (x.message || x); }
-  };
+  });
   bt.onclick = async () => {
-    if(!veri) return; bt.disabled = true; d.textContent = 'Kaydediliyor…';
+    if(!(V[1] && V[2])) return; bt.disabled = true; d.textContent = 'Kaydediliyor…';
+    const M = new Map();
+    V[1].rows.forEach(r => M.set(r.kod, {kod: r.kod, m: r.bayi, d: 0}));
+    V[2].rows.forEach(r => { const o = M.get(r.kod); if(o) o.d = r.bayi; else M.set(r.kod, {kod: r.kod, m: 0, d: r.bayi}); });
+    const veri = [...M.values()];
     try{
       const r = await clRest('rpc/stok_yukle', {method: 'POST', body: {p: veri}});
       aks.stok = new Map(); aks.stokTar = undefined; closeSheet();

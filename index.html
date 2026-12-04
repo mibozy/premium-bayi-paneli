@@ -892,7 +892,7 @@
     <select class="field aks-sira" id="aks-stok"><option value="">Stok: hepsi</option><option value="var">Stok: sadece stokta olanlar</option><option value="yok">Stok: sadece stokta olmayanlar</option></select>
     <div class="aks-aktif hidden" id="aks-aktif"></div>
     <div class="sub" id="aks-info" style="margin:6px 0 10px;"></div>
-    <button type="button" class="ht-btn hidden" id="aks-stokbtn" style="margin:0 0 10px;">📦 Stok yenile (DMS)</button>
+    <button type="button" class="ht-btn hidden" id="aks-stokbtn" style="margin:0 0 10px;">📦 Stoğu güncelle (Otosoft)</button>
     <div id="aks-list"></div>
     <button type="button" class="ht-btn hidden" id="aks-more" style="width:100%;">Daha fazla göster</button>
   </div>
@@ -5171,7 +5171,7 @@ async function aksRender(){
   box.style.opacity = '';
 }
 const aksYSel = 'key,ad,tur,kategori,resim,fiyat,varyant,paket,gerekli,stok';
-// Stok süzgeci: stok sütunu DMS anlık görüntüsünden gelir (yamaha_stok → stok_yay). Kaydı olmayan ürünler (stok boş) iki süzgeçte de çıkmaz.
+// Stok süzgeci: stok sütunu Otosoft yüklemesinden gelir (yamaha_stok → stok_yukle). Kaydı olmayan ürünler (stok boş) iki süzgeçte de çıkmaz.
 const aksStokQ = () => aks.stokf === 'var' ? '&stok=gt.0' : aks.stokf === 'yok' ? '&stok=eq.0' : '';
 const aksStokOk = r => !aks.stokf || (aks.stokf === 'var' ? r.stok > 0 : r.stok === 0);
 // Arama metninde bir Yamaha modeli var mı? ("r25 quickshifter", "mt 07 grenaj", "tracer 9 gt çanta")
@@ -5257,52 +5257,96 @@ function aksRenkSec(varyant, renk){
   return varyant.find(v => { const r = aksN(v.renk); return r && (` ${m} `.includes(` ${r} `) || ` ${r} `.includes(` ${m} `)); }) || null;
 }
 // Yamaha kodlarının Premium Shop fiyatları
-// Yamaha bayi stoğu: DMS'den alınan anlık görüntü (yamaha_stok). Tablo yoksa ya da erişim yoksa rozet gösterilmez.
-aks.stok = new Map();
+// Bayi stoğu: Otosoft'tan indirilen STOK.xlsx yüklenir (yamaha_stok). Yeni yükleme eskisini siler; listede olmayan ürün "stokta yok" sayılır.
+aks.stok = new Map(); aks.stokTar = undefined;
 async function aksStokYukle(kodlar){
+  if(aks.stokTar === undefined){
+    try{ const r = await clRest('yamaha_stok?select=guncelleme&order=guncelleme.desc&limit=1'); aks.stokTar = r[0] ? r[0].guncelleme : null; }catch(e){ aks.stokTar = null; }
+  }
+  if(!aks.stokTar) return;
   const ist = [...new Set(kodlar.filter(k => k && !aks.stok.has(k)))];
   for(let i = 0; i < ist.length; i += 80){
     const parca = ist.slice(i, i + 80);
     try{
-      const r = await clRest(`yamaha_stok?select=kod,bayi,durum,guncelleme&kod=in.(${parca.map(k => '"' + k + '"').join(',')})`);
+      const r = await clRest(`yamaha_stok?select=kod,bayi,yer&kod=in.(${parca.map(k => '"' + k + '"').join(',')})`);
       parca.forEach(k => aks.stok.set(k, null)); r.forEach(x => aks.stok.set(x.kod, x));
     }catch(e){ return; }
   }
 }
 const aksStokTar = t => { try{ return new Date(t).toLocaleString('tr-TR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); }catch(e){ return ''; } };
 function aksStokRozet(kod){
-  const x = aks.stok.get(kod); if(!x) return '';
-  const ymtrVar = x.durum === 'green', az = x.durum === 'yellow';
-  let c, t;
-  if(x.bayi > 0){ c = 'var'; t = '📦 Bayi stoğu: ' + x.bayi + ' adet'; }
-  else if(x.durum === 'yok'){ c = 'bilinmez'; t = 'DMS\'de kayıt yok'; }
-  else if(ymtrVar){ c = 'ymtr'; t = 'Bayide yok · YMTR\'de var'; }
-  else if(az){ c = 'az'; t = 'Bayide yok · YMTR\'de az'; }
-  else{ c = 'yok'; t = 'Stokta yok'; }
-  return `<span class="aks-stok ${c}" title="DMS · ${esc(aksStokTar(x.guncelleme))}">${t}</span>`;
+  if(!aks.stokTar) return '';
+  const x = aks.stok.get(kod), tit = 'Otosoft · ' + aksStokTar(aks.stokTar);
+  if(x && x.bayi > 0) return `<span class="aks-stok var" title="${esc(tit)}">📦 Bayi stoğu: ${x.bayi} adet${x.yer ? ' · ' + esc(x.yer) : ''}</span>`;
+  return `<span class="aks-stok yok" title="${esc(tit)}">Stokta yok</span>`;
+}
+// Otosoft STOK.xlsx → [{kod, bayi, yer}] (sadece Miktar > 0). Fiyat/maliyet sütunları okunmaz, gönderilmez.
+async function aksStokOku(file){
+  await szLoadZip();
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const dec = t => String(t).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  const sst = [];
+  const sf = zip.file('xl/sharedStrings.xml');
+  if(sf){ const x = await sf.async('string'); (x.match(/<si>[\s\S]*?<\/si>|<si\/>/g) || []).forEach(si => sst.push(dec((si.match(/<t[^>]*>[\s\S]*?<\/t>/g) || []).map(t => t.replace(/<[^>]+>/g, '')).join('')))); }
+  const sheetName = Object.keys(zip.files).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]))[0];
+  if(!sheetName) throw new Error('Excel sayfası bulunamadı.');
+  const xml = await zip.file(sheetName).async('string');
+  const col = r => { let n = 0; for(const ch of r.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  const norm = t => String(t || '').trim().toLocaleLowerCase('tr').replace(/ı/g, 'i');
+  let H = null; const out = new Map(); let satir = 0;
+  const rowRe = /<row\b[^>]*>([\s\S]*?)<\/row>/g; let m;
+  while((m = rowRe.exec(xml))){
+    const cells = []; const cRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let c;
+    while((c = cRe.exec(m[1]))){
+      const at = c[1], r = (at.match(/\br="([A-Z]+)\d+"/) || [])[1]; if(!r) continue;
+      const t = (at.match(/\bt="(\w+)"/) || [])[1], body = c[2] || '';
+      let v = (body.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+      if(t === 's') v = sst[+v]; else if(t === 'inlineStr') v = dec((body.match(/<t[^>]*>([\s\S]*?)<\/t>/) || [])[1] || ''); else if(v != null) v = dec(v);
+      cells[col(r)] = v;
+    }
+    if(!H){
+      const k = cells.findIndex(v => norm(v) === 'stok kod');
+      if(k >= 0){ H = {kod: k, miktar: cells.findIndex(v => norm(v) === 'miktar'), yer: cells.findIndex(v => norm(v) === 'raf yeri')}; if(H.miktar < 0) throw new Error('"Miktar" sütunu bulunamadı.'); }
+      continue;
+    }
+    const kod = String(cells[H.kod] || '').trim(); if(!kod) continue; satir++;
+    const q = Math.round(parseFloat(String(cells[H.miktar] || '0').replace(',', '.')) || 0); if(q <= 0) continue;
+    const yer = H.yer >= 0 ? String(cells[H.yer] || '').trim().slice(0, 80) : '';
+    const o = out.get(kod); if(o) o.bayi += q; else out.set(kod, {kod: kod.slice(0, 40), bayi: q, yer});
+  }
+  if(!H) throw new Error('Bu Otosoft stok dosyasına benzemiyor ("Stok Kod" sütunu yok).');
+  return {rows: [...out.values()], satir};
 }
 async function aksStokAc(){
   const sh = document.getElementById('sheet');
   let son = ''; try{ const r = await clRest('yamaha_stok?select=guncelleme&order=guncelleme.desc&limit=1'); if(r[0]) son = aksStokTar(r[0].guncelleme); }catch(e){}
-  sh.innerHTML = `<h3>📦 Yamaha stoğunu yenile</h3>
-    <div class="hint">Son güncelleme: <b>${son || 'henüz yok'}</b>. Stok DMS'den alınır; herkese ortak görünür.</div>
-    <ol class="sub" style="margin:8px 0 8px 18px;line-height:1.5;"><li>Brave'de DMS'e gir: <b>Yedek Parça › Fiyat Listesi</b> (Ana Parça Tablosu) sayfası açık olsun.</li><li><b>Stok</b> yer imine bas. Kutu ilerlemeyi gösterir (yaklaşık 5-10 dk).</li><li>Bitince <b>Kopyala</b>'ya bas, buraya dön, aşağıya yapıştırıp <b>Kaydet</b>.</li></ol>
-    <textarea class="field" id="aks-sj" rows="4" placeholder="Kopyalanan stok verisini buraya yapıştır" style="width:100%;"></textarea>
+  sh.innerHTML = `<h3>📦 Bayi stoğunu güncelle</h3>
+    <div class="hint">Son güncelleme: <b>${son || 'henüz yok'}</b>. Yeni dosya yüklenince <b>eski stok tamamen silinir</b>, yerine bu dosya geçer. Herkese ortak görünür.</div>
+    <ol class="sub" style="margin:8px 0 8px 18px;line-height:1.5;"><li>Otosoft'tan stok listesini <b>Excel (.xlsx)</b> olarak indir.</li><li>Aşağıdan dosyayı seç, özeti kontrol et, <b>Kaydet</b>'e bas.</li></ol>
+    <input type="file" id="aks-sf" accept=".xlsx" class="field" style="width:100%;">
     <div class="sub" id="aks-sd" style="margin-top:6px;"></div>
-    <div class="pv-acts"><button class="primary-btn" id="aks-sk">Kaydet</button></div>
+    <div class="pv-acts"><button class="primary-btn" id="aks-sk" disabled>Kaydet</button></div>
     <div class="sz-acts" style="margin-top:8px;"><button type="button" class="ht-btn" id="aks-sx">Kapat</button></div>`;
   document.getElementById('sheetBg').classList.add('open');
   document.getElementById('aks-sx').onclick = closeSheet;
-  document.getElementById('aks-sk').onclick = async e => {
-    const b = e.currentTarget, d = document.getElementById('aks-sd'); let o;
-    try{ o = JSON.parse(document.getElementById('aks-sj').value.trim()); if(!o || !Array.isArray(o.s) || !o.s.length) throw 0; }catch(x){ d.textContent = 'Veri okunamadı. Stok yer iminin Kopyala düğmesiyle kopyaladığını yapıştır.'; return; }
-    const t = isNaN(new Date(o.t)) ? new Date().toISOString() : new Date(o.t).toISOString();
-    const rows = o.s.filter(r => Array.isArray(r) && r[0]).map(r => ({kod: String(r[0]), bayi: Math.max(0, Math.round(+r[1] || 0)), durum: String(r[2] || ''), ayrilmis: +r[3] || 0, bekleyen: Math.round(+r[4] || 0), yer: String(r[5] || '').slice(0, 80), guncelleme: t}));
-    b.disabled = true;
+  const d = document.getElementById('aks-sd'), bt = document.getElementById('aks-sk'); let veri = null;
+  document.getElementById('aks-sf').onchange = async e => {
+    const f = e.target.files[0]; veri = null; bt.disabled = true; if(!f) return;
+    d.textContent = 'Okunuyor…';
     try{
-      for(let i = 0; i < rows.length; i += 500){ d.textContent = 'Kaydediliyor… ' + Math.min(i + 500, rows.length) + ' / ' + rows.length; await clRest('yamaha_stok?on_conflict=kod', {method: 'POST', body: rows.slice(i, i + 500), prefer: 'resolution=merge-duplicates,return=minimal'}); }
-      aks.stok = new Map(); closeSheet(); showToast('Stok kaydedildi: ' + rows.length + ' ürün', 2600); aksRender();
-    }catch(x){ b.disabled = false; d.textContent = 'Kaydedilemedi: ' + x.message; }
+      const o = await aksStokOku(f);
+      if(!o.rows.length) throw new Error('Stoklu ürün bulunamadı. Dosya doğru mu?');
+      veri = o.rows; const top = o.rows.reduce((a, r) => a + r.bayi, 0);
+      d.innerHTML = 'Dosyada <b>' + o.satir + '</b> ürün satırı var; stokta olan <b>' + o.rows.length + '</b> ürün, toplam <b>' + top + '</b> adet.'; bt.disabled = false;
+    }catch(x){ d.textContent = 'Okunamadı: ' + (x.message || x); }
+  };
+  bt.onclick = async () => {
+    if(!veri) return; bt.disabled = true; d.textContent = 'Kaydediliyor…';
+    try{
+      const r = await clRest('rpc/stok_yukle', {method: 'POST', body: {p: veri}});
+      aks.stok = new Map(); aks.stokTar = undefined; closeSheet();
+      showToast('Stok güncellendi: ' + veri.length + ' ürün (Yamaha ' + ((r && r.yamaha) || 0) + ', mağaza ' + ((r && r.magaza) || 0) + ' eşleşti)', 3600); aksRender();
+    }catch(x){ bt.disabled = false; d.textContent = 'Kaydedilemedi: ' + x.message; }
   };
 }
 async function aksPremYukle(kodlar){

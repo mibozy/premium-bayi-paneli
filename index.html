@@ -612,6 +612,8 @@
   .kmar-k li{font-size:13px;line-height:1.4;padding:7px 0 7px 16px;position:relative;border-top:1px solid var(--line);color:var(--steel);}
   .kmar-k li::before{content:'•';position:absolute;left:3px;color:var(--stripe);}
   .kmar-k li.warn{color:var(--off-white);font-weight:700;}
+  .kmar-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;margin-bottom:12px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(255,200,61,.18),rgba(240,98,122,.14));color:inherit;font:inherit;font-size:13px;font-weight:800;cursor:pointer;}
+  .kmar-btn span{font-size:10.5px;padding:2px 8px;border-radius:9px;background:rgba(240,98,122,.18);color:#F0627A;}
   .kmar-alt{font-size:12px;color:var(--steel);margin-top:8px;line-height:1.5;}
   .km-cell.hl{box-shadow:inset 0 0 0 1px var(--stripe);}
   .km-table tbody tr{cursor:default;}
@@ -2989,7 +2991,8 @@ function kmArMesaj(nz){
 function kmArSheet(nz){
   const p = kmArMesaj(nz); if(!p) return;
   const sh = document.getElementById('sheet');
-  sh.innerHTML = `<h3>${esc(p.name)}</h3><div class="hint">Mesajı göndermeden önce değiştirebilirsin.</div><textarea class="field" id="km-msg" style="min-height:330px;"></textarea><div class="sharebar" id="km-share"></div>`;
+  sh.innerHTML = `<h3>${esc(p.name)}</h3><div class="hint">Mesajı göndermeden önce değiştirebilirsin.</div><textarea class="field" id="km-msg" style="min-height:330px;"></textarea><div class="sharebar" id="km-share"></div><button class="ht-btn" id="kmar-back" style="margin-top:8px;">‹ Kampanya tablosuna dön</button>`;
+  document.getElementById('kmar-back').addEventListener('click', kmArOpen);
   const ta = document.getElementById('km-msg'); ta.value = p.text;
   const upd = () => renderShare('km-share', ta.value, 'Aralık kampanyası: ' + p.name, [['Kopyala', async () => { await copyText(ta.value); showToast('Mesaj kopyalandı'); }]], ta.value);
   ta.addEventListener('input', upd); upd();
@@ -2998,7 +3001,12 @@ function kmArSheet(nz){
 function kmArRender(){
   const box = document.getElementById('km-aralik'); if(!box) return;
   if(kmImport || kmEdit || kmOnly || !kmArAktif()){ box.innerHTML = ''; return; }
-  const qEl = document.getElementById('km-search'), q = ((qEl && qEl.value) || '').toLocaleLowerCase('tr');
+  const n = kmArKalan();
+  box.innerHTML = `<button class="kmar-btn" id="kmar-open">🔥 Aralık kampanyası <span>${n <= 0 ? 'Bugün son gün' : n + ' gün kaldı'}</span></button>`;
+  document.getElementById('kmar-open').addEventListener('click', kmArOpen);
+}
+function kmArOpen(){
+  const box = document.getElementById('sheet'), q = '';
   const f = r => !q || r[0].toLocaleLowerCase('tr').includes(q);
   const t1 = KM_AR.t1.filter(r => f(r) && !KM_AR.t2.some(x => kmArNz(x[0]) === kmArNz(r[0]))), t2 = KM_AR.t2.filter(f), n = kmArKalan(), tab = kmMode === 'tablo';
   const cell = (h, v, hl) => `<div class="km-cell${hl ? ' hl' : ''}"><span class="km-h">${h}</span><span class="km-v">${v}</span></div>`;
@@ -3022,8 +3030,9 @@ function kmArRender(){
         + (r[5].length ? '<div class="kmar-alt"><b>Alternatif:</b><br>' + r[5].map(a => esc(kmArAlt(a))).join('<br>') + '</div>' : '') + '</div>').join('');
   }
   box.innerHTML = h;
-  box.querySelector('.kmar-tog').addEventListener('click', () => { kmArKos = !kmArKos; kmArRender(); });
+  box.querySelector('.kmar-tog').addEventListener('click', () => { kmArKos = !kmArKos; kmArOpen(); });
   box.querySelectorAll('[data-ar]').forEach(el => el.addEventListener('click', () => kmArSheet(el.dataset.ar)));
+  document.getElementById('sheetBg').classList.add('open');
 }
 
 function kmRender(){

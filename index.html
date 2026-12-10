@@ -2947,7 +2947,7 @@ function kmPlanSheet(bi, ri){
 const KM_AR = {
   bit: [2026, 11, 15], ad: 'Aralık Kredi Kartı 10 Taksit Kampanyası',
   kos: [
-    ['Peşinatsız, faizsiz, vade farksız: tüm kredi kartlarına 10 taksit.'],
+    ['Faizsiz, vade farksız: tüm kredi kartlarına 10 taksit. Peşinat modele göre tabloda.'],
     ['Opsiyon: sözlü 2 saat, kaparo ile en fazla 2 gün. Süreyi aşan opsiyon iptal edilir.'],
     ['Katılım firmalarına opsiyon süresi en fazla 5 gün tanınabilir.'],
     ['Kampanyalı fiyatın en az 20.000 TL üzerinde fiyat ver.'],
@@ -2955,41 +2955,46 @@ const KM_AR = {
     ['MT25 kampanya kotası: iki şube toplamı 14 araç.'],
     ['Satış hedefi dolunca, kota bitince ya da Yamaha koşulları değişince yönetim kampanyayı model bazında günceller veya kapatır.']
   ],
-  // [model, liste, peşine özel (havale), peşinat, 10 taksit tutarı, [[peşin, kalan, taksit]…], yeni?]
-  t1: [
-    ['R25 (EU5+)', 491000, 400000, 136000, 300000, [[100000, 336000, 9], [80000, 356000, 8]]],
-    ['R25 70.Yıl (EU5+)', 496000, 415000, 141000, 300000, [[100000, 341000, 9], [80000, 361000, 8]]],
-    ['R7 70.Yıl (EU5+)', 987000, 895000, 387000, 600000, []],
-    ['R7', 981500, 890000, 381500, 600000, []],
-    ['MT09 (2025)', 1071000, 945000, 471000, 600000, []],
-    ['MT07', 812500, 745000, 212500, 600000, []],
-    ['MT25', 464500, 405000, 119000, 300000, [[100000, 364500, 12], [64500, 400000, 9]], 1],
-    ['PW50', 149500, 135000, 0, 149500, []],
-    ['KODİAK 700', 761500, 685000, 161500, 600000, []],
-    ['WR-125', 329500, 300000, 39000, 290000, []]
+  // [model, liste, peşinat, çekilen tutar, 10 taksit aylık, POS çekim, peşin fiyat]
+  t1: [   // 250 cc altı
+    ['R25', 441000, 41000, 400000, 40000, 331800, 385000],
+    ['R25 70. Yıl', 441000, 41000, 400000, 40000, 331800, 385000],
+    ['MT25', 439000, 39000, 400000, 40000, 331800, 385000],
+    ['Nmax', 365000, 0, 365000, 36500, 291708, 295000],
+    ['MT-125', 390000, 0, 390000, 39000, 311688, 315000],
+    ['R125', 410500, 0, 410500, 41050, 328072, 330000],
+    ['R125 70. Yıl', 422500, 0, 422500, 42250, 337662, 338000],
+    ['WR125', 329500, 0, 329500, 32950, 263336, 265000],
+    ['PW50', 149500, 0, 149500, 14950, 119480, 115000]
   ],
-  // Paynet kampanya posu, 250 cc ve altı: [model, çekim tutarı (10 taksit, peşinatsız), peşin fiyat]
-  t2: [['R 25', 436000, 385000], ['MT 25', 419000, 385000], ['Nmax', 365000, 295000], ['MT-125', 390000, 315000], ['R 125', 410500, 330000], ['WR125', 329500, 265000], ['PW50', 149500, 115000]]
+  t2: [   // 251 cc üstü
+    ['MT9 Y-AMT', 1150000, 0, 1150000, 115000, 919080, 920000],
+    ['MT9', 1071000, 171000, 900000, 90000, 719280, 895000],
+    ['R7', 981500, 181500, 800000, 80000, 639360, 825000],
+    ['R7 70. Yıl', 987000, 187000, 800000, 80000, 639360, 829000],
+    ['XSR 900', 1113000, 0, 1113000, 111300, 889510, 910000],
+    ['XSR 900', 989000, 0, 989000, 98900, 790409, 825000],
+    ['MT7', 812000, 212000, 600000, 60000, 479520, 699000],
+    ['KODIAK 700', 761000, 261000, 500000, 50000, 399600, 660000],
+    ['YFZ 50', 152500, 12500, 140000, 14000, 111888, 125000]
+  ]
 };
 let kmArKos = false;
 const kmArNz = n => kmNz(kmClean(n)), kmArT = n => '₺' + kmFmt(n);
 function kmArAktif(now){ const e = KM_AR.bit; return (now || new Date()) <= new Date(e[0], e[1], e[2], 23, 59, 59); }
 function kmArKalan(now){ const n = now || new Date(), e = KM_AR.bit; return Math.round((new Date(e[0], e[1], e[2]) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); }
-const kmArAlt = a => `${kmFmt(a[0])} peşin + ${kmFmt(a[1])} kalan · ${a[2]} taksit (aylık ${kmFmt(a[1] / a[2])})`;
-function kmArMesaj(nz){
-  const p = KM_AR.t2.find(r => kmArNz(r[0]) === nz), a = p ? null : KM_AR.t1.find(r => kmArNz(r[0]) === nz);   // mor tablo esas; yoksa önceki tablo
-  if(!a && !p) return null;
-  const name = kmClean((a || p)[0]), full = /^yamaha\b/i.test(name) ? name : 'Yamaha ' + name, both = a && p;
-  const nakit = v => `Nakit peşin fiyatımız ${kmFmt(v)} TL’dir (yalnızca havale ile yapılan ödemelerde geçerlidir).`;
-  const kart = (pes, tut) => `Kredi kartı: ` + (pes > 0 ? `${kmFmt(pes)} TL peşinat + ${kmFmt(tut)} TL tutarında` : `${kmFmt(tut)} TL tutarında${both ? ' (peşinatsız)' : ''}`) + ` 10 taksit: Aylık ${kmFmt(tut / 10)} TL`;
-  const L = [`*${full} modelimiz için Aralık kampanyası ödeme planlarımız aşağıdadır.*`, ''];
-  if(a){ if(both) L.push('*1. seçenek*'); L.push(nakit(a[2]), kart(a[3], a[4]), ''); }
-  if(p){ if(both) L.push('*2. seçenek (peşinatsız)*'); L.push(nakit(p[2]), kart(0, p[1]), ''); }
-  L.push('Taksitler faizsiz ve vade farksızdır. Kampanya 15 Aralık’a kadar geçerlidir.');
-  return {name, text: L.join('\n')};
+const kmArSat = () => KM_AR.t1.concat(KM_AR.t2);
+function kmArMesaj(i){
+  const r = kmArSat()[i]; if(!r) return null;
+  const full = /^yamaha\b/i.test(r[0]) ? r[0] : 'Yamaha ' + r[0];
+  const L = [`*${full} modelimiz için Aralık kampanyası ödeme planımız aşağıdadır.*`, '',
+    `Nakit peşin fiyatımız ${kmFmt(r[6])} TL’dir (yalnızca havale ile yapılan ödemelerde geçerlidir).`,
+    `Kredi kartı: ` + (r[2] > 0 ? `${kmFmt(r[2])} TL peşinat + ${kmFmt(r[3])} TL tutarında` : `${kmFmt(r[3])} TL tutarında`) + ` 10 taksit: Aylık ${kmFmt(r[4])} TL`, '',
+    'Taksitler faizsiz ve vade farksızdır. Kampanya 15 Aralık’a kadar geçerlidir.'];
+  return {name: r[0], text: L.join('\n')};
 }
-function kmArSheet(nz){
-  const p = kmArMesaj(nz); if(!p) return;
+function kmArSheet(i){
+  const p = kmArMesaj(+i); if(!p) return;
   const sh = document.getElementById('sheet');
   sh.innerHTML = `<h3>${esc(p.name)}</h3><div class="hint">Mesajı göndermeden önce değiştirebilirsin.</div><textarea class="field" id="km-msg" style="min-height:330px;"></textarea><div class="sharebar" id="km-share"></div><button class="ht-btn" id="kmar-back" style="margin-top:8px;">‹ Kampanya tablosuna dön</button>`;
   document.getElementById('kmar-back').addEventListener('click', kmArOpen);
@@ -3008,27 +3013,24 @@ function kmArRender(){
 function kmArOpen(){
   const box = document.getElementById('sheet'), q = '';
   const f = r => !q || r[0].toLocaleLowerCase('tr').includes(q);
-  const t1 = KM_AR.t1.filter(r => f(r) && !KM_AR.t2.some(x => kmArNz(x[0]) === kmArNz(r[0]))), t2 = KM_AR.t2.filter(f), n = kmArKalan(), tab = kmMode === 'tablo';
+  const t1 = KM_AR.t1.filter(f), t2 = KM_AR.t2.filter(f), n = kmArKalan(), tab = kmMode === 'tablo';
   const cell = (h, v, hl) => `<div class="km-cell${hl ? ' hl' : ''}"><span class="km-h">${h}</span><span class="km-v">${v}</span></div>`;
   const tbl = (cols, rows) => `<div class="km-scroll"><table class="km-table"><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
-  let h = `<div class="kmar"><div class="kmar-top"><div><div class="kmar-t">🔥 ${esc(KM_AR.ad)}</div><div class="kmar-d">1–15 Aralık · peşinatsız, faizsiz, vade farksız</div></div><span class="km-badge">${n <= 0 ? 'Bugün son gün' : n + ' gün kaldı'}</span></div>`
+  let h = `<div class="kmar"><div class="kmar-top"><div><div class="kmar-t">🔥 ${esc(KM_AR.ad)}</div><div class="kmar-d">1–15 Aralık · 10 taksit, faizsiz, vade farksız</div></div><span class="km-badge">${n <= 0 ? 'Bugün son gün' : n + ' gün kaldı'}</span></div>`
     + `<div class="kmar-tog">${kmArKos ? '▲ Koşulları gizle' : '▼ Koşulları göster (' + KM_AR.kos.length + ')'}</div>`
     + (kmArKos ? '<ul class="kmar-k">' + KM_AR.kos.map(k => `<li${k[1] ? ' class="warn"' : ''}>${esc(k[0])}</li>`).join('') + '</ul>' : '') + '</div>';
-  if(t2.length){
-    h += '<div class="section-header">GÜNCEL · PAYNET KAMPANYA POSU · 250 CC VE ALTI</div><div class="sub" style="margin:-4px 0 10px;">Peşinat ₺0 · 10 taksit · Pos tipi: Kampanya<br><b>Çekimde doğru Paynet ekranında olduğunu kontrol et.</b></div>';
-    h += tab ? tbl(['Model', 'Peşinat', 'Çekim tutarı', 'Taksit', 'Pos tipi', 'Peşin fiyat', 'İndirim fırsatı'],
-        t2.map(r => `<tr><td class="km-first" data-ar="${kmArNz(r[0])}">${esc(r[0])}</td><td>₺0</td><td><b>${kmArT(r[1])}</b></td><td>10</td><td>Kampanya</td><td>${kmArT(r[2])}</td><td>−${kmArT(r[1] - r[2])}</td></tr>`).join(''))
-      : t2.map(r => `<div class="km-card" data-ar="${kmArNz(r[0])}"><div class="km-top"><div class="km-model">${esc(r[0])}</div>${kmArNz(r[0]) === 'mt25' ? '<span class="km-badge">Yeni</span>' : ''}</div><div class="km-cells">`
-        + cell('Çekim tutarı (10 taksit)', kmArT(r[1]), 1) + cell('Aylık', kmArT(r[1] / 10)) + cell('Peşin fiyat', kmArT(r[2])) + cell('İndirim fırsatı', '−' + kmArT(r[1] - r[2])) + '</div></div>').join('');
-  }
-  if(t1.length){
-    h += '<div class="section-header">DİĞER MODELLER · ÖNCEKİ KAMPANYA TABLOSU</div>';
-    h += tab ? tbl(['Model', 'Liste fiyatı', 'Peşine özel', 'Peşinat', 'Taksit', 'Tutar', 'Alternatif ödeme'],
-        t1.map(r => `<tr><td class="km-first" data-ar="${kmArNz(r[0])}">${esc(r[0])}${r[6] ? ' 🆕' : ''}</td><td>${kmArT(r[1])}</td><td>${kmArT(r[2])}</td><td>${kmArT(r[3])}</td><td>10</td><td><b>${kmArT(r[4])}</b></td><td>${r[5].map(a => esc(kmArAlt(a))).join('<br>')}</td></tr>`).join(''))
-      : t1.map(r => `<div class="km-card" data-ar="${kmArNz(r[0])}"><div class="km-top"><div class="km-model">${esc(r[0])}</div>${r[6] ? '<span class="km-badge">Yeni</span>' : ''}</div><div class="km-cells">`
-        + cell('Liste fiyatı', kmArT(r[1])) + cell('Peşine özel (havale)', kmArT(r[2])) + cell('Peşinat', kmArT(r[3])) + cell('10 taksit tutarı', kmArT(r[4]), 1) + '</div>'
-        + (r[5].length ? '<div class="kmar-alt"><b>Alternatif:</b><br>' + r[5].map(a => esc(kmArAlt(a))).join('<br>') + '</div>' : '') + '</div>').join('');
-  }
+  const blok = (baslik, not, rows, ofs) => {
+    if(!rows.length) return '';
+    let o = `<div class="section-header">${baslik}</div>` + (not ? `<div class="sub" style="margin:-4px 0 10px;">${not}</div>` : '');
+    o += tab ? tbl(['Model', 'Liste fiyatı', 'Peşinat', 'Çekilen tutar', '10 taksit aylık', 'POS çekim', 'Peşin fiyat'],
+        rows.map(x => `<tr><td class="km-first" data-ar="${x.i}">${esc(x.r[0])}</td><td>${kmArT(x.r[1])}</td><td>${kmArT(x.r[2])}</td><td>${kmArT(x.r[3])}</td><td><b>${kmArT(x.r[4])}</b></td><td>${kmArT(x.r[5])}</td><td><b>${kmArT(x.r[6])}</b></td></tr>`).join(''))
+      : rows.map(x => `<div class="km-card" data-ar="${x.i}"><div class="km-top"><div class="km-model">${esc(x.r[0])}</div></div><div class="km-cells">`
+        + cell('Liste fiyatı', kmArT(x.r[1])) + cell('Peşinat', kmArT(x.r[2])) + cell('Çekilen tutar', kmArT(x.r[3])) + cell('10 taksit aylık', kmArT(x.r[4]), 1) + cell('POS çekim', kmArT(x.r[5])) + cell('Peşin fiyat', kmArT(x.r[6]), 1) + '</div></div>').join('');
+    return o;
+  };
+  const n1 = KM_AR.t1.length;
+  h += blok('KAMPANYA FİYATLARI | 250 CC ALTI', '<b>Çekimde doğru Paynet ekranında olduğunu kontrol et.</b>', t1.map(r => ({r, i: KM_AR.t1.indexOf(r)})));
+  h += blok('KAMPANYA FİYATLARI | 251 CC ÜSTÜ', '', t2.map(r => ({r, i: n1 + KM_AR.t2.indexOf(r)})));
   box.innerHTML = h;
   box.querySelector('.kmar-tog').addEventListener('click', () => { kmArKos = !kmArKos; kmArOpen(); });
   box.querySelectorAll('[data-ar]').forEach(el => el.addEventListener('click', () => kmArSheet(el.dataset.ar)));

@@ -44,6 +44,18 @@
   /* ---- home tiles ---- */
   .home-header{margin-bottom:18px;}
   .tile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .yn-row{display:flex;gap:10px;align-items:center;}
+  .yn-row.kapali{opacity:.55;}
+  .yn-b{display:flex;flex-direction:column;gap:6px;}
+  .yn-b .ht-btn{padding:5px 10px;font-size:12px;white-space:nowrap;}
+  .ar-list{display:flex;flex-direction:column;gap:8px;margin-top:6px;}
+  .ar-row{--c:var(--stripe);display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,transparent),transparent 70%),var(--card);color:var(--text,inherit);font:inherit;text-align:left;cursor:pointer;}
+  .ar-row .ar-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);flex:none;}
+  .ar-row .ar-ic svg{width:20px;height:20px;}
+  .ar-row .ar-ad{flex:1;font-weight:700;font-size:15px;}
+  .ar-row .ar-ok{opacity:.45;font-size:22px;}
+  .ar-row.blue{--c:var(--blue);}.ar-row.green{--c:var(--green);}.ar-row.purple{--c:var(--purple);}.ar-row.orange{--c:var(--orange);}.ar-row.teal{--c:#3CB5A8;}.ar-row.slate{--c:#7C8DA6;}.ar-row.sky{--c:#4FB3E8;}.ar-row.amber{--c:#E8A23B;}.ar-row.rose{--c:#F0627A;}.ar-row.lime{--c:#A3D94A;}
+  .ar-row .ar-cik{font-size:12px;font-weight:700;color:var(--c);border:1px solid currentColor;border-radius:999px;padding:4px 9px;}
   .tile{background:var(--card);border-radius:16px;padding:16px 14px;border-top:4px solid var(--stripe);
     cursor:pointer;display:flex;flex-direction:column;gap:10px;min-height:132px;}
   .tile:active{transform:scale(0.97);}
@@ -759,7 +771,7 @@
       <h1>Bayi <span>Paneli</span></h1>
       <div class="hero-date" id="heroDate"></div>
       <div class="cloud-bar"><span class="cl-dot" id="cl-dot"></span><span id="cl-user"></span><span class="cl-st" id="cl-st"></span><button type="button" class="ht-btn" id="cl-out">Çıkış</button></div>
-      <div class="hdr-btns"><button class="tt" type="button"></button><button class="vt" type="button"></button><button type="button" class="ht-btn hidden" id="hm-yukle">📲 Uygulamayı yükle</button><button type="button" class="ht-btn" id="hm-edit">Düzeni değiştir</button><button type="button" class="ht-btn hidden" id="hm-reset">Varsayılan sıra</button></div>
+      <div class="hdr-btns"><button class="tt" type="button"></button><button class="vt" type="button"></button><button type="button" class="ht-btn hidden" id="hm-yukle">📲 Uygulamayı yükle</button><button type="button" class="ht-btn" id="hm-edit">Düzeni değiştir</button><button type="button" class="ht-btn hidden" id="hm-reset">Varsayılan sıra</button><button type="button" class="ht-btn hidden" id="hm-bildirim">🔔 Bildirimleri aç</button></div>
       <div class="km-stale hidden" data-nav-km="1"></div>
     </div>
     <div class="tile-grid" id="tileGrid"></div>
@@ -994,6 +1006,22 @@
   </div>
 
   <!-- ============ KOD DÜZELTİCİ ============ -->
+  <div id="yonetimView" class="hidden">
+    <div class="back-row">
+      <button class="back-btn" data-nav="home">‹</button>
+      <div class="view-title">Yönetim</div>
+    </div>
+    <div class="section">
+      <div class="se-sec" style="margin-top:0;">Bu cihaz</div>
+      <div class="sub" id="yn-cihaz">…</div>
+      <div class="pv-acts" style="margin-top:10px;"><button type="button" class="primary-btn" id="yn-ac">🔔 Bu cihazda bildirimleri aç</button><button type="button" class="primary-btn pv-sec" id="yn-deneme">Deneme bildirimi gönder</button></div>
+    </div>
+    <div class="section">
+      <div class="se-sec" style="margin-top:0;display:flex;justify-content:space-between;align-items:center;">Hatırlatmalar <button type="button" class="ht-btn" id="yn-yeni">+ Yeni hatırlatma</button></div>
+      <div class="sub">Belirlenen saatte panele giriş yapmış ve bildirimi açık tüm cihazlara gider (telefon + bilgisayar). Panel kapalı olsa da gelir.</div>
+      <div id="yn-list" style="margin-top:10px;"></div>
+    </div>
+  </div>
   <div id="kodView" class="hidden">
     <div class="back-row">
       <button class="back-btn" data-nav="home">‹</button>
@@ -1308,7 +1336,7 @@
    yapılsa bile hiçbir kayıt diğerinin üzerine yazılmaz.
    ============================================================ */
 const SB_URL = 'https://rzjuaggaxsashrmnuiyw.supabase.co', SB_KEY = 'sb_publishable_0nOUb0y9Ry11Uh7RXGDfiA_RzXaqWyh';
-const SHARED_KEYS = ['bayi:kampanya', 'bayi:teknik2'], PREF_KEYS = ['bayi:anaduzen', 'bayi:mesajson', 'bayi:leadkuyruk', 'bayi:sepet'];
+const SHARED_KEYS = ['bayi:kampanya', 'bayi:teknik2'], PREF_KEYS = ['bayi:anaduzen', 'bayi:mesajson', 'bayi:leadkuyruk', 'bayi:sepet', 'bayi:araclar'];
 function clGroupOfKey(k){
   if(!k) return null;
   if(/^(r25v2|r25gd|r25sayac):\d{4}-\d{2}-\d{2}$/.test(k)) return k;
@@ -1628,6 +1656,7 @@ async function clProfile(){
   const a = await clRest('profiles?select=id,email,full_name,role,active,last_seen&id=eq.' + sbSess.user.id);
   me = (a && a[0]) || null;
   lsSet('sync:me', JSON.stringify(me));
+  if(me && me.active) setTimeout(() => bnYenile(), 1500);
   return me;
 }
 function clResetSyncState(){
@@ -1690,7 +1719,7 @@ async function copyText(text){
 /* ============================================================
    ROUTER
    ============================================================ */
-const VIEWS = ['homeView','raporView','sayacView','satisView','maliyetView','teknikView','notlarView','kampanyaView','yenisatisView','kullaniciView','sozlesmeView','odemeView','iskontoView','kodView','testView','evrakView','hizliView','leadView','aksesuarView','sepetView'];
+const VIEWS = ['homeView','raporView','sayacView','satisView','maliyetView','teknikView','notlarView','kampanyaView','yenisatisView','kullaniciView','sozlesmeView','odemeView','iskontoView','kodView','testView','evrakView','hizliView','leadView','aksesuarView','sepetView','yonetimView'];
 function showView(name){
   VIEWS.forEach(v => document.getElementById(v).classList.toggle('hidden', v !== name + 'View'));
   document.body.dataset.view = name; markSide(name);
@@ -1706,6 +1735,7 @@ document.querySelectorAll('[data-nav]').forEach(btn => {
 });
 
 const TILE_ICONS = {
+  klasor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg>',
   yazdir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
   aksesuar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
   lead: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>',
@@ -1726,7 +1756,10 @@ const TILE_ICONS = {
 };
 
 /* ---- ana ekran sırası (sürükle-bırak) ---- */
-const HOME_ORD_KEY = 'bayi:anaduzen';
+const HOME_ORD_KEY = 'bayi:anaduzen', ARAC_KEY = 'bayi:araclar';
+const ARAC_VARS = ['maliyet', 'iskonto', 'satis', 'rapor', 'kod', 'notlar', 'teknik', 'lead'];
+function aracUyeler(){ try{ const a = JSON.parse(localStorage.getItem(ARAC_KEY) || 'null'); return Array.isArray(a) ? a : ARAC_VARS.slice(); }catch(e){ return ARAC_VARS.slice(); } }
+let HOME_TILES = [];
 let homeEdit = false;
 function homeOrder(){ try{ const a = JSON.parse(localStorage.getItem(HOME_ORD_KEY) || 'null'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 function byHomeOrder(list, f){
@@ -1835,8 +1868,13 @@ function renderHomeTiles(){
     {id:'kod', cls:'sky', name:'Kod Düzeltici', icon:TILE_ICONS.kod, stat: 'Stok kodundan tireyi kaldır'},
   ];
   if(clAdmin()) tiles.push({id:'kullanici', cls:'slate', name:'Kullanıcılar', icon:TILE_ICONS.kullanici, stat: kuStat()});
+  if(clAdmin()) tiles.push({id:'yonetim', cls:'rose', name:'Yönetim', icon:TILE_ICONS.klasor.replace('M3 10h18', 'M12 11v4M10 13h4'), stat: 'Hatırlatma · bildirim'});
+  HOME_TILES = tiles;
+  const uye = aracUyeler().filter(id => tiles.some(t => t.id === id));
+  const ana = tiles.filter(t => !uye.includes(t.id));
+  if(uye.length) ana.push({id:'araclar', cls:'slate', name:'Araçlar', icon:TILE_ICONS.klasor, stat: `<b>${uye.length}</b> araç`});
 
-  wrap.innerHTML = byHomeOrder(tiles, t => t.id).map(t => `
+  wrap.innerHTML = byHomeOrder(ana, t => t.id).map(t => `
     <div class="tile ${t.cls}" data-open="${t.id}">
       <div class="tile-icon">${t.icon}</div>
       <div class="tile-name">${t.name}</div>
@@ -1844,10 +1882,106 @@ function renderHomeTiles(){
     </div>
   `).join('');
 
-  wrap.querySelectorAll('.tile').forEach(el => {
-    el.addEventListener('click', () => {
-      if(homeEdit) return;
-      const id = el.dataset.open;
+  wrap.querySelectorAll('.tile').forEach(el => el.addEventListener('click', () => { if(!homeEdit) homeOpenTile(el.dataset.open); }));
+}
+// ===== Bildirimler (Web Push) =====
+const BN_PUB = 'BDK88z1hD9DGU2oNI7xzm2UK8ncktCy_Ldbb1iEoeiEdSva4EYkpci4w6rMhBBX18Yudv5kTtCqk699aNBbPz_g';
+const bnVar = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
+const bnIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent), bnPwa = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function bnKey(){ const b = BN_PUB.replace(/-/g, '+').replace(/_/g, '/'), r = atob(b + '='.repeat((4 - b.length % 4) % 4)); return Uint8Array.from(r, c => c.charCodeAt(0)); }
+function bnCihaz(){ const u = navigator.userAgent; return (/android/i.test(u) ? 'Android' : bnIos() ? 'iPhone/iPad' : /windows/i.test(u) ? 'Windows' : /mac/i.test(u) ? 'Mac' : 'Cihaz') + ' · ' + (/edg\//i.test(u) ? 'Edge' : /chrome|crios/i.test(u) ? 'Chrome' : /firefox/i.test(u) ? 'Firefox' : /safari/i.test(u) ? 'Safari' : 'Tarayıcı'); }
+async function bnKaydet(sub){ const j = sub.toJSON(); await clRest('rpc/push_kaydet', {method: 'POST', body: {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_cihaz: bnCihaz()}}); }
+async function bnAc(){
+  if(!bnVar()){ showToast(bnIos() && !bnPwa() ? 'iPhone\'da önce Paylaş → "Ana Ekrana Ekle" ile uygulamayı yükle, oradan aç' : 'Bu tarayıcı bildirim desteklemiyor', 5000); return false; }
+  if(!(sbSess && me && me.active)){ showToast('Önce giriş yap', 2500); return false; }
+  const izin = await Notification.requestPermission();
+  if(izin !== 'granted'){ showToast(izin === 'denied' ? 'Bildirim izni engelli. Tarayıcı/site ayarlarından izin ver.' : 'İzin verilmedi', 5000); bnDurum(); return false; }
+  try{
+    const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: bnKey()});
+    await bnKaydet(sub); showToast('🔔 Bildirimler bu cihazda açık', 2500);
+  }catch(e){ showToast('Bildirim açılamadı: ' + (e.message || e), 4000); }
+  bnDurum(); return true;
+}
+async function bnYenile(){   // izin önceden verildiyse aboneliği sessizce tazele (kullanıcı değiştiyse sahibi güncellenir)
+  bnDurum();
+  if(!bnVar() || Notification.permission !== 'granted' || !(sbSess && me && me.active)) return;
+  try{ const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription(); if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: bnKey()}); await bnKaydet(sub); }catch(e){}
+}
+function bnDurum(){
+  const ac = bnVar() && Notification.permission === 'granted', b = document.getElementById('hm-bildirim');
+  if(b) b.classList.toggle('hidden', ac || !(sbSess && me && me.active));
+  const c = document.getElementById('yn-cihaz');
+  if(c) c.textContent = !bnVar() ? (bnIos() && !bnPwa() ? 'iPhone/iPad: önce Paylaş → "Ana Ekrana Ekle", sonra uygulamadan aç.' : 'Bu tarayıcı bildirim desteklemiyor.') : ac ? '✅ Bildirimler açık (' + bnCihaz() + ').' : Notification.permission === 'denied' ? '⛔ Bildirim izni engelli. Tarayıcının site ayarlarından izin ver.' : 'Bildirimler kapalı.';
+}
+async function bnFn(body){
+  const r = await fetch(SB_URL + '/functions/v1/bildirim', {method: 'POST', headers: {apikey: SB_KEY, Authorization: 'Bearer ' + await clToken(), 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.hata || ('HTTP ' + r.status)); return j;
+}
+// ===== Yönetim: hatırlatmalar =====
+const YN_GUN = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+let ynList = [], ynKisi = [];
+async function ynOpen(){ bnDurum(); ynCiz(); try{ [ynList, ynKisi] = await Promise.all([clRest('hatirlatma?select=*&order=created_at.asc'), clRest('profiles?select=id,full_name,email,active&active=eq.true&order=full_name.asc')]); ynList = ynList || []; ynKisi = ynKisi || []; }catch(e){ showToast('Hatırlatmalar alınamadı', 3000); } ynCiz(); }
+const ynKisiAd = id => { const k = ynKisi.find(x => x.id === id); return k ? (k.full_name || k.email) : '?'; };
+function ynZaman(h){
+  if(h.tur === 'tek') return '📅 ' + new Date(h.tarih).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}) + ' (tek sefer)';
+  const s = (h.saat || '').slice(0, 5);
+  return h.tur === 'gunluk' ? '🔁 Her gün ' + s : '🔁 ' + h.gunler.slice().sort().map(g => YN_GUN[g - 1]).join(', ') + ' · ' + s;
+}
+function ynCiz(){
+  const box = document.getElementById('yn-list'); if(!box) return;
+  box.innerHTML = ynList.length ? ynList.map(h => `<div class="ts-row yn-row${h.aktif ? '' : ' kapali'}" data-id="${h.id}"><div style="flex:1;min-width:0;"><b>${esc(h.baslik)}</b>${h.mesaj ? `<div class="sub">${esc(h.mesaj)}</div>` : ''}<div class="sub">${ynZaman(h)} · ${h.alicilar.length ? h.alicilar.map(ynKisiAd).map(esc).join(', ') : 'Herkes'}${h.aktif ? '' : ' · <b>kapalı</b>'}</div></div><div class="yn-b"><button type="button" class="ht-btn" data-g="${h.id}">Şimdi gönder</button><button type="button" class="ht-btn" data-d="${h.id}">Düzenle</button></div></div>`).join('') : '<div class="sub">Henüz hatırlatma yok. "+ Yeni hatırlatma" ile ekle (örn. her gün 16:30 "Showroom spot ışıklarını aç").</div>';
+  box.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => ynForm(ynList.find(x => x.id === b.dataset.d))));
+  box.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => arm(b, async () => { try{ const r = await bnFn({id: b.dataset.g}); showToast(`Gönderildi: ${r.ok}/${r.cihaz} cihaz`, 3000); }catch(e){ showToast('Gönderilemedi: ' + e.message, 4000); } }, 'Gönderilsin mi?')));
+}
+function ynForm(h){
+  const yeni = !h; h = h || {baslik: '', mesaj: '', tur: 'gunluk', saat: '16:30', gunler: [1, 2, 3, 4, 5, 6], tarih: null, alicilar: [], aktif: true};
+  const f = {...h, gunler: h.gunler.slice(), alicilar: h.alicilar.slice(), saat: (h.saat || '16:30').slice(0, 5)};
+  const tl = h.tarih ? new Date(new Date(h.tarih).getTime() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : '';
+  const sh = document.getElementById('sheet');
+  const ciz = () => {
+    sh.innerHTML = `<h3>${yeni ? 'Yeni hatırlatma' : 'Hatırlatmayı düzenle'}</h3>
+      <div class="fl ts-req">Başlık</div><input class="field" id="yf-b" maxlength="80" value="${esc(f.baslik)}" placeholder="Örn. Showroom spot ışıklarını aç">
+      <div class="fl">Mesaj</div><input class="field" id="yf-m" maxlength="300" value="${esc(f.mesaj)}" placeholder="İsteğe bağlı">
+      <div class="fl">Tekrar</div><div class="chips">${[['gunluk', 'Her gün'], ['haftalik', 'Seçili günler'], ['tek', 'Tek sefer']].map(([k, l]) => `<div class="chip${f.tur === k ? ' sel' : ''}" data-tur="${k}">${l}</div>`).join('')}</div>
+      ${f.tur === 'tek' ? `<div class="fl ts-req">Tarih ve saat</div><input class="field" id="yf-t" type="datetime-local" value="${f._tl !== undefined ? f._tl : tl}">`
+        : `<div class="fl ts-req">Saat</div><input class="field" id="yf-s" type="time" value="${f.saat}">${f.tur === 'haftalik' ? `<div class="fl ts-req">Günler</div><div class="chips">${YN_GUN.map((g, i) => `<div class="chip${f.gunler.includes(i + 1) ? ' sel' : ''}" data-gun="${i + 1}">${g}</div>`).join('')}</div>` : ''}`}
+      <div class="fl">Kime</div><div class="chips"><div class="chip${f.alicilar.length ? '' : ' sel'}" data-kim="">Herkes</div>${ynKisi.map(k => `<div class="chip${f.alicilar.includes(k.id) ? ' sel' : ''}" data-kim="${k.id}">${esc(k.full_name || k.email)}</div>`).join('')}</div>
+      <label class="ts-kvkk"><input type="checkbox" id="yf-a" ${f.aktif ? 'checked' : ''}><span>Aktif</span></label>
+      <div id="yf-err" class="ts-err hidden"></div>
+      <div class="pv-acts"><button type="button" class="primary-btn" id="yf-k">Kaydet</button>${yeni ? '' : '<button type="button" class="primary-btn pv-sec" id="yf-sil">Sil</button>'}</div>`;
+    const oku = () => { f.baslik = document.getElementById('yf-b').value; f.mesaj = document.getElementById('yf-m').value; const s1 = document.getElementById('yf-s'); if(s1) f.saat = s1.value; const t1 = document.getElementById('yf-t'); if(t1) f._tl = t1.value; f.aktif = document.getElementById('yf-a').checked; };
+    sh.querySelectorAll('[data-tur]').forEach(c => c.addEventListener('click', () => { oku(); f.tur = c.dataset.tur; ciz(); }));
+    sh.querySelectorAll('[data-gun]').forEach(c => c.addEventListener('click', () => { oku(); const g = +c.dataset.gun; f.gunler = f.gunler.includes(g) ? f.gunler.filter(x => x !== g) : f.gunler.concat(g); ciz(); }));
+    sh.querySelectorAll('[data-kim]').forEach(c => c.addEventListener('click', () => { oku(); const k = c.dataset.kim; f.alicilar = !k ? [] : f.alicilar.includes(k) ? f.alicilar.filter(x => x !== k) : f.alicilar.concat(k); ciz(); }));
+    document.getElementById('yf-k').addEventListener('click', async () => {
+      oku(); const err = document.getElementById('yf-err'), e = [];
+      if(!f.baslik.trim()) e.push('Başlık yazın');
+      if(f.tur === 'tek' && !(f._tl !== undefined ? f._tl : tl)) e.push('Tarih ve saat seçin');
+      if(f.tur !== 'tek' && !/^\d\d:\d\d$/.test(f.saat)) e.push('Saat seçin');
+      if(f.tur === 'haftalik' && !f.gunler.length) e.push('En az bir gün seçin');
+      if(e.length){ err.innerHTML = e.map(esc).join('<br>'); err.classList.remove('hidden'); return; }
+      const t2 = f._tl !== undefined ? f._tl : tl;
+      const row = {baslik: f.baslik.trim(), mesaj: f.mesaj.trim(), tur: f.tur, saat: f.tur === 'tek' ? null : f.saat, gunler: f.tur === 'haftalik' ? f.gunler.slice().sort() : [], tarih: f.tur === 'tek' ? new Date(t2).toISOString() : null, alicilar: f.alicilar, aktif: f.aktif, son_gonderim: null};
+      try{ if(yeni) await clRest('hatirlatma', {method: 'POST', body: row, prefer: 'return=minimal'}); else await clRest('hatirlatma?id=eq.' + h.id, {method: 'PATCH', body: row, prefer: 'return=minimal'});
+        closeSheet(); showToast('Hatırlatma kaydedildi', 2000); ynOpen(); }
+      catch(x){ err.textContent = 'Kaydedilemedi: ' + (x.message || x); err.classList.remove('hidden'); }
+    });
+    const sl = document.getElementById('yf-sil'); if(sl) sl.addEventListener('click', () => arm(sl, async () => { try{ await clRest('hatirlatma?id=eq.' + h.id, {method: 'DELETE', prefer: 'return=minimal'}); closeSheet(); ynOpen(); }catch(x){ showToast('Silinemedi', 3000); } }, 'Silinsin mi?'));
+  };
+  ciz(); document.getElementById('sheetBg').classList.add('open');
+}
+document.getElementById('hm-bildirim').addEventListener('click', bnAc);
+document.getElementById('yn-ac').addEventListener('click', bnAc);
+document.getElementById('yn-yeni').addEventListener('click', () => ynForm(null));
+document.getElementById('yn-deneme').addEventListener('click', async () => {
+  if(!(bnVar() && Notification.permission === 'granted')){ if(!await bnAc()) return; }
+  try{ const r = await bnFn({test: true}); showToast(r.cihaz ? `Deneme gönderildi (${r.ok}/${r.cihaz} cihaz)` : 'Kayıtlı cihaz yok, önce bildirimleri aç', 3500); }catch(e){ showToast('Gönderilemedi: ' + e.message, 4000); }
+});
+setTimeout(bnYenile, 1200);
+function homeOpenTile(id){
+      if(id === 'araclar'){ arOpen(); return; }
       if(id === 'yenisatis'){ sfGo(1); return; }
       showView(id);
       if(id === 'rapor') { rLoadDay(true); }
@@ -1859,6 +1993,7 @@ function renderHomeTiles(){
       if(id === 'odeme') { odRender(); }
       if(id === 'sozlesme') { szRender(); setTimeout(() => { try{ document.getElementById('sz-drop').focus({preventScroll: true}); }catch(e){} }, 50); }
       if(id === 'kullanici') { kuOpen(); }
+      if(id === 'yonetim') { ynOpen(); }
       if(id === 'kampanya') { kmImport = false; kmRender(); }
       if(id === 'teknik') { tkSel = null; tkAdding = false; tkRender(); }
       if(id === 'iskonto') isRender();
@@ -1868,8 +2003,23 @@ function renderHomeTiles(){
       if(id === 'lead') ldOpen();
       if(id === 'aksesuar') aksOpen();
       if(id === 'kod') setTimeout(() => { try{ document.getElementById('kd-in').focus(); }catch(e){} }, 50);
-    });
-  });
+}
+// Araçlar klasörü: liste, dokununca açar. "Düzenle" ile araç ana ekrana çıkarılır ya da klasöre eklenir (kişisel).
+let arDuz = false;
+function arOpen(){
+  const sh = document.getElementById('sheet'), uye = aracUyeler(), t = id => HOME_TILES.find(x => x.id === id);
+  const ic = uye.map(t).filter(Boolean), dis = HOME_TILES.filter(x => !uye.includes(x.id));
+  sh.innerHTML = `<h3 style="display:flex;align-items:center;justify-content:space-between;">Araçlar <button type="button" class="ht-btn" id="ar-duz">${arDuz ? 'Bitti' : 'Düzenle'}</button></h3>
+    <div class="ar-list">${ic.map(x => `<button type="button" class="ar-row ${x.cls}" data-ar="${x.id}"><span class="ar-ic">${x.icon}</span><span class="ar-ad">${x.name}</span>${arDuz ? '<span class="ar-cik" data-cik="' + x.id + '">Ana ekrana çıkar ↗</span>' : '<span class="ar-ok">›</span>'}</button>`).join('') || '<div class="sub">Klasör boş.</div>'}</div>
+    ${arDuz && dis.length ? `<div class="se-sec" style="margin-top:14px;">Klasöre ekle</div><div class="chips">${dis.map(x => `<div class="chip" data-ekle="${x.id}">+ ${x.name}</div>`).join('')}</div><button type="button" class="ht-btn" id="ar-vars" style="margin-top:10px;">Varsayılana dön</button>` : ''}`;
+  const kaydet = a => { localStorage.setItem(ARAC_KEY, JSON.stringify(a)); renderHomeTiles(); renderSide(); arOpen(); };
+  sh.querySelectorAll('.ar-row').forEach(b => b.addEventListener('click', e => {
+    const c = e.target.closest('[data-cik]'); if(c){ kaydet(uye.filter(x => x !== c.dataset.cik)); showToast('Ana ekrana çıkarıldı'); return; }
+    if(arDuz) return; closeSheet(); homeOpenTile(b.dataset.ar); }));
+  sh.querySelectorAll('[data-ekle]').forEach(c => c.addEventListener('click', () => kaydet(uye.concat(c.dataset.ekle))));
+  const v = document.getElementById('ar-vars'); if(v) v.addEventListener('click', () => { localStorage.removeItem(ARAC_KEY); renderHomeTiles(); renderSide(); arOpen(); });
+  document.getElementById('ar-duz').addEventListener('click', () => { arDuz = !arDuz; arOpen(); });
+  document.getElementById('sheetBg').classList.add('open');
 }
 function loadDayGeneric(key){
   try{
@@ -2717,13 +2867,13 @@ function setMode(m){
 function renderSide(){
   const nav = [['home', 'Ana Sayfa', HOME_ICON], ['rapor', 'R25 Talep Raporu', TILE_ICONS.rapor], ['sayac', 'Günlük Sayaç', TILE_ICONS.sayac], ['notlar', 'Günlük Notlar', TILE_ICONS.notlar], ['satis', 'Satış Checklist', TILE_ICONS.satis], ['yenisatis', 'Yeni Satış', TILE_ICONS.yenisatis], ['maliyet', 'Maliyet Hesaplama', TILE_ICONS.maliyet], ['kampanya', 'Kampanyalar', TILE_ICONS.kampanya], ['teknik', 'Teknik Bilgiler', TILE_ICONS.teknik], ['aksesuar', 'Aksesuar & Setler', TILE_ICONS.aksesuar], ['lead', 'Lead Ekle', TILE_ICONS.lead], ['test', 'Test Sürüşleri', TILE_ICONS.test], ['evrak', 'Satış Evrakları', TILE_ICONS.sozlesme], ['hizli', 'Hızlı Yazdır', TILE_ICONS.yazdir], ['iskonto', 'İskonto Hesaplama', TILE_ICONS.iskonto], ['kod', 'Kod Düzeltici', TILE_ICONS.kod]];
   const box = document.getElementById('sideNav');
-  if(clAdmin()) nav.push(['kullanici', 'Kullanıcılar', TILE_ICONS.kullanici]);
+  if(clAdmin()) nav.push(['kullanici', 'Kullanıcılar', TILE_ICONS.kullanici], ['yonetim', 'Yönetim', TILE_ICONS.klasor]);
   nav.splice(1, nav.length - 1, ...byHomeOrder(nav.slice(1), n => n[0]));
   box.innerHTML = nav.map(n => `<button data-n="${n[0]}">${n[2]}<span>${n[1]}</span></button>`).join('');
   box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     setHomeEdit(false);
     if(b.dataset.n === 'home') showView('home');
-    else document.querySelector(`.tile[data-open="${b.dataset.n}"]`).click();
+    else homeOpenTile(b.dataset.n);
   }));
   linksRender();
   markSide(document.body.dataset.view || 'home');
@@ -2902,7 +3052,7 @@ function kmStaleCheck(){
   const msg = !d ? '⚠ Kampanya verisi hiç yapıştırılmamış.' : `⚠ Kampanya verisi güncel değil, son yapıştırma: ${d.toLocaleDateString('tr-TR', {day: '2-digit', month: '2-digit'})} ${d.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'})}. Bugünün tablosunu yapıştır.`;
   document.querySelectorAll('.km-stale').forEach(el => { el.classList.toggle('hidden', !eski); el.textContent = msg; });
 }
-document.querySelectorAll('.km-stale[data-nav-km]').forEach(el => el.addEventListener('click', () => { const t = document.querySelector('.tile[data-open="kampanya"]'); if(t) t.click(); }));
+document.querySelectorAll('.km-stale[data-nav-km]').forEach(el => el.addEventListener('click', () => { homeOpenTile('kampanya'); }));
 setInterval(kmStaleCheck, 60000);
 
 function kmStat(){ try{ kmStaleCheck(); }catch(e){} const n = kmCount(); return n ? `<b>${n}</b> model` : 'Tablo bekleniyor'; }

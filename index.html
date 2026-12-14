@@ -4320,7 +4320,7 @@ function seBol(t, n){
 }
 const seTelFmt = d => d ? `(${d.slice(0, 3)})${d.slice(3, 6)} ${d.slice(6, 10)}`.trim() : '';
 const seTarihOk = t => { const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(t || ''); if(!m) return false; const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 && +m[3] > 1900 && d < new Date(); };
-const seSeriOk = s => /^[A-Z]\d{2}[A-Z0-9]\d{5}$/.test(s || '');
+const seSeriOk = s => /^[A-Z0-9]{5,12}$/.test(s || '');   // T.C. kimlik (K82T19057) + Mavi Kart / yabancı kimlik
 // Kimlik kartı örneği (seri numarasının yeri)
 const SE_KIMLIK_SVG = `<svg viewBox="0 0 340 214" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:420px;display:block;margin:6px auto;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)">
   <defs><linearGradient id="seKg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e7e9"/><stop offset=".55" stop-color="#e9eef6"/><stop offset="1" stop-color="#f3e2e4"/></linearGradient></defs>
@@ -4372,7 +4372,7 @@ function seKontrol(a){
   }
   if(a === 'kimlik'){
     q(!tsTcOk(f.tc), 'tc', 'T.C. kimlik numarası geçersiz');
-    q(!seSeriOk(f.seri), 'seri', 'Seri numarasını kimlikteki gibi yazın (örn. K82T19057)');
+    q(!seSeriOk(f.seri), 'seri', 'Seri numarasını kimlikteki gibi yazın (örn. K82T19057, Mavi Kart dahil)');
     q(!seTarihOk(f.dogum), 'dogum', 'Doğum tarihini GG.AA.YYYY olarak yazın');
     q(!f.d.kimlik_on, 'kimlik_on', 'Kimliğin ön yüzünü yükleyin'); q(!f.d.kimlik_arka, 'kimlik_arka', 'Kimliğin arka yüzünü yükleyin');
   }
@@ -4423,7 +4423,7 @@ function seRender(){
   }
   if(a === 'kimlik') h = `<div class="se-q">${sirket ? 'Yetkilinin kimlik bilgileri' : 'Kimlik bilgileri'}</div>
       ${inp('tc', 'T.C. Kimlik No', {attr: 'inputmode="numeric" maxlength="11" autocomplete="off"'})}
-      <div><div class="fl ts-req">Kimlik seri no</div><div class="se-row"><input class="field" data-k="seri" value="${esc(f.seri)}" maxlength="9" placeholder="K82T19057" autocomplete="off" style="font-family:ui-monospace,monospace;letter-spacing:1px;"><button type="button" class="ht-btn" id="se-seri-nerede">Nerede yazıyor?</button></div>
+      <div><div class="fl ts-req">Kimlik seri no</div><div class="se-row"><input class="field" data-k="seri" value="${esc(f.seri)}" maxlength="12" placeholder="K82T19057" autocomplete="off" style="font-family:ui-monospace,monospace;letter-spacing:1px;"><button type="button" class="ht-btn" id="se-seri-nerede">Nerede yazıyor?</button></div>
         <div class="se-seri hidden" id="se-seri-ornek">${SE_KIMLIK_SVG}<div class="se-alt" style="text-align:center;">Seri no, kimliğin <b>ön yüzünde</b> "Seri No" yazan yerdedir (örnekteki gibi 9 karakter).</div></div></div>
       ${inp('dogum', 'Doğum tarihi', {attr: 'inputmode="numeric" maxlength="10" placeholder="GG.AA.YYYY" autocomplete="bday"'})}
       <div class="fl ts-req" style="margin-top:6px;">Kimlik fotoğrafları</div>${yuk('kimlik_on', 'Kimlik · ön yüz', 1)}${yuk('kimlik_arka', 'Kimlik · arka yüz', 1)}`;
@@ -4455,7 +4455,7 @@ function seBagla(a){
     if(['tc', 'vno'].includes(k)) v = v.replace(/\D/g, '').slice(0, 11);
     else if(k === 'gsm1' || k === 'gsm2'){ let d = v.replace(/\D/g, ''); if(d.startsWith('90') && d.length > 10) d = d.slice(2); if(d.startsWith('0')) d = d.slice(1); d = d.slice(0, 10); f[k] = d; el.value = seTelFmt(d); el.classList.remove('bad'); return; }
     else if(k === 'dogum'){ const d = v.replace(/\D/g, '').slice(0, 8); v = [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('.'); }
-    else if(k === 'seri') v = seUp(v).replace(/[^A-Z0-9]/g, '').slice(0, 9);
+    else if(k === 'seri') v = seUp(v).replace(/[^A-Z0-9]/g, '').slice(0, 12);
     else if(k !== 'email' && el.tagName !== 'SELECT'){ const p = el.selectionStart; v = seUp(v); if(v !== el.value){ el.value = v; try{ el.setSelectionRange(p, p); }catch(e){} } }
     if(k === 'email') v = v.replace(/\s/g, '').toLowerCase();
     if(el.value !== v) el.value = v;

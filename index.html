@@ -4545,10 +4545,23 @@ async function seOpenList(){
   try{ seList = await clRest('satis_basvuru?select=*&order=created_at.desc'); }
   catch(e){ info.textContent = /does not exist|schema cache|relation/i.test(e.message || '') ? 'Satış evrakı tablosu henüz kurulmadı (supabase_satis_evrak.sql çalıştırılmalı).' : 'Başvurular alınamadı: ' + e.message; box.innerHTML = ''; return; }
   seYeni = seList.filter(x => x.durum === 'yeni').length;
-  info.textContent = seList.length ? `${seList.length} başvuru${seYeni ? ' · ' + seYeni + ' yeni' : ''}` : 'Henüz başvuru yok. Müşteriye linki gönder ya da formu burada aç.';
-  box.innerHTML = seList.map(r => `<div class="ts-row" data-id="${r.id}"><div class="t"><span>${esc((r.cari_adi + ' ' + r.cari_devam).trim())}</span><span class="ts-badge ${r.durum}">${{yeni: 'Yeni', goruldu: 'Açıldı', tamam: 'Tamamlandı'}[r.durum]}</span></div>
-    <div class="s">${SE_TUR[r.tur]} · ${esc(r.il)} / ${esc(r.ilce)}${r.ozel_plaka ? ' · özel plaka istiyor' : ''} · ${new Date(r.created_at).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div></div>`).join('');
+  seListeCiz();
+}
+let seArsivAcik = false, seArsivQ = '';
+const seAd = r => (r.cari_adi + ' ' + r.cari_devam).trim();
+function seListeCiz(){
+  const info = document.getElementById('se-info'), box = document.getElementById('se-list');
+  const aktif = seList.filter(r => r.durum !== 'tamam'), arsiv = seList.filter(r => r.durum === 'tamam').sort((a, b) => seAd(a).localeCompare(seAd(b), 'tr'));
+  info.textContent = seList.length ? `${aktif.length} açık başvuru${seYeni ? ' · ' + seYeni + ' yeni' : ''}${arsiv.length ? ' · ' + arsiv.length + ' arşivde' : ''}` : 'Henüz başvuru yok. Müşteriye linki gönder ya da formu burada aç.';
+  const satir = r => `<div class="ts-row" data-id="${r.id}"><div class="t"><span>${esc((r.cari_adi + ' ' + r.cari_devam).trim())}</span><span class="ts-badge ${r.durum}">${{yeni: 'Yeni', goruldu: 'Açıldı', tamam: 'Tamamlandı'}[r.durum]}</span></div>
+    <div class="s">${SE_TUR[r.tur]} · ${esc(r.il)} / ${esc(r.ilce)}${r.ozel_plaka ? ' · özel plaka istiyor' : ''} · ${new Date(r.created_at).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div></div>`;
+  const q = seUp(seArsivQ.trim()), arsivG = q ? arsiv.filter(r => seUp(seAd(r)).includes(q)) : arsiv;
+  box.innerHTML = (aktif.length ? aktif.map(satir).join('') : (seList.length ? '<div class="sub" style="padding:8px 2px;">Açık başvuru yok.</div>' : ''))
+    + (arsiv.length ? `<button type="button" class="ht-btn" id="se-arsiv-tog" style="width:100%;margin-top:12px;">🗂 Arşiv · Tamamlananlar (${arsiv.length}) ${seArsivAcik ? '▲' : '▼'}</button>`
+      + (seArsivAcik ? `<input class="field" id="se-arsiv-q" placeholder="Arşivde isim ara" value="${esc(seArsivQ)}" style="margin:10px 0;" autocomplete="off"><div id="se-arsiv-list">${arsivG.map(satir).join('') || '<div class="sub">Bulunamadı.</div>'}</div>` : '') : '');
   box.querySelectorAll('.ts-row').forEach(el => el.addEventListener('click', () => seDetay(el.dataset.id)));
+  const tg = document.getElementById('se-arsiv-tog'); if(tg) tg.addEventListener('click', () => { seArsivAcik = !seArsivAcik; seListeCiz(); });
+  const aq = document.getElementById('se-arsiv-q'); if(aq) aq.addEventListener('input', () => { seArsivQ = aq.value; const p = aq.selectionStart; seListeCiz(); const n = document.getElementById('se-arsiv-q'); n.focus(); n.setSelectionRange(p, p); });
 }
 async function seDosya(r, k){
   const key = r.id + k;

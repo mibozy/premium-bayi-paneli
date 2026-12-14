@@ -572,6 +572,8 @@
   .ts-ph .rot{display:flex;gap:6px;}
   .se-bilgi{margin:0 0 10px;padding:12px 14px 12px 32px;background:var(--card,#fff);border:1px solid var(--line,#e3e5ea);border-radius:12px;font-size:13px;line-height:1.5;}
   .se-bilgi li{margin:6px 0;}
+  .se-taslak{background:#fff6e0;border:1px solid #f0c36b;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+  .se-taslak .ht-btn{padding:5px 10px;font-size:12px;}
   .se-imza{position:relative;border:2px dashed var(--line,#c9ccd3);border-radius:12px;background:#fff;}
   .se-imza.bad,.ts-kvkk.bad{border-color:#e5484d;outline:2px solid #e5484d33;border-radius:12px;}
   .se-imza canvas{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair;}
@@ -4354,14 +4356,37 @@ function seYeniForm(){
     vd: '', vno: '', efatura: '', plaka: null, kvkk: false, bilgi: false, imza: '', d: {}};
 }
 const seAdimlar = () => ['tur', 'kisi', 'iletisim', 'kimlik'].concat(seF.tur && seF.tur !== 'sahis' ? ['sirket'] : [], ['tebligat', 'onay', 'son']);
-function seFormOpen(fromLink){
+// Taslak: 'bayi-se-taslak' IndexedDB'de tek kayıt {f, adim, t}. Fotoğraflar Blob olarak saklanır. 14 günden eski taslak atılır.
+let seTDb = null, seTZ = null;
+function seTDbAc(){ if(!seTDb) seTDb = new Promise((ok, no) => { try{ const q = indexedDB.open('bayi-se-taslak', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }catch(e){ no(e); } }); return seTDb; }
+async function seTIs(fn){ try{ const db = await seTDbAc(); return await new Promise((ok, no) => { const tx = db.transaction('k', 'readwrite'), r = fn(tx.objectStore('k')); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => no(tx.error); }); }catch(e){ return null; } }
+function seTaslakSakla(hemen){
+  if(!seF || seF._bitti || !seF.tur) return;
+  clearTimeout(seTZ);
+  const yaz = () => { const f = {...seF, d: {}}; delete f._geri;
+    for(const k of Object.keys(seF.d)){ const v = seF.d[k]; f.d[k] = {blob: v.blob, pdf: !!v.pdf, ad: v.ad}; }
+    seTIs(st => st.put({f, adim: seAdim, t: Date.now()}, 'taslak')); };
+  if(hemen) yaz(); else seTZ = setTimeout(yaz, 300);
+}
+const seTaslakSil = () => { clearTimeout(seTZ); return seTIs(st => st.delete('taslak')); };
+async function seTaslakAl(){
+  const t = await seTIs(st => st.get('taslak'));
+  if(!t || !t.f || Date.now() - t.t > 14 * 864e5){ if(t) seTaslakSil(); return null; }
+  const f = Object.assign(seYeniForm(), t.f);
+  for(const k of Object.keys(f.d)){ const v = f.d[k]; if(!(v && v.blob)){ delete f.d[k]; continue; } if(!v.pdf) v.url = URL.createObjectURL(v.blob); }
+  return {f, adim: t.adim || 0};
+}
+async function seFormOpen(fromLink){
   seF = seYeniForm(); seAdim = 0;
+  const t = await seTaslakAl();
+  if(t){ seF = t.f; seF._geri = true; seAdim = Math.min(t.adim, seAdimlar().length - 1); }
   document.getElementById('seForm').classList.remove('hidden');
   document.getElementById('se-logo').src = 'data:image/png;base64,' + OD_LOGO;
   document.body.style.overflow = 'hidden';
   document.getElementById('se-x').classList.toggle('hidden', !!fromLink && !(sbSess && me && me.active));
   seRender();
 }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden' && seF && !document.getElementById('seForm').classList.contains('hidden')) seTaslakSakla(true); });
 function seFormClose(){ document.getElementById('seForm').classList.add('hidden'); document.body.style.overflow = ''; if(location.hash === '#satis-evrak') history.replaceState(null, '', location.pathname); }
 // Bir adımın eksiklerini döndür (alan anahtarı → mesaj)
 function seKontrol(a){
@@ -4406,6 +4431,7 @@ function seKontrol(a){
   return e;
 }
 function seRender(){
+  seTaslakSakla();
   const f = seF, b = document.getElementById('se-body'), ad = seAdimlar(), a = ad[seAdim], sirket = f.tur === 'sirket';
   const inp = (k, l, o) => { o = o || {};
     return `<div><div class="fl ${o.opt ? '' : 'ts-req'}">${l}</div><input class="field" data-k="${k}" value="${esc(f[k])}" ${o.attr || ''}>${o.alt ? `<div class="se-alt">${o.alt}</div>` : ''}</div>`; };
@@ -4472,6 +4498,9 @@ function seRender(){
 }
 function seBagla(a){
   const f = seF, b = document.getElementById('se-body');
+  if(f._geri){ b.insertAdjacentHTML('afterbegin', '<div class="se-taslak">↩︎ Kaldığınız yerden devam ediyorsunuz. Girdiğiniz bilgiler kayıtlı. <button type="button" class="ht-btn" id="se-sifirla">Baştan başla</button></div>');
+    document.getElementById('se-sifirla').addEventListener('click', e => arm(e.target, async () => { await seTaslakSil(); seF = seYeniForm(); seAdim = 0; seRender(); }, 'Silinsin mi? Tekrar dokun')); }
+  b.querySelectorAll('[data-k]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { seTaslakSakla(); }));
   b.querySelectorAll('[data-k]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
     const k = el.dataset.k; let v = el.value;
     if(['tc', 'vno'].includes(k)) v = v.replace(/\D/g, '').slice(0, 11);
@@ -4489,7 +4518,7 @@ function seBagla(a){
   b.querySelectorAll('[data-tur]').forEach(x => x.addEventListener('click', () => { f.tur = x.dataset.tur; seAdim++; seRender(); }));
   b.querySelectorAll('[data-ef]').forEach(x => x.addEventListener('click', () => { f.efatura = x.dataset.ef; seRender(); }));
   b.querySelectorAll('[data-pl]').forEach(x => x.addEventListener('click', () => { f.plaka = x.dataset.pl === 'true'; seRender(); }));
-  const bi = document.getElementById('se-bilgi'); if(bi) bi.addEventListener('change', e => { f.bilgi = e.target.checked; e.target.closest('label').classList.remove('bad'); });
+  const bi = document.getElementById('se-bilgi'); if(bi) bi.addEventListener('change', e => { f.bilgi = e.target.checked; seTaslakSakla(); e.target.closest('label').classList.remove('bad'); });
   const ic = document.getElementById('se-imza-c'); if(ic) seImzaPad(ic, f);
   const kv = document.getElementById('se-kvkk'); if(kv) kv.addEventListener('change', e => { f.kvkk = e.target.checked; });
   const sn = document.getElementById('se-seri-nerede'); if(sn) sn.addEventListener('click', () => document.getElementById('se-seri-ornek').classList.toggle('hidden'));
@@ -4507,7 +4536,7 @@ function seBagla(a){
       f.d[hedef] = v; seRender();
     }catch(e){ showToast(e.message || 'Dosya okunamadı, başka bir dosya deneyin', 3500); }
   };
-  const g = document.getElementById('se-geri'); if(g) g.addEventListener('click', () => { seAdim--; seRender(); document.getElementById('seForm').scrollTo(0, 0); });
+  const g = document.getElementById('se-geri'); if(g) g.addEventListener('click', () => { f._geri = false; seAdim--; seRender(); document.getElementById('seForm').scrollTo(0, 0); });
   document.getElementById('se-ileri').addEventListener('click', () => {
     const e = seKontrol(a), err = document.getElementById('se-err');
     if(e.length){
@@ -4515,7 +4544,7 @@ function seBagla(a){
       err.innerHTML = e.map(x => '• ' + x[1]).join('<br>'); err.classList.remove('hidden'); err.scrollIntoView({block: 'center', behavior: 'smooth'}); return;
     }
     if(a === 'son') return seGonder();
-    seAdim++; seRender(); document.getElementById('seForm').scrollTo(0, 0);
+    f._geri = false; seAdim++; seRender(); document.getElementById('seForm').scrollTo(0, 0);
   });
 }
 // Parmakla imza: çizgiler tuvalde, bırakınca 600 px genişliğe küçültülmüş PNG olarak f.imza'ya yazılır
@@ -4531,9 +4560,9 @@ function seImzaPad(c, f){
   const bit = () => { if(!ciz) return; ciz = false;
     if(nokta < 8 && !f.imza) return;
     const o = document.createElement('canvas'); o.width = 600; o.height = Math.round(600 * H / W); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height);
-    f.imza = o.toDataURL('image/png'); c.parentNode.classList.remove('bad'); };
+    f.imza = o.toDataURL('image/png'); c.parentNode.classList.remove('bad'); seTaslakSakla(); };
   c.addEventListener('pointerup', bit); c.addEventListener('pointercancel', bit); c.addEventListener('pointerleave', bit);
-  document.getElementById('se-imza-sil').addEventListener('click', () => { x.clearRect(0, 0, W, H); f.imza = ''; nokta = 0; });
+  document.getElementById('se-imza-sil').addEventListener('click', () => { x.clearRect(0, 0, W, H); f.imza = ''; nokta = 0; seTaslakSakla(); });
 }
 // Önizlemeyi (cari adı / adres satırları) yazarken güncelle, odak kaybolmasın
 function seOnizle(a){
@@ -4563,6 +4592,7 @@ async function seGonder(){
       vergi_dairesi: f.tur === 'sahis' ? '' : seUp(f.vd).trim(), vergi_no: f.tur === 'sahis' ? '' : f.vno, efatura: sirket ? f.efatura : '', ozel_plaka: !!f.plaka, kvkk: true, onay: {v: SE_BILGI.v, zaman: new Date().toISOString(), imza: f.imza}, dosyalar};
     go.textContent = 'Gönderiliyor…';
     await tsAnon('/rest/v1/satis_basvuru', {method: 'POST', headers: {'Content-Type': 'application/json', Prefer: 'return=minimal'}, body: JSON.stringify(row)});
+    f._bitti = true; await seTaslakSil();
     document.getElementById('se-body').innerHTML = `<div class="ts-done"><div style="font-size:46px;">✅</div><b>Bilgileriniz alındı, teşekkürler!</b><div class="sub">Evraklarınız satış temsilcimize iletildi. İşlemleriniz hazırlanınca sizinle iletişime geçeceğiz.</div></div>`;
     if(sbSess && me && me.active){ seList = null; setTimeout(seCount, 500); }
   }catch(e){

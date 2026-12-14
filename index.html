@@ -584,6 +584,7 @@
   .ts-ph .rot{display:flex;gap:6px;}
   .se-bilgi{margin:0 0 10px;padding:12px 14px 12px 32px;background:var(--card,#fff);border:1px solid var(--line,#e3e5ea);border-radius:12px;font-size:13px;line-height:1.5;}
   .se-bilgi li{margin:6px 0;}
+  .se-plaka-k{border:2px solid #c40010;color:#c40010;font-weight:800;text-align:center;padding:10px;border-radius:12px;margin-bottom:12px;font-size:15px;letter-spacing:.3px;}
   .se-taslak{background:#fff6e0;border:1px solid #f0c36b;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
   .se-taslak .ht-btn{padding:5px 10px;font-size:12px;}
   .se-imza{position:relative;border:2px dashed var(--line,#c9ccd3);border-radius:12px;background:#fff;}
@@ -4474,6 +4475,7 @@ const SE_BILGI = {v: 1, baslik: 'Bilinmesi Gerekenler', m: [
   'İlk rodaj bakımı 1.000 km\'de ya da 1 yıl içinde en yakın yetkili serviste yaptırılmalıdır. Rodaj bakımı yapılmadan göstergedeki kilometre 1.000 km\'yi geçerse garanti sona erer. Sonraki periyodik bakımlar için yetkili servislerden bilgi alınmalıdır.',
   'Teslimatta araca yaklaşık 1-2 litre yakıt konur. En yakın istasyondan yakıt alınması gerekir.'
 ], kabul: 'Yukarıdaki maddeleri okudum, anladım ve kabul ediyorum.'};
+const sePlakaYazi = p => p ? 'ÖZEL PLAKA: İSTİYORUM (EMNİYET\'TEN KENDİM ALACAĞIM)' : 'ÖZEL PLAKA: İSTEMİYORUM (SIRADAN PLAKA)';
 const SE_TUR = {sahis: 'Şahıs', sahis_sirket: 'Şahıs şirketi', sirket: 'Ltd. / A.Ş.'};
 const SE_DOSYA = {kimlik_on: 'Kimlik ön yüz', kimlik_arka: 'Kimlik arka yüz', tebligat: 'E-Tebligat ekran görüntüsü', levha: 'Vergi levhası', sicil: 'Ticaret sicil gazetesi', faaliyet: 'Faaliyet belgesi', imza: 'İmza sirküleri'};
 const SE_GIB = 'https://dijital.gib.gov.tr/portal/login';
@@ -4505,7 +4507,7 @@ function seYeniForm(){
   return {tur: '', ad: '', soyad: '', unvan: '', yad: '', ysoyad: '', adres: '', il: '', ilce: '', gsm1: '', gsm2: '', email: '', tc: '', seri: '', dogum: '',
     vd: '', vno: '', efatura: '', plaka: null, kvkk: false, bilgi: false, imza: '', d: {}};
 }
-const seAdimlar = () => ['tur', 'kisi', 'iletisim', 'kimlik'].concat(seF.tur && seF.tur !== 'sahis' ? ['sirket'] : [], ['tebligat', 'onay', 'son']);
+const seAdimlar = () => ['tur', 'kisi', 'iletisim', 'kimlik'].concat(seF.tur && seF.tur !== 'sahis' ? ['sirket'] : [], ['tebligat', 'son', 'onay']);
 // Taslak: 'bayi-se-taslak' IndexedDB'de tek kayıt {f, adim, t}. Fotoğraflar Blob olarak saklanır. 14 günden eski taslak atılır.
 let seTDb = null, seTZ = null;
 function seTDbAc(){ if(!seTDb) seTDb = new Promise((ok, no) => { try{ const q = indexedDB.open('bayi-se-taslak', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }catch(e){ no(e); } }); return seTDb; }
@@ -4629,7 +4631,7 @@ function seRender(){
       <ol class="se-ol"><li><b>Dijital Vergi Dairesi</b>'ne girin (aşağıdaki düğme yeni sekmede açar).</li><li>Sayfanın sol altındaki <b>E-DEVLET</b> ile giriş seçin.</li><li>E-Devlet şifrenizle giriş yapın.</li><li>Telefon güncellemesi için telefon numaranızı girin.</li><li>Gelen <b>ilk SMS</b> onayını girin.</li><li>E-Tebligat <b>"Aktivasyon Yap"</b> alanına basın.</li><li>İletişim bilgilerine <b>telefon</b> ve <b>e-posta</b> girip <b>KAYDET</b>'e basın.</li><li><b>"E-Tebligat Sistemi Taahhütname Metni"</b>nde ONAY'a basın.</li><li><b>İkinci SMS</b>'te "ONAYLA"ya basın.</li><li>Hepsi bu kadar. Aktivasyon tamamlanan ekranın <b>ekran görüntüsünü</b> alıp aşağıya yükleyin.</li></ol>
       <div class="se-btns"><a class="primary-btn" href="${SE_GIB}" target="_blank" rel="noopener" id="se-gib">Dijital Vergi Dairesi'ni aç ↗</a><a class="primary-btn pv-sec" href="${SE_YT}" target="_blank" rel="noopener" id="se-yt">▶ Nasıl yapılır? (video)</a></div>
       ${yuk('tebligat', 'E-Tebligat ekran görüntüsü', 1)}`;
-  if(a === 'onay') h = `<div class="se-q">${SE_BILGI.baslik}</div>
+  if(a === 'onay') h = `<div class="se-plaka-k">${sePlakaYazi(f.plaka)}</div><div class="se-q">${SE_BILGI.baslik}</div>
       <ol class="se-bilgi">${SE_BILGI.m.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
       <label class="ts-kvkk" data-e="bilgi"><input type="checkbox" id="se-bilgi" ${f.bilgi ? 'checked' : ''}><span><b>${SE_BILGI.kabul}</b></span></label>
       <div class="fl ts-req">İmza <small style="font-weight:500;">(kutunun içine parmağınızla imzalayın)</small></div>
@@ -4642,7 +4644,7 @@ function seRender(){
       <label class="ts-kvkk"><input type="checkbox" id="se-kvkk" ${f.kvkk ? 'checked' : ''}><span>Kimlik, iletişim ve şirket bilgilerimin araç satış işlemlerinin yapılması amacıyla Premium Motorlu Araçlar Ltd. Şti. tarafından 6698 sayılı KVKK kapsamında işlenmesini ve saklanmasını kabul ediyorum.</span></label>`;
   b.innerHTML = `<div class="se-prog"><i style="width:${Math.round((seAdim + 1) / ad.length * 100)}%"></i></div><div class="se-step">Adım ${seAdim + 1} / ${ad.length}</div>
     <div class="se-pane">${h}</div><div class="au-err hidden" id="se-err"></div>
-    <div class="se-nav">${seAdim ? '<button type="button" class="ht-btn" id="se-geri">‹ Geri</button>' : '<span></span>'}<button type="button" class="primary-btn" id="se-ileri">${a === 'son' ? 'Gönder' : 'Devam ›'}</button></div>
+    <div class="se-nav">${seAdim ? '<button type="button" class="ht-btn" id="se-geri">‹ Geri</button>' : '<span></span>'}<button type="button" class="primary-btn" id="se-ileri">${a === 'onay' ? 'Gönder' : 'Devam ›'}</button></div>
     <input type="file" id="se-file" class="hidden">`;
   seBagla(a);
 }
@@ -4693,7 +4695,7 @@ function seBagla(a){
       e.forEach(([k]) => { const el = b.querySelector(`[data-k="${k}"],[data-up="${k}"],[data-e="${k}"]`); if(el) el.classList.add('bad'); });
       err.innerHTML = e.map(x => '• ' + x[1]).join('<br>'); err.classList.remove('hidden'); err.scrollIntoView({block: 'center', behavior: 'smooth'}); return;
     }
-    if(a === 'son') return seGonder();
+    if(a === 'onay') return seGonder();
     f._geri = false; seAdim++; seRender(); document.getElementById('seForm').scrollTo(0, 0);
   });
 }
@@ -4822,6 +4824,7 @@ function seOnayHtml(r){
   .im{border:1px solid #bbb;width:62mm;height:28mm;display:flex;align-items:center;justify-content:center}.im img{max-width:100%;max-height:100%}small{color:#555}</style></head><body>
   <div class="top"><img src="data:image/png;base64,${OD_LOGO}" alt=""><small>Belge tarihi: ${seOnayZaman(r)}</small></div>
   <h1>BİLGİLENDİRME VE KABUL FORMU</h1>
+  <div style="border:2px solid #c40010;color:#c40010;font-weight:800;font-size:14pt;text-align:center;padding:8px;margin:0 0 12px;border-radius:6px;">${sePlakaYazi(r.ozel_plaka)}</div>
   <table>${seOnayMusteri(r).map(([a, b]) => `<tr><td>${a}</td><td>${esc(b || '-')}</td></tr>`).join('')}</table>
   <div class="k">${SE_BILGI.baslik}</div><ol>${SE_BILGI.m.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
   <div class="s"><div><b>☑ ${SE_BILGI.kabul}</b><br><small>Elektronik ortamda onaylanmıştır · ${seOnayZaman(r)}</small></div>
@@ -4839,7 +4842,10 @@ async function seOnayPdf(r){
   pg.drawImage(logo, {x: M, y: y - 40, width: logo.width * ls, height: 40});
   pg.drawText('Belge tarihi: ' + seOnayZaman(r), {x: 595.28 - M - F.widthOfTextAtSize('Belge tarihi: ' + seOnayZaman(r), 9), y: y - 26, size: 9, font: F, color: rgb(.35, .35, .35)});
   y -= 48; pg.drawLine({start: {x: M, y}, end: {x: 595.28 - M, y}, thickness: 1.5, color: rgb(.77, 0, .06)}); y -= 22;
-  const bas = 'BİLGİLENDİRME VE KABUL FORMU'; pg.drawText(bas, {x: (595.28 - F.widthOfTextAtSize(bas, 14)) / 2, y: y - 14, size: 14, font: B}); y -= 34;
+  const bas = 'BİLGİLENDİRME VE KABUL FORMU'; pg.drawText(bas, {x: (595.28 - F.widthOfTextAtSize(bas, 14)) / 2, y: y - 14, size: 14, font: B}); y -= 30;
+  const pl = sePlakaYazi(r.ozel_plaka); let ps = 13; while(F.widthOfTextAtSize(pl, ps) > Wd - 20 && ps > 9) ps -= .5;
+  pg.drawRectangle({x: M, y: y - 30, width: Wd, height: 30, borderColor: rgb(.77, 0, .06), borderWidth: 1.6});
+  pg.drawText(pl, {x: (595.28 - F.widthOfTextAtSize(pl, ps)) / 2, y: y - 20, size: ps, font: B, color: rgb(.77, 0, .06)}); y -= 42;
   seOnayMusteri(r).forEach(([a, b]) => { const sat = sar(b || '-', 10, Wd - 150), h = sat.length * 14 + 6;
     pg.drawRectangle({x: M, y: y - h, width: 150, height: h, color: rgb(.955, .955, .965), borderColor: rgb(.75, .75, .75), borderWidth: .6});
     pg.drawRectangle({x: M + 150, y: y - h, width: Wd - 150, height: h, borderColor: rgb(.75, .75, .75), borderWidth: .6});

@@ -4371,7 +4371,7 @@ function seKontrol(a){
     q(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(f.email.trim()), 'email', 'Geçerli bir e-posta adresi yazın');
   }
   if(a === 'kimlik'){
-    q(!tsTcOk(f.tc), 'tc', 'T.C. kimlik numarası geçersiz');
+    q(!(tsTcOk(f.tc) || /^99\d{9}$/.test(f.tc)), 'tc', 'Kimlik numarası geçersiz (T.C. veya Mavi Kart 11 hane)');
     q(!seSeriOk(f.seri), 'seri', 'Seri numarasını kimlikteki gibi yazın (örn. K82T19057, Mavi Kart dahil)');
     q(!seTarihOk(f.dogum), 'dogum', 'Doğum tarihini GG.AA.YYYY olarak yazın');
     q(!f.d.kimlik_on, 'kimlik_on', 'Kimliğin ön yüzünü yükleyin'); q(!f.d.kimlik_arka, 'kimlik_arka', 'Kimliğin arka yüzünü yükleyin');

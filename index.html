@@ -44,6 +44,24 @@
   /* ---- home tiles ---- */
   .home-header{margin-bottom:18px;}
   .tile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .it-kart{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px;}
+  .it-kart.bitti{border-color:var(--green);box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 25%,transparent);}
+  .it-kart.arsiv{opacity:.7;}
+  .it-ust{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11.5px;font-weight:700;}
+  .it-tur{background:color-mix(in srgb,#E8A23B 18%,transparent);color:#b4741a;border-radius:999px;padding:3px 8px;}
+  .it-isc{border-radius:999px;padding:3px 8px;background:var(--line);}
+  .it-isc.ucretsiz{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green);}
+  .it-isc.ucretli{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue);}
+  .it-kim{border-radius:999px;padding:3px 8px;background:color-mix(in srgb,var(--purple) 18%,transparent);color:var(--purple);}
+  .it-tarih{margin-left:auto;opacity:.6;}
+  .it-bas{font-weight:800;font-size:16px;margin:6px 0 2px;}
+  .it-not{white-space:pre-wrap;}
+  .it-adim{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .it-a{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:6px 10px;cursor:pointer;}
+  .it-a.ok{background:color-mix(in srgb,var(--green) 16%,transparent);border-color:var(--green);color:var(--green);}
+  .it-alt{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;}
+  .it-alt .ht-btn{padding:6px 11px;font-size:12.5px;}
+  .it-kart.bitti .it-tamam{background:var(--green);color:#fff;border-color:var(--green);}
   .yn-row{display:flex;gap:10px;align-items:center;}
   .yn-row.kapali{opacity:.55;}
   .yn-b{display:flex;flex-direction:column;gap:6px;}
@@ -1007,6 +1025,16 @@
   </div>
 
   <!-- ============ KOD DÜZELTİCİ ============ -->
+  <div id="takipView" class="hidden">
+    <div class="back-row">
+      <button class="back-btn" data-nav="home">‹</button>
+      <div class="view-title">İş Takibi</div>
+      <button type="button" class="primary-btn" id="it-yeni" style="margin-left:auto;padding:8px 14px;width:auto;flex:none;">+ Yeni</button>
+    </div>
+    <div class="chips" id="it-filtre"></div>
+    <input class="field" id="it-ara" placeholder="Ara: müşteri, parça, motor…" autocomplete="off" style="margin:8px 0 10px;">
+    <div id="it-list"></div>
+  </div>
   <div id="yonetimView" class="hidden">
     <div class="back-row">
       <button class="back-btn" data-nav="home">‹</button>
@@ -1720,7 +1748,7 @@ async function copyText(text){
 /* ============================================================
    ROUTER
    ============================================================ */
-const VIEWS = ['homeView','raporView','sayacView','satisView','maliyetView','teknikView','notlarView','kampanyaView','yenisatisView','kullaniciView','sozlesmeView','odemeView','iskontoView','kodView','testView','evrakView','hizliView','leadView','aksesuarView','sepetView','yonetimView'];
+const VIEWS = ['homeView','raporView','sayacView','satisView','maliyetView','teknikView','notlarView','kampanyaView','yenisatisView','kullaniciView','sozlesmeView','odemeView','iskontoView','kodView','testView','evrakView','hizliView','leadView','aksesuarView','sepetView','yonetimView','takipView'];
 function showView(name){
   VIEWS.forEach(v => document.getElementById(v).classList.toggle('hidden', v !== name + 'View'));
   document.body.dataset.view = name; markSide(name);
@@ -1736,6 +1764,7 @@ document.querySelectorAll('[data-nav]').forEach(btn => {
 });
 
 const TILE_ICONS = {
+  takip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 8h2M14 14h2"/></svg>',
   klasor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg>',
   yazdir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
   aksesuar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
@@ -1850,6 +1879,7 @@ function renderHomeTiles(){
       stat: `Bugün: <b>${sTemas}</b> temas · <b>${sSatis}</b> satış`},
     {id:'notlar', cls:'teal', name:'Günlük Notlar', icon:TILE_ICONS.notlar,
       stat: `<b>${ntCount()}</b> açık iş`},
+    {id:'takip', cls:'amber', name:'İş Takibi', icon:TILE_ICONS.takip, stat: itStat()},
     {id:'satis', cls:'green', name:'Satış Checklist', icon:TILE_ICONS.satis,
       stat: `<b>${kTotal}</b> müşteri · <b>${kDone}</b> tamam`},
     {id:'yenisatis', cls:'lime', name:'Yeni Satış', icon:TILE_ICONS.yenisatis,
@@ -1981,6 +2011,87 @@ document.getElementById('yn-deneme').addEventListener('click', async () => {
   try{ const r = await bnFn({test: true}); showToast(r.cihaz ? `Deneme gönderildi (${r.ok}/${r.cihaz} cihaz)` : 'Kayıtlı cihaz yok, önce bildirimleri aç', 3500); }catch(e){ showToast('Gönderilemedi: ' + e.message, 4000); }
 });
 setTimeout(bnYenile, 1200);
+// ===== İş Takibi =====
+const IT_TUR = {parca: ['🔧', 'Yedek parça'], aksesuar: ['🧩', 'Aksesuar'], is: ['📝', 'Yapılacak iş']};
+const IT_ADIM = [['siparis', 'Sipariş verildi'], ['geldi', 'Parça geldi'], ['bilgi', 'Müşteri bilgilendirildi'], ['fatura', 'Fatura kesildi'], ['satis', 'Satışa düşürüldü'], ['teslim', 'Takıldı / teslim']];
+const IT_ISC = {'': '', yok: 'Takılmayacak', ucretsiz: 'İşçilik ücretsiz', ucretli: 'İşçilik ücretli'};
+let itList = [], itKisi = {}, itF = 'hepsi', itQ = '', itArsivAcik = false;
+const itAdimlar = r => r.tur === 'is' ? [] : IT_ADIM.filter(([k]) => !(r.stok && (k === 'siparis' || k === 'geldi')));
+const itBitti = r => { const a = itAdimlar(r); return a.length > 0 && a.every(([k]) => r.adim[k]); };
+function itStat(){ try{ const n = JSON.parse(lsGet('it:sayi') || '0'); return `<b>${n}</b> açık iş`; }catch(e){ return 'Parça · aksesuar · iş'; } }
+async function itOpen(){ showView('takip'); itCiz(); await itYukle(); }
+async function itYukle(){
+  try{ itList = await clRest('takip?select=*&order=created_at.desc') || [];
+    if(clAdmin() && !Object.keys(itKisi).length){ const k = await clRest('profiles?select=id,full_name,email'); (k || []).forEach(x => itKisi[x.id] = x.full_name || x.email); }
+  }catch(e){ showToast('İş takibi alınamadı', 3000); }
+  lsSet('it:sayi', JSON.stringify(itList.filter(r => !r.arsiv && r.user_id === (me && me.id)).length)); itCiz();
+}
+function itCiz(){
+  const box = document.getElementById('it-list'); if(!box) return;
+  const benim = r => r.user_id === (me && me.id), ekip = clAdmin() && itList.some(r => !benim(r));
+  const fl = [['hepsi', 'Tümü'], ['parca', '🔧 Parça'], ['aksesuar', '🧩 Aksesuar'], ['is', '📝 İş']].concat(ekip ? [['ekip', '👥 Ekip']] : []);
+  document.getElementById('it-filtre').innerHTML = fl.map(([k, l]) => `<div class="chip${itF === k ? ' sel' : ''}" data-f="${k}">${l}</div>`).join('');
+  const q = seUp(itQ.trim()), uy = r => (itF === 'hepsi' ? benim(r) : itF === 'ekip' ? !benim(r) : benim(r) && r.tur === itF) && (!q || seUp([r.baslik, r.musteri, r.tel, r.motor, r.notu].join(' ')).includes(q));
+  const ak = itList.filter(r => !r.arsiv && uy(r)), ar = itList.filter(r => r.arsiv && uy(r));
+  const kart = r => { const a = itAdimlar(r), t = IT_TUR[r.tur];
+    return `<div class="it-kart${itBitti(r) ? ' bitti' : ''}${r.arsiv ? ' arsiv' : ''}" data-id="${r.id}">
+      <div class="it-ust"><span class="it-tur">${t[0]} ${t[1]}</span>${r.iscilik ? `<span class="it-isc ${r.iscilik}">${IT_ISC[r.iscilik]}</span>` : ''}${!benim(r) ? `<span class="it-kim">${esc(itKisi[r.user_id] || 'Ekip')}</span>` : ''}<span class="it-tarih">${new Date(r.created_at).toLocaleDateString('tr-TR', {day: '2-digit', month: '2-digit'})}</span></div>
+      <div class="it-bas">${esc(r.baslik)}</div>
+      ${r.musteri || r.motor || r.tel ? `<div class="sub">${[r.musteri, r.motor, r.tel ? seTelFmt(r.tel) : ''].filter(Boolean).map(esc).join(' · ')}</div>` : ''}
+      ${r.notu ? `<div class="sub it-not">${esc(r.notu)}</div>` : ''}
+      ${a.length ? `<div class="it-adim">${a.map(([k, l]) => `<button type="button" class="it-a${r.adim[k] ? ' ok' : ''}" data-a="${k}"${r.arsiv ? ' disabled' : ''}>${r.adim[k] ? '✓' : '○'} ${l}</button>`).join('')}</div>` : ''}
+      <div class="it-alt">${r.arsiv ? `<button type="button" class="ht-btn" data-geri>↩︎ Geri al</button><button type="button" class="ht-btn" data-sil>Sil</button>` : `<button type="button" class="ht-btn" data-duz>Düzenle</button><button type="button" class="ht-btn it-tamam" data-tamam>✓ Tamamlandı · arşive</button>`}</div></div>`; };
+  box.innerHTML = (ak.length ? ak.map(kart).join('') : `<div class="sub" style="padding:10px 2px;">${itList.length ? 'Açık iş yok.' : 'Henüz iş yok. "+ Yeni" ile yedek parça, aksesuar ya da yapılacak bir iş ekle.'}</div>`)
+    + (ar.length ? `<button type="button" class="ht-btn" id="it-arsiv-tog" style="width:100%;margin-top:12px;">🗂 Arşiv (${ar.length}) ${itArsivAcik ? '▲' : '▼'}</button>` + (itArsivAcik ? ar.map(kart).join('') : '') : '');
+  document.querySelectorAll('#it-filtre [data-f]').forEach(c => c.addEventListener('click', () => { itF = c.dataset.f; itCiz(); }));
+  const tg = document.getElementById('it-arsiv-tog'); if(tg) tg.addEventListener('click', () => { itArsivAcik = !itArsivAcik; itCiz(); });
+  box.querySelectorAll('.it-kart').forEach(el => { const r = itList.find(x => x.id === el.dataset.id);
+    el.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.a; itYaz(r, {adim: {...r.adim, [k]: r.adim[k] ? undefined : new Date().toISOString()}}); }));
+    const d = el.querySelector('[data-duz]'); if(d) d.addEventListener('click', () => itForm(r));
+    const t = el.querySelector('[data-tamam]'); if(t) t.addEventListener('click', () => itYaz(r, {arsiv: true}, 'Arşive taşındı'));
+    const g = el.querySelector('[data-geri]'); if(g) g.addEventListener('click', () => itYaz(r, {arsiv: false}, 'Geri alındı'));
+    const sl = el.querySelector('[data-sil]'); if(sl) sl.addEventListener('click', () => arm(sl, async () => { try{ await clRest('takip?id=eq.' + r.id, {method: 'DELETE', prefer: 'return=minimal'}); itList = itList.filter(x => x !== r); itCiz(); showToast('Silindi', 1800); }catch(e){ showToast('Silinemedi', 3000); } }, 'Silinsin mi?')); });
+}
+async function itYaz(r, deg, msg){
+  if(deg.adim) deg.adim = JSON.parse(JSON.stringify(deg.adim));
+  const eski = {...r}; Object.assign(r, deg, {updated_at: new Date().toISOString()}); itCiz();
+  try{ await clRest('takip?id=eq.' + r.id, {method: 'PATCH', body: {...deg, updated_at: r.updated_at}, prefer: 'return=minimal'}); if(msg) showToast(msg, 1800);
+    lsSet('it:sayi', JSON.stringify(itList.filter(x => !x.arsiv && x.user_id === (me && me.id)).length)); }
+  catch(e){ Object.assign(r, eski); itCiz(); showToast('Kaydedilemedi, internet bağlantını kontrol et', 3500); }
+}
+function itForm(r){
+  const yeni = !r, f = r ? {...r, adim: {...r.adim}} : {tur: 'parca', baslik: '', musteri: '', tel: '', motor: '', stok: false, adim: {}, iscilik: '', notu: ''};
+  const sh = document.getElementById('sheet');
+  const ciz = () => {
+    sh.innerHTML = `<h3>${yeni ? 'Yeni iş' : 'İşi düzenle'}</h3>
+      <div class="chips">${Object.entries(IT_TUR).map(([k, [i, l]]) => `<div class="chip${f.tur === k ? ' sel' : ''}" data-tur="${k}">${i} ${l}</div>`).join('')}</div>
+      <div class="fl ts-req">${f.tur === 'is' ? 'Ne yapılacak?' : f.tur === 'parca' ? 'Parça' : 'Aksesuar'}</div><input class="field" id="if-b" maxlength="120" value="${esc(f.baslik)}" placeholder="${f.tur === 'is' ? 'Örn. Ahmet Bey\'in ruhsat evrakı' : f.tur === 'parca' ? 'Örn. NMAX ön fren balatası' : 'Örn. XMAX top case 39 lt'}">
+      <div class="fl">Müşteri</div><input class="field" id="if-m" maxlength="80" value="${esc(f.musteri)}" placeholder="Ad soyad">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div><div class="fl">Telefon</div><input class="field" id="if-t" inputmode="tel" maxlength="20" value="${esc(f.tel)}" placeholder="05xx"></div><div><div class="fl">Motor</div><input class="field" id="if-mo" maxlength="60" value="${esc(f.motor)}" placeholder="Model / plaka"></div></div>
+      ${f.tur === 'is' ? '' : `<label class="ts-kvkk"><input type="checkbox" id="if-s" ${f.stok ? 'checked' : ''}><span>Stoktan verildi (sipariş yok)</span></label>
+      <div class="fl">İşçilik</div><div class="chips">${['yok', 'ucretsiz', 'ucretli'].map(k => `<div class="chip${f.iscilik === k ? ' sel' : ''}" data-isc="${k}">${IT_ISC[k]}</div>`).join('')}</div>`}
+      <div class="fl">Not</div><textarea class="field" id="if-n" maxlength="1000" rows="3" placeholder="İsteğe bağlı">${esc(f.notu)}</textarea>
+      <div id="if-err" class="ts-err hidden"></div>
+      <div class="pv-acts"><button type="button" class="primary-btn" id="if-k">Kaydet</button>${yeni ? '' : '<button type="button" class="primary-btn pv-sec" id="if-sil">Sil</button>'}</div>`;
+    const oku = () => { f.baslik = document.getElementById('if-b').value; f.musteri = document.getElementById('if-m').value; f.tel = document.getElementById('if-t').value.replace(/\D/g, '').replace(/^(90|0)(?=5\d{9}$)/, '').slice(0, 15); f.motor = document.getElementById('if-mo').value; f.notu = document.getElementById('if-n').value; const s1 = document.getElementById('if-s'); if(s1) f.stok = s1.checked; };
+    sh.querySelectorAll('[data-tur]').forEach(c => c.addEventListener('click', () => { oku(); f.tur = c.dataset.tur; ciz(); }));
+    sh.querySelectorAll('[data-isc]').forEach(c => c.addEventListener('click', () => { oku(); f.iscilik = f.iscilik === c.dataset.isc ? '' : c.dataset.isc; ciz(); }));
+    document.getElementById('if-k').addEventListener('click', async () => {
+      oku(); const err = document.getElementById('if-err');
+      if(!f.baslik.trim()){ err.textContent = f.tur === 'is' ? 'Ne yapılacağını yazın' : 'Parça / aksesuar adını yazın'; err.classList.remove('hidden'); return; }
+      const row = {tur: f.tur, baslik: f.baslik.trim(), musteri: f.musteri.trim(), tel: f.tel.trim(), motor: f.motor.trim(), stok: f.tur === 'is' ? false : f.stok, iscilik: f.tur === 'is' ? '' : f.iscilik, notu: f.notu.trim()};
+      try{
+        if(yeni){ const x = await clRest('takip', {method: 'POST', body: row, prefer: 'return=representation'}); itList.unshift(Array.isArray(x) ? x[0] : x); }
+        else { await clRest('takip?id=eq.' + r.id, {method: 'PATCH', body: {...row, updated_at: new Date().toISOString()}, prefer: 'return=minimal'}); Object.assign(r, row); }
+        closeSheet(); itCiz(); showToast('Kaydedildi', 1600); lsSet('it:sayi', JSON.stringify(itList.filter(x => !x.arsiv && x.user_id === (me && me.id)).length));
+      }catch(x){ err.textContent = 'Kaydedilemedi: ' + (x.message || x); err.classList.remove('hidden'); }
+    });
+    const sl = document.getElementById('if-sil'); if(sl) sl.addEventListener('click', () => arm(sl, async () => { try{ await clRest('takip?id=eq.' + r.id, {method: 'DELETE', prefer: 'return=minimal'}); itList = itList.filter(x => x !== r); closeSheet(); itCiz(); }catch(e){ showToast('Silinemedi', 3000); } }, 'Silinsin mi?'));
+  };
+  ciz(); document.getElementById('sheetBg').classList.add('open');
+}
+document.getElementById('it-yeni').addEventListener('click', () => itForm(null));
+document.getElementById('it-ara').addEventListener('input', e => { itQ = e.target.value; itCiz(); });
 function homeOpenTile(id){
       if(id === 'araclar'){ arOpen(); return; }
       if(id === 'yenisatis'){ sfGo(1); return; }
@@ -1995,6 +2106,7 @@ function homeOpenTile(id){
       if(id === 'sozlesme') { szRender(); setTimeout(() => { try{ document.getElementById('sz-drop').focus({preventScroll: true}); }catch(e){} }, 50); }
       if(id === 'kullanici') { kuOpen(); }
       if(id === 'yonetim') { ynOpen(); }
+      if(id === 'takip') { itOpen(); }
       if(id === 'kampanya') { kmImport = false; kmRender(); }
       if(id === 'teknik') { tkSel = null; tkAdding = false; tkRender(); }
       if(id === 'iskonto') isRender();

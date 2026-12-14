@@ -570,6 +570,12 @@
   .ts-ph .slot.bad{border-color:#E5484D;}
   .ts-ph img{max-width:100%;max-height:150px;border-radius:8px;display:block;}
   .ts-ph .rot{display:flex;gap:6px;}
+  .se-bilgi{margin:0 0 10px;padding:12px 14px 12px 32px;background:var(--card,#fff);border:1px solid var(--line,#e3e5ea);border-radius:12px;font-size:13px;line-height:1.5;}
+  .se-bilgi li{margin:6px 0;}
+  .se-imza{position:relative;border:2px dashed var(--line,#c9ccd3);border-radius:12px;background:#fff;}
+  .se-imza.bad,.ts-kvkk.bad{border-color:#e5484d;outline:2px solid #e5484d33;border-radius:12px;}
+  .se-imza canvas{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair;}
+  .se-imza button{position:absolute;right:8px;top:8px;padding:4px 10px;font-size:12px;}
   .ts-kvkk{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.45;margin:12px 0;}
   .ts-kvkk input{width:20px;height:20px;flex:0 0 auto;margin-top:1px;}
   .ts-done{text-align:center;padding:26px 6px;}
@@ -4306,6 +4312,16 @@ async function tsDetail(id){
 var seF = null, seAdim = 0, seYeni = 0, seList = null, seBlob = {};
 const seLink = () => location.origin + location.pathname + '#satis-evrak';
 const SE_CARI = 38, SE_ADRES = 33;
+const SE_BILGI = {v: 1, baslik: 'Bilinmesi Gerekenler', m: [
+  '(Sürekli yaşanmamakla beraber) Motosikletin satış aşamasında yaşanabilecek evrak gecikmelerinden Premium Motosiklet sorumlu değildir. İşlemler ARTES (Noterler Birliği) Tescil Sistemi ve Gelir İdaresi Başkanlığı (ÖTV) sistemi üzerinden yapıldığı için herhangi bir teslimat süresi garantisi verilmemektedir. Premium Motosiklet bu konularda yetki sahibi değildir. Sistemlerde yaşanabilecek aksaklıklar düzeldiğinde işleme devam edilir.',
+  'Noter (ruhsat) ücreti müşteriye aittir.',
+  'Plaka basım ücreti müşteriye aittir.',
+  'Zorunlu trafik sigortası ve yaptırılması durumunda kasko ücreti müşteriye aittir.',
+  'MTV (Motorlu Taşıtlar Vergisi) ücreti müşteriye aittir.',
+  'Aracın farklı bir şehre transferi ve şehir içi transfer ücreti müşteriye aittir.',
+  'İlk rodaj bakımı 1.000 km\'de ya da 1 yıl içinde en yakın yetkili serviste yaptırılmalıdır. Rodaj bakımı yapılmadan göstergedeki kilometre 1.000 km\'yi geçerse garanti sona erer. Sonraki periyodik bakımlar için yetkili servislerden bilgi alınmalıdır.',
+  'Teslimatta araca yaklaşık 1-2 litre yakıt konur. En yakın istasyondan yakıt alınması gerekir.'
+], kabul: 'Yukarıdaki maddeleri okudum, anladım ve kabul ediyorum.'};
 const SE_TUR = {sahis: 'Şahıs', sahis_sirket: 'Şahıs şirketi', sirket: 'Ltd. / A.Ş.'};
 const SE_DOSYA = {kimlik_on: 'Kimlik ön yüz', kimlik_arka: 'Kimlik arka yüz', tebligat: 'E-Tebligat ekran görüntüsü', levha: 'Vergi levhası', sicil: 'Ticaret sicil gazetesi', faaliyet: 'Faaliyet belgesi', imza: 'İmza sirküleri'};
 const SE_GIB = 'https://dijital.gib.gov.tr/portal/login';
@@ -4335,9 +4351,9 @@ const SE_KIMLIK_SVG = `<svg viewBox="0 0 340 214" xmlns="http://www.w3.org/2000/
 </svg>`;
 function seYeniForm(){
   return {tur: '', ad: '', soyad: '', unvan: '', yad: '', ysoyad: '', adres: '', il: '', ilce: '', gsm1: '', gsm2: '', email: '', tc: '', seri: '', dogum: '',
-    vd: '', vno: '', efatura: '', plaka: null, kvkk: false, d: {}};
+    vd: '', vno: '', efatura: '', plaka: null, kvkk: false, bilgi: false, imza: '', d: {}};
 }
-const seAdimlar = () => ['tur', 'kisi', 'iletisim', 'kimlik'].concat(seF.tur && seF.tur !== 'sahis' ? ['sirket'] : [], ['tebligat', 'son']);
+const seAdimlar = () => ['tur', 'kisi', 'iletisim', 'kimlik'].concat(seF.tur && seF.tur !== 'sahis' ? ['sirket'] : [], ['tebligat', 'onay', 'son']);
 function seFormOpen(fromLink){
   seF = seYeniForm(); seAdim = 0;
   document.getElementById('seForm').classList.remove('hidden');
@@ -4385,6 +4401,7 @@ function seKontrol(a){
     }
   }
   if(a === 'tebligat') q(!f.d.tebligat, 'tebligat', 'E-Tebligat ekran görüntüsünü yükleyin');
+  if(a === 'onay'){ q(!f.bilgi, 'bilgi', 'Maddeleri okuyup "Okudum, kabul ediyorum" kutusunu işaretleyin'); q(!f.imza, 'imza', 'Lütfen kutunun içine parmağınızla imza atın'); }
   if(a === 'son'){ q(f.plaka === null, 'plaka', 'Özel plaka sorusunu cevaplayın'); q(!f.kvkk, 'kvkk', 'KVKK onayını işaretleyin'); }
   return e;
 }
@@ -4436,6 +4453,11 @@ function seRender(){
       <ol class="se-ol"><li><b>Dijital Vergi Dairesi</b>'ne girin (aşağıdaki düğme yeni sekmede açar).</li><li>Sayfanın sol altındaki <b>E-DEVLET</b> ile giriş seçin.</li><li>E-Devlet şifrenizle giriş yapın.</li><li>Telefon güncellemesi için telefon numaranızı girin.</li><li>Gelen <b>ilk SMS</b> onayını girin.</li><li>E-Tebligat <b>"Aktivasyon Yap"</b> alanına basın.</li><li>İletişim bilgilerine <b>telefon</b> ve <b>e-posta</b> girip <b>KAYDET</b>'e basın.</li><li><b>"E-Tebligat Sistemi Taahhütname Metni"</b>nde ONAY'a basın.</li><li><b>İkinci SMS</b>'te "ONAYLA"ya basın.</li><li>Hepsi bu kadar. Aktivasyon tamamlanan ekranın <b>ekran görüntüsünü</b> alıp aşağıya yükleyin.</li></ol>
       <div class="se-btns"><a class="primary-btn" href="${SE_GIB}" target="_blank" rel="noopener" id="se-gib">Dijital Vergi Dairesi'ni aç ↗</a><a class="primary-btn pv-sec" href="${SE_YT}" target="_blank" rel="noopener" id="se-yt">▶ Nasıl yapılır? (video)</a></div>
       ${yuk('tebligat', 'E-Tebligat ekran görüntüsü', 1)}`;
+  if(a === 'onay') h = `<div class="se-q">${SE_BILGI.baslik}</div>
+      <ol class="se-bilgi">${SE_BILGI.m.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      <label class="ts-kvkk" data-e="bilgi"><input type="checkbox" id="se-bilgi" ${f.bilgi ? 'checked' : ''}><span><b>${SE_BILGI.kabul}</b></span></label>
+      <div class="fl ts-req">İmza <small style="font-weight:500;">(kutunun içine parmağınızla imzalayın)</small></div>
+      <div class="se-imza" data-e="imza"><canvas id="se-imza-c"></canvas><button type="button" class="ht-btn" id="se-imza-sil">Temizle</button></div>`;
   if(a === 'son') h = `<div class="se-q">Plaka</div>
       <div class="ts-info">Bayi, ${sirket ? 'şirketin' : 'kişinin'} ikametgâh iline göre (ör. Ankara için <b>06</b>) sistem üzerinden <b>sıradan, rastgele</b> plaka tahsisi yapar.<br><b>Özel plaka</b> isterseniz işlemi Emniyet'e giderek kendiniz yapmanız gerekir; bayinin bu konuda yetkisi yoktur.</div>
       <div class="fl ts-req">Özel plaka istiyor musunuz?</div>
@@ -4467,6 +4489,8 @@ function seBagla(a){
   b.querySelectorAll('[data-tur]').forEach(x => x.addEventListener('click', () => { f.tur = x.dataset.tur; seAdim++; seRender(); }));
   b.querySelectorAll('[data-ef]').forEach(x => x.addEventListener('click', () => { f.efatura = x.dataset.ef; seRender(); }));
   b.querySelectorAll('[data-pl]').forEach(x => x.addEventListener('click', () => { f.plaka = x.dataset.pl === 'true'; seRender(); }));
+  const bi = document.getElementById('se-bilgi'); if(bi) bi.addEventListener('change', e => { f.bilgi = e.target.checked; e.target.closest('label').classList.remove('bad'); });
+  const ic = document.getElementById('se-imza-c'); if(ic) seImzaPad(ic, f);
   const kv = document.getElementById('se-kvkk'); if(kv) kv.addEventListener('change', e => { f.kvkk = e.target.checked; });
   const sn = document.getElementById('se-seri-nerede'); if(sn) sn.addEventListener('click', () => document.getElementById('se-seri-ornek').classList.toggle('hidden'));
   const file = document.getElementById('se-file'); let hedef = null;
@@ -4487,12 +4511,29 @@ function seBagla(a){
   document.getElementById('se-ileri').addEventListener('click', () => {
     const e = seKontrol(a), err = document.getElementById('se-err');
     if(e.length){
-      e.forEach(([k]) => { const el = b.querySelector(`[data-k="${k}"],[data-up="${k}"]`); if(el) el.classList.add('bad'); });
+      e.forEach(([k]) => { const el = b.querySelector(`[data-k="${k}"],[data-up="${k}"],[data-e="${k}"]`); if(el) el.classList.add('bad'); });
       err.innerHTML = e.map(x => '• ' + x[1]).join('<br>'); err.classList.remove('hidden'); err.scrollIntoView({block: 'center', behavior: 'smooth'}); return;
     }
     if(a === 'son') return seGonder();
     seAdim++; seRender(); document.getElementById('seForm').scrollTo(0, 0);
   });
+}
+// Parmakla imza: çizgiler tuvalde, bırakınca 600 px genişliğe küçültülmüş PNG olarak f.imza'ya yazılır
+function seImzaPad(c, f){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), W = c.clientWidth || 320, H = 170;
+  c.width = W * dpr; c.height = H * dpr; const x = c.getContext('2d'); x.scale(dpr, dpr);
+  x.lineWidth = 2.4; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#10204a';
+  if(f.imza){ const im = new Image(); im.onload = () => x.drawImage(im, 0, 0, W, H); im.src = f.imza; }
+  let ciz = false, son = null, nokta = 0;
+  const p = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { ciz = true; son = p(e); c.setPointerCapture(e.pointerId); e.preventDefault(); });
+  c.addEventListener('pointermove', e => { if(!ciz) return; const q = p(e); x.beginPath(); x.moveTo(son[0], son[1]); x.lineTo(q[0], q[1]); x.stroke(); son = q; nokta++; e.preventDefault(); });
+  const bit = () => { if(!ciz) return; ciz = false;
+    if(nokta < 8 && !f.imza) return;
+    const o = document.createElement('canvas'); o.width = 600; o.height = Math.round(600 * H / W); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height);
+    f.imza = o.toDataURL('image/png'); c.parentNode.classList.remove('bad'); };
+  c.addEventListener('pointerup', bit); c.addEventListener('pointercancel', bit); c.addEventListener('pointerleave', bit);
+  document.getElementById('se-imza-sil').addEventListener('click', () => { x.clearRect(0, 0, W, H); f.imza = ''; nokta = 0; });
 }
 // Önizlemeyi (cari adı / adres satırları) yazarken güncelle, odak kaybolmasın
 function seOnizle(a){
@@ -4519,7 +4560,7 @@ async function seGonder(){
     const row = {id, tur: f.tur, cari_adi: c1, cari_devam: c2, yetkili_ad: seUp(sirket ? f.yad : f.ad).trim(), yetkili_soyad: seUp(sirket ? f.ysoyad : f.soyad).trim(),
       adres1: a1, adres2: a2, il: f.il, ilce: f.ilce, gsm1: f.gsm1, gsm2: f.gsm2, email: f.email.trim().toLowerCase(), tc: f.tc,
       cuzdan_seri: f.seri.slice(0, 3), cuzdan_no: f.seri.slice(3), dogum: `${y}-${ay}-${g}`,
-      vergi_dairesi: f.tur === 'sahis' ? '' : seUp(f.vd).trim(), vergi_no: f.tur === 'sahis' ? '' : f.vno, efatura: sirket ? f.efatura : '', ozel_plaka: !!f.plaka, kvkk: true, dosyalar};
+      vergi_dairesi: f.tur === 'sahis' ? '' : seUp(f.vd).trim(), vergi_no: f.tur === 'sahis' ? '' : f.vno, efatura: sirket ? f.efatura : '', ozel_plaka: !!f.plaka, kvkk: true, onay: {v: SE_BILGI.v, zaman: new Date().toISOString(), imza: f.imza}, dosyalar};
     go.textContent = 'Gönderiliyor…';
     await tsAnon('/rest/v1/satis_basvuru', {method: 'POST', headers: {'Content-Type': 'application/json', Prefer: 'return=minimal'}, body: JSON.stringify(row)});
     document.getElementById('se-body').innerHTML = `<div class="ts-done"><div style="font-size:46px;">✅</div><b>Bilgileriniz alındı, teşekkürler!</b><div class="sub">Evraklarınız satış temsilcimize iletildi. İşlemleriniz hazırlanınca sizinle iletişime geçeceğiz.</div></div>`;
@@ -4590,6 +4631,49 @@ function seSayfa(baslik, imgs, genislik){
     @media print{html,body{background:#fff;}.pg{width:auto;min-height:0;padding:0;margin:0;}}
   </style></head><body><div class="pg">${imgs.map(b => `<img src="data:image/jpeg;base64,${b}" alt="">`).join('')}</div></body></html>`;
 }
+// Bilgilendirme onayı: müşteri bilgisi + maddeler + onay zamanı + imza (A4)
+const seOnayZaman = r => new Date(r.onay.zaman).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+const seOnayMusteri = r => [['Ad Soyad / Unvan', (r.cari_adi + ' ' + r.cari_devam).trim()], ...(r.tur !== 'sahis' ? [['Yetkili', (r.yetkili_ad + ' ' + r.yetkili_soyad).trim()], ['Vergi No', r.vergi_no]] : []), ['Kimlik No', r.tc], ['Telefon', seTelFmt(r.gsm1)], ['Adres', [r.adres1, r.adres2].filter(Boolean).join(' ') + ' ' + r.ilce + ' / ' + r.il]];
+function seOnayHtml(r){
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:16mm}body{font-family:Arial,sans-serif;color:#111;font-size:11.5pt;line-height:1.45;margin:0}
+  .top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #c40010;padding-bottom:8px}.top img{height:46px}h1{font-size:15pt;margin:14px 0 10px;text-align:center;letter-spacing:.5px}
+  table{border-collapse:collapse;width:100%;margin-bottom:10px}td{border:1px solid #bbb;padding:4px 7px;font-size:10.5pt}td:first-child{width:32%;background:#f4f4f6;font-weight:700}
+  ol{padding-left:20px;margin:8px 0}li{margin:5px 0;text-align:justify}.k{font-weight:700;margin:12px 0 6px}.s{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px}
+  .im{border:1px solid #bbb;width:62mm;height:28mm;display:flex;align-items:center;justify-content:center}.im img{max-width:100%;max-height:100%}small{color:#555}</style></head><body>
+  <div class="top"><img src="data:image/png;base64,${OD_LOGO}" alt=""><small>Belge tarihi: ${seOnayZaman(r)}</small></div>
+  <h1>BİLGİLENDİRME VE KABUL FORMU</h1>
+  <table>${seOnayMusteri(r).map(([a, b]) => `<tr><td>${a}</td><td>${esc(b || '-')}</td></tr>`).join('')}</table>
+  <div class="k">${SE_BILGI.baslik}</div><ol>${SE_BILGI.m.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+  <div class="s"><div><b>☑ ${SE_BILGI.kabul}</b><br><small>Elektronik ortamda onaylanmıştır · ${seOnayZaman(r)}</small></div>
+  <div style="text-align:center"><div class="im"><img src="${r.onay.imza}" alt=""></div><small>Müşteri imzası</small></div></div></body></html>`;
+}
+async function seOnayPdf(r){
+  await pvScript(PV_PDFLIB, () => window.PDFLib); await pvScript(PV_FONTKIT, () => window.fontkit);
+  const {PDFDocument, rgb} = PDFLib, pdf = await PDFDocument.create(); pdf.registerFontkit(window.fontkit);
+  const ttf = await sblAl('sans.ttf'), F = await pdf.embedFont(ttf, {subset: true}), B = F;
+  let pg = pdf.addPage([595.28, 841.89]); const M = 46, Wd = 595.28 - 2 * M; let y = 841.89 - M;
+  const yeni = () => { pg = pdf.addPage([595.28, 841.89]); y = 841.89 - M; };
+  const sar = (t, sz, w) => { const out = []; let l = ''; String(t).split(/\s+/).forEach(k => { const d = l ? l + ' ' + k : k; if(F.widthOfTextAtSize(d, sz) > w && l){ out.push(l); l = k; } else l = d; }); if(l) out.push(l); return out; };
+  const yaz = (t, sz, x, w, c) => { sar(t, sz, w).forEach(l => { if(y < M + sz) yeni(); pg.drawText(l, {x, y: y - sz, size: sz, font: F, color: c || rgb(.07, .07, .07)}); y -= sz * 1.42; }); };
+  const logo = await pdf.embedPng(pvU8(OD_LOGO)), ls = 40 / logo.height;
+  pg.drawImage(logo, {x: M, y: y - 40, width: logo.width * ls, height: 40});
+  pg.drawText('Belge tarihi: ' + seOnayZaman(r), {x: 595.28 - M - F.widthOfTextAtSize('Belge tarihi: ' + seOnayZaman(r), 9), y: y - 26, size: 9, font: F, color: rgb(.35, .35, .35)});
+  y -= 48; pg.drawLine({start: {x: M, y}, end: {x: 595.28 - M, y}, thickness: 1.5, color: rgb(.77, 0, .06)}); y -= 22;
+  const bas = 'BİLGİLENDİRME VE KABUL FORMU'; pg.drawText(bas, {x: (595.28 - F.widthOfTextAtSize(bas, 14)) / 2, y: y - 14, size: 14, font: B}); y -= 34;
+  seOnayMusteri(r).forEach(([a, b]) => { const sat = sar(b || '-', 10, Wd - 150), h = sat.length * 14 + 6;
+    pg.drawRectangle({x: M, y: y - h, width: 150, height: h, color: rgb(.955, .955, .965), borderColor: rgb(.75, .75, .75), borderWidth: .6});
+    pg.drawRectangle({x: M + 150, y: y - h, width: Wd - 150, height: h, borderColor: rgb(.75, .75, .75), borderWidth: .6});
+    pg.drawText(a, {x: M + 6, y: y - 14, size: 10, font: B}); sat.forEach((l, i) => pg.drawText(l, {x: M + 156, y: y - 14 - i * 14, size: 10, font: F})); y -= h; });
+  y -= 16; yaz(SE_BILGI.baslik, 12, M, Wd); y -= 2;
+  SE_BILGI.m.forEach((m, i) => { const sat = sar(m, 10.5, Wd - 18); sat.forEach((l, j) => { if(y < M + 12) yeni(); if(!j) pg.drawText((i + 1) + '.', {x: M, y: y - 10.5, size: 10.5, font: F}); pg.drawText(l, {x: M + 18, y: y - 10.5, size: 10.5, font: F}); y -= 15; }); y -= 4; });
+  if(y < M + 120) yeni();
+  y -= 10; yaz('[X] ' + SE_BILGI.kabul, 11, M, Wd - 190); yaz('Elektronik ortamda onaylanmıştır - ' + seOnayZaman(r), 9, M, Wd - 190, rgb(.35, .35, .35));
+  const im = await pdf.embedPng(pvU8(r.onay.imza.split(',')[1])), bw = 170, bh = 78, sc = Math.min(bw / im.width, bh / im.height), bx = 595.28 - M - bw, by = y - 10 + 30;
+  pg.drawRectangle({x: bx, y: by - bh, width: bw, height: bh, borderColor: rgb(.7, .7, .7), borderWidth: .8});
+  pg.drawImage(im, {x: bx + (bw - im.width * sc) / 2, y: by - bh + (bh - im.height * sc) / 2, width: im.width * sc, height: im.height * sc});
+  pg.drawText('Müşteri imzası', {x: bx + (bw - F.widthOfTextAtSize('Müşteri imzası', 9)) / 2, y: by - bh - 12, size: 9, font: F, color: rgb(.35, .35, .35)});
+  return new Blob([await pdf.save()], {type: 'application/pdf'});
+}
 function seIndir(blob, ad, uz){
   const tr = {'ı':'i','İ':'I','ş':'s','Ş':'S','ğ':'g','Ğ':'G','ü':'u','Ü':'U','ö':'o','Ö':'O','ç':'c','Ç':'C'};
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ad.replace(/[ıİşŞğĞüÜöÖçÇ]/g, c => tr[c]).replace(/[^A-Za-z0-9 ._-]/g, '').trim() + '.' + uz;
@@ -4625,7 +4709,7 @@ async function seDetay(id){
       <div class="se-kv">${alanlar.map(x => { const v = deger(x); return `<div class="se-kvr"><span>${x[1]}</span><input class="field" data-f="${x[0]}" data-t="${x[2] || ''}" value="${esc(v)}"><button type="button" class="se-cp" data-v="${esc(v)}" ${v ? '' : 'disabled'}>⧉</button></div>`; }).join('')}</div>
       <div class="se-sec">Görseller <small>(döndür, kırp, yazdır)</small></div>
       <div class="se-imgs">${resimler.map(k => `<div class="se-im"><img id="sei-${k}" alt=""><div class="n">${SE_DOSYA[k]}${((r.ayar || {})[k] || {}).kirp ? ' · kırpıldı' : ''}</div><div class="b"><button type="button" class="ht-btn" data-rot="${k}">↻</button><button type="button" class="ht-btn" data-kirp="${k}">✂ Kırp</button>${k.startsWith('kimlik') ? '' : `<button type="button" class="ht-btn" data-yaz="${k}">🖨</button>`}</div></div>`).join('')}</div>
-      <div class="pv-acts"><button class="primary-btn" id="sed-kimlik">🖨 Kimlik ön + arka (tek A4)</button>${r.dosyalar.tebligat ? '<button class="primary-btn pv-sec" id="sed-teb">🖨 E-Tebligat</button>' : ''}</div>
+      <div class="pv-acts"><button class="primary-btn" id="sed-kimlik">🖨 Kimlik ön + arka (tek A4)</button>${r.dosyalar.tebligat ? '<button class="primary-btn pv-sec" id="sed-teb">🖨 E-Tebligat</button>' : ''}${r.onay ? '<button class="primary-btn pv-sec" id="sed-onay">📝 Bilgilendirme onayı</button>' : ''}</div>
       ${pdfler.length ? `<div class="se-sec">Belgeler (PDF)</div><div class="se-docs">${pdfler.map(k => `<button type="button" class="ht-btn" data-pdf="${k}">📄 ${SE_DOSYA[k]}</button>`).join('')}</div>` : ''}
       <div class="sz-acts"><button type="button" class="ht-btn" id="sed-done">${r.durum === 'tamam' ? 'Tamamlandı ✓' : 'Tamamlandı olarak işaretle'}</button><button type="button" class="ht-btn warn" id="sed-del">Başvuruyu ve evrakları sil</button><button type="button" class="ht-btn" id="sed-close">Kapat</button></div>`;
     sh.querySelectorAll('.se-cp').forEach(btn => btn.addEventListener('click', () => kdCopy(btn.dataset.v)));
@@ -4639,6 +4723,7 @@ async function seDetay(id){
     sh.querySelectorAll('[data-yaz]').forEach(btn => btn.addEventListener('click', () => seYazdir(r, [btn.dataset.yaz], SE_DOSYA[btn.dataset.yaz], 186)));
     sh.querySelectorAll('[data-pdf]').forEach(btn => btn.addEventListener('click', async () => { try{ const k = btn.dataset.pdf; pvOpen(SE_DOSYA[k] + ' · ' + r.cari_adi, {pdf: await seDosya(r, k), dlLabel: 'İndir', download: async () => seIndir(await seDosya(r, k), SE_DOSYA[k] + ' - ' + r.cari_adi, 'pdf')}); }catch(e){ showToast(e.message, 3500); } }));
     document.getElementById('sed-kimlik').addEventListener('click', () => seYazdir(r, ['kimlik_on', 'kimlik_arka'], 'Kimlik', TS_EHL_W));
+    const on = document.getElementById('sed-onay'); if(on) on.addEventListener('click', () => pvOpen('Bilgilendirme Onayı · ' + r.cari_adi, {html: seOnayHtml(r), dlLabel: 'PDF indir', download: async () => { try{ seIndir(await seOnayPdf(r), 'Bilgilendirme Onayi - ' + r.cari_adi, 'pdf'); }catch(e){ showToast(e.message || 'PDF oluşturulamadı', 3500); } }}));
     const tb = document.getElementById('sed-teb'); if(tb) tb.addEventListener('click', () => seYazdir(r, ['tebligat'], 'E-Tebligat', 186));
     document.getElementById('sed-done').addEventListener('click', () => { seKaydet(r, {durum: r.durum === 'tamam' ? 'goruldu' : 'tamam'}); render(); });
     document.getElementById('sed-del').addEventListener('click', e => arm(e.currentTarget, async () => {

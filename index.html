@@ -2207,7 +2207,7 @@ function bxListeCiz(){
   b.querySelectorAll('[data-gun]').forEach(x => x.addEventListener('click', () => bxGunForm(l.find(y => String(y.ID) === x.dataset.gun))));
 }
 const BX_HZ = [['Bugün 17:00', 0, 17], ['Yarın 10:00', 1, 10], ['2 gün sonra', 2, 11], ['1 hafta sonra', 7, 11]];
-const BX_AKTIF = ['UC_SZXYW4', 'PREPAYMENT_INVOICE', 'EXECUTING', 'FINAL_INVOICE'];
+const BX_AKTIF = ['PREPAYMENT_INVOICE']; // sadece Teklif Aşamasında temas zorunlu
 function bxHzBtn(){ return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">${BX_HZ.filter(([, g, s1]) => g || new Date().getHours() < s1).map(([l, g, s1]) => `<button type="button" class="ht-btn" data-hz="${g},${s1}">${l}</button>`).join('')}</div>`; }
 function bxHzDeger(v){ const [g, s1] = v.split(',').map(Number), d = new Date(); d.setDate(d.getDate() + g); d.setHours(s1, 0, 0, 0); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
 const bxIleri = v => !!v && new Date(v).getTime() > Date.now();
@@ -2237,7 +2237,7 @@ function bxGunForm(x){
       [['stok', 'UF_CRM_1783337336'], ['pot', 'UF_CRM_1783336692'], ['davet', 'UF_CRM_1783337388'], ['test', 'UF_CRM_1783336878']].forEach(([k, u]) => { if(f[k] !== ilk[k]) alan[u] = f[k]; });
       if(!Object.keys(alan).length && !f.not.trim()){ closeSheet(); return; }
       const er0 = document.getElementById('bg-err');
-      if((alan.STAGE_ID || alan.UF_CRM_1783336955 !== undefined) && BX_AKTIF.includes(f.asama) && !bxIleri(f.temas)){ er0.textContent = 'Sonraki temas ileri bir tarih olmalı. Boş ya da geçmiş tarih olursa Bitrix hemen "temas tarihi geçti" bildirimi atar.'; er0.classList.remove('hidden'); return; }
+      if((alan.STAGE_ID || alan.UF_CRM_1783336955 !== undefined) && BX_AKTIF.includes(f.asama) && !bxIleri(f.temas)){ er0.textContent = 'Teklif Aşamasında sonraki temas ileri bir tarih olmalı. Boş ya da geçmiş tarih olursa Bitrix hemen "temas tarihi geçti" bildirimi atar.'; er0.classList.remove('hidden'); return; }
       e.target.disabled = true; e.target.textContent = 'Kaydediliyor…';
       try{ await bxFn({islem: 'guncelle', id: x.ID, alan, not: f.not.trim()}); closeSheet(); showToast('✅ Bitrix güncellendi', 2500); bxYukle('benim'); }
       catch(x2){ e.target.disabled = false; e.target.textContent = "Bitrix'e kaydet"; const er = document.getElementById('bg-err'); er.textContent = x2.message; er.classList.remove('hidden'); }
@@ -2260,7 +2260,7 @@ function bxCiz(){
     <div class="fl">İlgilendiği model</div><select class="field" id="bx-model"><option value="">Seçilmedi</option>${BX_MODEL.map(([id, l]) => `<option value="${id}"${f.model === id ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
     <div class="fl">Talep / not</div><textarea class="field" id="bx-not" rows="3" maxlength="1500" placeholder="Örn. Mavi NMAX istiyor, kredi kartı taksit soruyor">${esc(f.not)}</textarea>
     <div class="fl">Satış için stok bekliyor mu?</div>${bxChips('stok', BX_STOK)}
-    <div class="fl${f.asama === 'NEW' ? '' : ' ts-req'}">Sonraki temas</div>${f.asama === 'NEW' ? '' : bxHzBtn()}<input class="field" id="bx-temas" type="datetime-local" value="${esc(f.temas)}">
+    <div class="fl${BX_AKTIF.includes(f.asama) ? ' ts-req' : ''}">Sonraki temas</div>${bxHzBtn()}<input class="field" id="bx-temas" type="datetime-local" value="${esc(f.temas)}">
     <div class="fl">Müşteri potansiyeli</div>${bxChips('pot', BX_POT)}
     <div class="fl">Mağaza daveti</div>${bxChips('davet', BX_DAVET)}
     <div class="fl">Test sürüşü</div>${bxChips('test', BX_TEST)}
@@ -2277,7 +2277,7 @@ function bxCiz(){
   document.getElementById('bx-gonder').addEventListener('click', async e => {
     oku(); const err = document.getElementById('bx-err'), hata = [], tel = f.tel.replace(/\D/g, '').replace(/^90(?=5\d{9}$)/, '').replace(/^0(?=5\d{9}$)/, '');
     if(!f.ad.trim()) hata.push('Müşteri adını yaz'); if(!/^5\d{9}$/.test(tel)) hata.push('Telefon 05xx xxx xx xx olmalı'); if(!f.kaynak) hata.push('Kaynak seç');
-    if(f.asama !== 'NEW' && !bxIleri(f.temas)) hata.push('Sonraki temas tarihini seç (ileri bir tarih). Boş kalırsa Bitrix hemen "temas tarihi geçti" bildirimi atar.');
+    if(BX_AKTIF.includes(f.asama) && !bxIleri(f.temas)) hata.push('Teklif Aşamasında sonraki temas ileri bir tarih olmalı. Boş kalırsa Bitrix hemen "temas tarihi geçti" bildirimi atar.');
     if(hata.length){ err.innerHTML = hata.map(esc).join('<br>'); err.classList.remove('hidden'); return; }
     const mAd = (BX_MODEL.find(x => x[0] === f.model) || [])[1], baslik = f.ad.trim() + (mAd ? ' - ' + mAd : '');
     const alan = {TITLE: baslik, STAGE_ID: f.asama, SOURCE_ID: f.kaynak, [BXF.kanal]: f.kanal, [BXF.model]: f.model, [BXF.talep]: f.not.trim().slice(0, 255), COMMENTS: f.not.trim(), [BXF.stok]: f.stok, [BXF.temas]: f.temas ? new Date(f.temas).toISOString() : '', [BXF.pot]: f.pot, [BXF.davet]: f.davet, [BXF.test]: f.test, [BXF.hizmet]: '740', [BXF.lok]: '3310'};

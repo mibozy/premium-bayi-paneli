@@ -2122,7 +2122,7 @@ const itHatYaz = v => new Date(v).toLocaleString('tr-TR', {day: '2-digit', month
 function itGecSay(){ try{ return +(lsGet('it:gec') || 0) || 0; }catch(e){ return 0; } }
 function itSay(){ const b = itList.filter(x => !x.arsiv && x.user_id === (me && me.id)); lsSet('it:sayi', JSON.stringify(b.length)); lsSet('it:gec', String(b.filter(itGec).length)); }
 // Ana ekran takvimi: gün gün Bitrix "sonraki temas" (aranacaklar) + İş Takibi hatırlatmaları. Herkes kendi kayıtlarını görür.
-let tkvSec = 0, tkvHafta = 0, tkvBx = null, tkvBxT = 0, tkvItT = 0, tkvYuk = false;
+let tkvSec = 0, tkvHafta = 0, tkvBx = null, tkvBxT = 0, tkvItT = 0, tkvYuk = false, tkvSon = 0, tkvAcik = false;
 const tkvGun = n => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
 const tkvAyni = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 function tkvGunOgeler(n){
@@ -2136,35 +2136,41 @@ function tkvCiz(){
   if(!(me && me.id)){ k.classList.add('hidden'); return; } k.classList.remove('hidden');
   const bas = tkvHafta * 7, gunler = [...Array(7)].map((_, i) => bas + i);
   if(!gunler.includes(tkvSec)) tkvSec = bas;
-  const say = n => tkvGunOgeler(n), sec = say(tkvSec), gs = tkvGun(tkvSec);
+  const say = n => tkvGunOgeler(n), sec = say(tkvSec), gs = tkvGun(tkvSec), acik = (itList || []).filter(r => r.user_id === (me && me.id) && !r.arsiv && !r.hatirlat);
   const satir = o => { if(o.tur === 'is'){ const r = o.r, tt = IT_TUR[r.tur] || ['📝', ''];
       return `<div class="tkv-sat${o.gec ? ' gec' : ''}" data-tid="${r.id}"><span class="tkv-ic">${o.gec ? '⏰' : tt[0]}</span><div class="tkv-yz"><b>${esc(r.baslik)}</b><div class="sub">${o.gec ? 'Gecikti · ' : ''}${o.t.toLocaleString('tr-TR', o.gec && !tkvAyni(o.t, tkvGun(0)) ? {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'} : {hour: '2-digit', minute: '2-digit'})}${r.musteri ? ' · ' + esc(r.musteri) : ''}</div></div><div class="tkv-dg"><button type="button" class="ht-btn" data-ert="1" title="Yarına ertele">+1 gün</button><button type="button" class="ht-btn it-tamam" data-tam title="Tamamlandı">✓</button></div></div>`; }
     const x = o.x, t = bxTelAl(x.tel);
     return `<div class="tkv-sat"><span class="tkv-ic">📞</span><div class="tkv-yz"><b>${esc(x.TITLE || x.kisi || 'Bitrix')}</b><div class="sub">${o.t.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'})} · aranacak</div></div><div class="tkv-dg">${t ? `<a class="ht-btn" href="tel:+90${t}">📞</a><a class="ht-btn" href="https://wa.me/90${t}" target="_blank" rel="noopener">💬</a>` : ''}${x.link ? `<a class="ht-btn" href="${esc(x.link)}" target="_blank" rel="noopener">↗</a>` : ''}</div></div>`; };
-  k.innerHTML = `<div class="tkv-bas"><button type="button" class="tkv-ok" id="tkv-geri"${tkvHafta <= 0 ? ' disabled style="opacity:.3"' : ''}>‹</button><div><b>📅 Takvim</b><div class="sub" style="margin:0;">${gs.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', weekday: 'long'})}</div></div><button type="button" class="ht-btn" id="tkv-ekle">+ Hatırlatma</button><button type="button" class="tkv-ok" id="tkv-ileri">›</button></div>
+  k.innerHTML = `<div class="tkv-bas"><button type="button" class="tkv-ok" id="tkv-geri"${tkvHafta <= 0 ? ' disabled style="opacity:.3"' : ''}>‹</button><div><b>📅 Takvim</b><div class="sub" style="margin:0;">${gs.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', weekday: 'long'})}</div></div><button type="button" class="ht-btn" id="tkv-ekle">+ Hatırlatma</button><button type="button" class="tkv-ok" id="tkv-yenile" title="Şimdi eşitle">↻</button><button type="button" class="tkv-ok" id="tkv-ileri">›</button></div>
     <div class="tkv-gun">${gunler.map(n => { const d = tkvGun(n), l = say(n), gec = l.some(o => o.gec); return `<button type="button" class="tkv-g${n === tkvSec ? ' sec' : ''}${n === 0 ? ' bug' : ''}" data-g="${n}"><small>${n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : d.toLocaleDateString('tr-TR', {weekday: 'short'})}</small><b>${d.getDate()}</b>${l.length ? `<i class="${gec ? 'kir' : ''}">${l.length}</i>` : ''}</button>`; }).join('')}</div>
-    <div class="tkv-liste">${sec.map(satir).join('') || `<div class="tkv-bos">${tkvYuk ? 'Yükleniyor…' : 'Bu gün için aranacak ya da hatırlatılacak bir şey yok.'}</div>`}</div>`;
+    <div class="tkv-liste">${sec.map(satir).join('') || `<div class="tkv-bos">${tkvYuk ? 'Yükleniyor…' : 'Bu gün için aranacak ya da hatırlatılacak bir şey yok.'}</div>`}${tkvSec === 0 && acik.length ? `<div class="tkv-sat" id="tkv-acik" style="cursor:pointer;"><span class="tkv-ic">🛠</span><div class="tkv-yz"><b>Tarihsiz açık işler (${acik.length})</b><div class="sub">İş Takibi · ${tkvAcik ? 'gizlemek için dokun' : 'görmek için dokun'}</div></div><span class="bxy-ok">${tkvAcik ? '▲' : '▼'}</span></div>${tkvAcik ? acik.map(r => `<div class="tkv-sat" data-tid="${r.id}"><span class="tkv-ic">${(IT_TUR[r.tur] || ['📝'])[0]}</span><div class="tkv-yz"><b>${esc(r.baslik)}</b><div class="sub">${[r.musteri, r.motor].filter(Boolean).map(esc).join(' · ') || 'İş Takibi'}</div></div><div class="tkv-dg"><button type="button" class="ht-btn" data-hat title="Hatırlatma kur">⏰</button><button type="button" class="ht-btn it-tamam" data-tam title="Tamamlandı">✓</button></div></div>`).join('') : ''}` : ''}</div>
+    <div class="sub" style="margin-top:8px;font-size:11.5px;">${tkvSon ? 'Bitrix ve İş Takibi ile otomatik eşitlenir · son: ' + new Date(tkvSon).toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'}) : 'Eşitleniyor…'}</div>`;
   k.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { tkvSec = +b.dataset.g; tkvCiz(); }));
   document.getElementById('tkv-geri').addEventListener('click', () => { if(tkvHafta > 0){ tkvHafta--; tkvSec = tkvHafta * 7; tkvCiz(); } });
   document.getElementById('tkv-ileri').addEventListener('click', () => { tkvHafta++; tkvSec = tkvHafta * 7; tkvCiz(); });
+  document.getElementById('tkv-yenile').addEventListener('click', e => { e.target.disabled = true; tkvYukle(true); });
+  const ac = document.getElementById('tkv-acik'); if(ac) ac.addEventListener('click', () => { tkvAcik = !tkvAcik; tkvCiz(); });
   document.getElementById('tkv-ekle').addEventListener('click', () => { const d = tkvGun(tkvSec); d.setHours(tkvSec === 0 ? Math.min(new Date().getHours() + 1, 23) : 10, 0, 0, 0); itForm(null, {tur: 'is', hatirlat: d.toISOString()}); });
   k.querySelectorAll('[data-tid]').forEach(el => { const r = itList.find(x => x.id === el.dataset.tid); if(!r) return;
-    el.querySelector('[data-ert]').addEventListener('click', () => itErtele(r, 1));
+    const er = el.querySelector('[data-ert]'); if(er) er.addEventListener('click', () => itErtele(r, 1));
+    const ht = el.querySelector('[data-hat]'); if(ht) ht.addEventListener('click', () => itForm(r));
     el.querySelector('[data-tam]').addEventListener('click', e => arm(e.target, () => itYaz(r, {arsiv: true}, 'Tamamlandı, arşive taşındı'), 'Bitti mi?'));
     el.querySelector('.tkv-yz').addEventListener('click', () => homeOpenTile('takip')); });
 }
 async function tkvYukle(zorla){
   if(!(me && me.id) || tkvYuk) return; const simdi = Date.now(), is = [];
   if(zorla || simdi - tkvItT > 60e3){ tkvItT = simdi; is.push(clRest('takip?select=*&order=created_at.desc').then(l => { itList = l || []; itSay(); }).catch(() => {})); }
-  if(zorla || simdi - tkvBxT > 10 * 60e3){ tkvBxT = simdi; is.push((async () => {   // Bitrix: bağlıysa açık kartlar (10 dakikada bir)
-    if(bxVeri && bxVeri.benim && !bxNext.benim){ tkvBx = bxVeri.benim; return; }
+  if(zorla || simdi - tkvBxT > 5 * 60e3){ tkvBxT = simdi; is.push((async () => {   // Bitrix: bağlıysa açık kartlar, 5 dakikada bir (Bitrix'te panel dışından yapılan değişiklikler de gelir; sadece okur)
     const d = await clRest('rpc/bitrix_durum', {method: 'POST', body: {}}).catch(() => null); if(!(d && d.var)){ tkvBx = []; return; }
     let l = [], st = 0; for(let i = 0; i < 6; i++){ const j = await bxFn({islem: 'liste', tur: 'benim', start: st}); l = l.concat(j.liste || []); if(!j.next) break; st = j.next; }
     tkvBx = l; })().catch(() => { tkvBxT = 0; })); }
   if(!is.length) return; tkvYuk = true; if(tkvBx === null) tkvCiz();
-  await Promise.all(is); tkvYuk = false; tkvCiz();
+  await Promise.all(is); tkvYuk = false; tkvSon = Date.now(); tkvCiz();
   const t = document.querySelector('#tileGrid .tile[data-open="takip"]'); if(t){ let bd = t.querySelector('.tile-badge'), n = itGecSay(); if(n){ if(!bd){ bd = document.createElement('div'); bd.className = 'tile-badge'; t.appendChild(bd); } bd.textContent = n; } else if(bd) bd.remove(); }
 }
+// otomatik eşitleme: ana ekrandayken 2 dakikada bir kontrol, uygulamaya geri dönünce hemen
+setInterval(() => { if(document.body.dataset.view !== 'home' && document.body.dataset.view) return; if(document.visibilityState === 'visible') tkvYukle(); }, 120e3);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && (!document.body.dataset.view || document.body.dataset.view === 'home')) tkvYukle(); });
 if(location.hash === '#is-takibi') setTimeout(() => { if(me && me.id){ history.replaceState(null, '', location.pathname); homeOpenTile('takip'); } }, 1200);
 function itStat(){ try{ const n = JSON.parse(lsGet('it:sayi') || '0'); return `<b>${n}</b> açık iş`; }catch(e){ return 'Parça · aksesuar · iş'; } }
 async function itOpen(){ showView('takip'); itCiz(); await itYukle(); }
@@ -2323,6 +2329,7 @@ async function bxSiraKaydet(x, o, ad, tel){
 async function bxSiraDurum(id, durum){ await clRest('stok_sira?id=eq.' + id, {method: 'PATCH', body: {durum, updated_at: new Date().toISOString()}, prefer: 'return=minimal'}); }
 let bxSek = 'benim', bxVeri = {benim: null, havuz: null}, bxNext = {}, bxQ = '';
 async function bxFn(body){
+  if(!['liste', 'detay', 'durum'].includes(body.islem)) tkvBxT = 0;
   const r = await fetch(SB_URL + '/functions/v1/bitrix', {method: 'POST', headers: {apikey: SB_KEY, Authorization: 'Bearer ' + await clToken(), 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
   const j = await r.json().catch(() => ({})); if(!r.ok || !j.ok) throw new Error(j.hata || ('HTTP ' + r.status)); return j;
 }

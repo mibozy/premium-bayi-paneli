@@ -2186,17 +2186,46 @@ async function bxFn(body){
   const r = await fetch(SB_URL + '/functions/v1/bitrix', {method: 'POST', headers: {apikey: SB_KEY, Authorization: 'Bearer ' + await clToken(), 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
   const j = await r.json().catch(() => ({})); if(!r.ok || !j.ok) throw new Error(j.hata || ('HTTP ' + r.status)); return j;
 }
+let bxBag = null;
+// Her kullanıcı kendi Bitrix webhook'unu bağlar; adres sunucuda saklanır, sadece kendi yetkisiyle çalışır.
+function bxBagCiz(){
+  const b = document.getElementById('bx-body');
+  b.innerHTML = `<div class="section">
+    <b>${bxBag ? '✅ Bitrix bağlı' : 'Bitrix bağlantısı yok'}</b>${bxBag ? `<div class="sub">${esc(bxBag.adres || '')}</div>` : ''}
+    <div class="sub" style="margin-top:8px;">${bxBag ? 'Adresi değiştirmek için yenisini yapıştır.' : 'Kendi Bitrix hesabınla bir kez bağla, müşterilerin burada görünsün:'}</div>
+    <ol class="sub" style="margin:8px 0 0 18px;padding:0;line-height:1.6;">
+      <li>Bitrix24'e kendi hesabınla gir → sol menü <b>Geliştirici kaynakları</b> → <b>Diğer</b> → <b>Gelen webhook</b>.</li>
+      <li>İzinlerde <b>CRM (crm)</b> ve <b>Kullanıcılar (user)</b> seç → Kaydet.</li>
+      <li>Çıkan <b>Webhook URL</b> adresini kopyala, aşağıya yapıştır.</li></ol>
+    <input class="field" id="bxb-url" placeholder="https://….bitrix24.com.tr/rest/…/…/" autocomplete="off" style="margin-top:10px;">
+    <div id="bxb-err" class="ts-err hidden"></div>
+    <div class="pv-acts" style="margin-top:10px;"><button type="button" class="primary-btn" id="bxb-kaydet">Bağla</button>${bxBag ? '<button type="button" class="primary-btn pv-sec" id="bxb-sil">Bağlantıyı kaldır</button>' : ''}</div>
+    <div class="sub" style="margin-top:8px;">🔒 Adres sadece sunucuda saklanır, kimseye gösterilmez. Panel Bitrix'te sadece senin yetkinle işlem yapar, herkes kendi müşterilerini görür. Adresi kimseyle paylaşma.</div></div>`;
+  document.getElementById('bxb-kaydet').addEventListener('click', async e => {
+    const u = document.getElementById('bxb-url').value.trim(), er = document.getElementById('bxb-err');
+    if(!/^https:\/\/[a-z0-9.-]+\.bitrix24\.[a-z.]+\/rest\/\d+\/[A-Za-z0-9]+\/?$/.test(u)){ er.textContent = 'Adres tanınmadı. Şuna benzemeli: https://firma.bitrix24.com.tr/rest/123/abc…/'; er.classList.remove('hidden'); return; }
+    e.target.disabled = true; e.target.textContent = 'Kontrol ediliyor…';
+    try{
+      await clRest('rpc/bitrix_kaydet', {method: 'POST', body: {p_url: u}});
+      let j; try{ j = await bxFn({islem: 'durum'}); }catch(y){ try{ await clRest('rpc/bitrix_sil', {method: 'POST', body: {}}); }catch(_){} throw y; }
+      showToast('✅ Bitrix bağlandı: ' + (j.ad || ''), 3000); bxVeri = {benim: null, havuz: null}; bxSek = 'benim'; bxOpen();
+    }catch(x){ e.target.disabled = false; e.target.textContent = 'Bağla'; er.textContent = /insufficient_scope/i.test(x.message) ? 'Webhook izinleri eksik: CRM ve Kullanıcılar seçili olmalı.' : 'Bağlanamadı: ' + x.message; er.classList.remove('hidden'); }
+  });
+  const sl = document.getElementById('bxb-sil'); if(sl) sl.addEventListener('click', () => arm(sl, async () => { await clRest('rpc/bitrix_sil', {method: 'POST', body: {}}); bxBag = null; bxVeri = {benim: null, havuz: null}; showToast('Bağlantı kaldırıldı', 2000); bxOpen(); }, 'Kaldırılsın mı?'));
+}
 async function bxOpen(){
   showView('bitrix'); if(!bxF) bxF = bxYeni();
   const b = document.getElementById('bx-body'); b.innerHTML = '<div class="sub">Bitrix bağlantısı kontrol ediliyor…</div>';
   let d = null; try{ d = await clRest('rpc/bitrix_durum', {method: 'POST', body: {}}); }catch(e){}
-  if(!(d && d.var)){ document.getElementById('bx-sek').innerHTML = ''; b.innerHTML = '<div class="section"><b>Bitrix bağlantısı yok.</b><div class="sub" style="margin-top:6px;">Bitrix24 → Geliştirici Kaynakları → Diğer → Gelen webhook (izinler: CRM + Kullanıcılar) oluştur. Adresi Yönetim → Bitrix24 bağlantısı alanına yapıştır.' + (clAdmin() ? '' : ' Yönetim ekranı yoksa yöneticine söyle.') + '</div></div>'; return; }
+  bxBag = d && d.var ? d : null;
+  if(!bxBag){ document.getElementById('bx-sek').innerHTML = ''; bxBagCiz(); return; }
   bxSekCiz(true);
 }
 function bxSekCiz(yukle){
-  document.getElementById('bx-sek').innerHTML = [['benim', '👤 Müşterilerim'], ['havuz', '🌊 Lead Havuzu'], ['yeni', '➕ Yeni kayıt']].map(([k, l]) => `<div class="chip${bxSek === k ? ' sel' : ''}" data-sek="${k}">${l}</div>`).join('');
+  document.getElementById('bx-sek').innerHTML = [['benim', '👤 Müşterilerim'], ['havuz', '🌊 Lead Havuzu'], ['yeni', '➕ Yeni kayıt'], ['bag', '⚙']].map(([k, l]) => `<div class="chip${bxSek === k ? ' sel' : ''}" data-sek="${k}">${l}</div>`).join('');
   document.querySelectorAll('#bx-sek [data-sek]').forEach(c => c.addEventListener('click', () => { bxSek = c.dataset.sek; bxSekCiz(!bxVeri[bxSek]); }));
   if(bxSek === 'yeni') return bxCiz();
+  if(bxSek === 'bag') return bxBagCiz();
   if(yukle) bxYukle(bxSek); else bxListeCiz();
 }
 async function bxYukle(tur, devam){
@@ -2340,7 +2369,7 @@ function bxGunForm(x, yeniAsama){
   };
   ciz(); document.getElementById('sheetBg').classList.add('open');
 }
-document.getElementById('bx-yenile').addEventListener('click', () => { if(bxSek === 'yeni') return; bxYukle(bxSek); });
+document.getElementById('bx-yenile').addEventListener('click', () => { if(bxSek === 'yeni' || bxSek === 'bag') return; bxYukle(bxSek); });
 function bxCiz(){
   const f = bxF, b = document.getElementById('bx-body'), son = JSON.parse(lsGet('bx:son') || '[]');
   b.innerHTML = `<div class="section">

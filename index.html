@@ -2178,7 +2178,8 @@ const BX_KOL_RENK = {NEW: '#64748b', UC_SZXYW4: '#0ea5e9', PREPAYMENT_INVOICE: '
 const BX_KAPAT = [['WON', '✅ Satış tamam'], ['LOSE', '✖ Tamamlanamadı'], ['1', '💀 Dead Lead']];
 const BX_STOK_KISA = {'404': '💰 Kapora alındı', '406': '⏳ Kapora bekleniyor', '3552': '📦 Stok/renk bekliyor'};
 const bxGunSonu = () => { const d = new Date(); d.setHours(23, 59, 59, 999); return d; };
-const bxBugun = x => { const d = bxTarih(x.UF_CRM_1783336955); return !!d && d <= bxGunSonu(); };
+const bxGunBasi = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const bxBugun = x => { const d = bxTarih(x.UF_CRM_1783336955); return !!d && d >= bxGunBasi() && d <= bxGunSonu(); };
 const BX_FIL = [['hepsi', 'Tümü', () => true], ['bugun', '📞 Bugün', x => bxBugun(x)], ['kapora', '💰 Kapora alındı', x => String(x.UF_CRM_1783337336) === '404'], ['kbek', '⏳ Kapora bekleniyor', x => String(x.UF_CRM_1783337336) === '406'], ['stok', '📦 Stok / renk bekleyen', x => String(x.UF_CRM_1783337336) === '3552']];
 let bxFil = 'hepsi', bxGor = (typeof lsGet === 'function' && lsGet('bx:gor')) || 'pano';
 const bxDuz = v => String(v || '').replace(/<[^>]*>|\[\/?[a-z]+[^\]]*\]/gi, ' ').replace(/\s+/g, ' ').trim();
@@ -2275,7 +2276,7 @@ function bxListeCiz(){
   const q = seUp(bxQ.trim()), qd = bxQ.replace(/\D/g, '').replace(/^0/, ''), mAd = x => (BX_MODEL.find(m => m[0] === String(x.UF_CRM_1783336030 || '')) || [])[1] || '';
   const uy = x => !q || seUp([x.TITLE, x.kisi, x.tel, ...bxSira.filter(y => y.deal_id === String(x.ID)).map(y => y.renk + ' ' + bxRenkTr(y.renk)), bxDuz(x.COMMENTS), bxDuz(x.UF_CRM_1783336090), mAd(x), BX_STOK_KISA[String(x.UF_CRM_1783337336)] || ''].join(' ')).includes(q) || (qd.length >= 3 && bxTelAl(x.tel).includes(qd));
   const gunSonu = bxGunSonu();
-  const kart = x => { const t = bxTelAl(x.tel), tm = bxTarih(x.UF_CRM_1783336955), mod = mAd(x), gec = tm && tm <= gunSonu, st = String(x.UF_CRM_1783337336 || ''), tal = bxDuz(x.UF_CRM_1783336090) || bxDuz(x.COMMENTS), sr = !havuz && bxSira.find(y => y.deal_id === String(x.ID) && y.durum === 'bekliyor');
+  const kart = x => { const t = bxTelAl(x.tel), tm = bxTarih(x.UF_CRM_1783336955), mod = mAd(x), gec = bxBugun(x), st = String(x.UF_CRM_1783337336 || ''), tal = bxDuz(x.UF_CRM_1783336090) || bxDuz(x.COMMENTS), sr = !havuz && bxSira.find(y => y.deal_id === String(x.ID) && y.durum === 'bekliyor');
     return `<div class="it-kart bx-kart${gec && !havuz ? ' bitti' : ''}" data-id="${x.ID}">
       <div class="it-ust"><span class="it-tur">${esc(BX_ASAMA_AD[x.STAGE_ID] || x.STAGE_ID)}</span>${mod ? `<span class="it-isc">${esc(mod)}</span>` : ''}${BX_STOK_KISA[st] && !havuz ? `<span class="bx-stok s${st}">${BX_STOK_KISA[st]}</span>` : ''}<span class="it-tarih">${havuz ? new Date(x.DATE_CREATE).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '#' + x.ID}</span></div>
       <div class="it-bas">${esc(x.TITLE || '(adsız)')}</div>
@@ -2292,7 +2293,7 @@ function bxListeCiz(){
   const eskiPano = b.querySelector('.bx-pano'), sol = eskiPano ? eskiPano.scrollLeft : 0;
   if(!havuz && bxGor === 'pano') h += `<div class="bx-pano">${BX_KOLON.filter(k => k !== 'NEW' || l.some(x => x.STAGE_ID === 'NEW')).map(k => { const c = g.filter(x => x.STAGE_ID === k).sort(sira); return `<div class="bx-kol" data-kol="${k}"><div class="bx-kol-bas" style="border-color:${BX_KOL_RENK[k]}"><b>${esc(BX_ASAMA_AD[k])}</b><span>${c.length}</span></div>${c.map(kart).join('') || '<div class="bx-bos">Kart yok · buraya sürükle</div>'}</div>`; }).join('')}</div><div class="sub">Kartı basılı tutup başka sütuna sürükle. Satış bitti / kaybedildi için aşağıdaki kutulara bırak.</div>`;
   else if(havuz) h += `<div class="sub" style="margin-bottom:8px;">Havuzda ${bxVeri.havuzTop || l.length} kart · en yeniler üstte</div>` + (g.map(kart).join('') || '<div class="sub">Kart yok.</div>');
-  else { const bugun = g.filter(x => { const d = bxTarih(x.UF_CRM_1783336955); return d && d <= gunSonu; }).sort((a, b) => bxTarih(a.UF_CRM_1783336955) - bxTarih(b.UF_CRM_1783336955)), diger = g.filter(x => !bugun.includes(x));
+  else { const bugun = g.filter(bxBugun).sort((a, b) => bxTarih(a.UF_CRM_1783336955) - bxTarih(b.UF_CRM_1783336955)), diger = g.filter(x => !bugun.includes(x));
     h += (bugun.length ? `<div class="se-sec">📞 Bugün aranacaklar (${bugun.length})</div>` + bugun.map(kart).join('') : '') + `<div class="se-sec">Tüm açık müşterilerim (${diger.length})</div>` + (diger.map(kart).join('') || '<div class="sub">Kart yok.</div>'); }
   if(bxNext[bxSek]) h += `<button type="button" class="ht-btn" id="bx-daha" style="width:100%;margin-top:8px;">Daha fazla yükle</button>`;
   b.innerHTML = h;

@@ -2410,6 +2410,25 @@ async function bxSiraCiz(yukle){
   b.querySelectorAll('[data-cx]').forEach(c => c.addEventListener('click', () => arm(c, async () => { const r = L.find(y => String(y.id) === c.dataset.cx); try{ await bxSiraDurum(r.id, 'cikti'); bxSiraTum = L.filter(y => y !== r); bxSira = bxSira.filter(y => y.id !== r.id); showToast('Sıradan çıkarıldı', 2000); bxSiraCiz(false); }catch(e){ showToast(e.message, 4000); } }, 'Çıkarılsın mı?')));
 }
 let bxSiraTum = null;
+function bxSilOnay(x){
+  const sh = document.getElementById('sheet');
+  sh.innerHTML = `<h3>🗑 Kart silinsin mi?</h3><div class="it-kart" style="margin-top:8px;"><div class="it-bas">${esc(x.TITLE || '#' + x.ID)}</div><div class="sub">${esc(x.kisi || '')} · #${esc(x.ID)}</div></div>
+    <div class="sub" style="line-height:1.55;">Anlaşma kartı Bitrix'ten <b>tamamen silinir</b>: notlar, aşama geçmişi, akış yorumları dahil. Müşterinin kişi kaydı (adı ve telefonu) silinmez. Panelde stok/renk sırasındaysa oradan da çıkar.<br>Bitrix'te Geri Dönüşüm Kutusu açıksa oradan geri alınabilir; değilse geri dönüşü yoktur. Kaybedilen müşteri için silmek yerine "Tamamlanamadı" ya da "Dead Lead" yapman raporlar için daha doğru.</div>
+    <div id="bs-err" class="ts-err hidden"></div>
+    <div class="pv-acts" style="margin-top:12px;"><button type="button" class="primary-btn" id="bs-e" style="background:var(--danger);">Evet, kalıcı sil</button><button type="button" class="primary-btn pv-sec" id="bs-v">Vazgeç</button></div>`;
+  document.getElementById('bs-v').addEventListener('click', () => bxGunForm(x));
+  const e = document.getElementById('bs-e');
+  e.addEventListener('click', () => arm(e, async () => {
+    e.disabled = true; e.textContent = 'Siliniyor…';
+    try{
+      await bxFn({islem: 'sil', id: x.ID});
+      if(bxVeri.benim) bxVeri.benim = bxVeri.benim.filter(y => String(y.ID) !== String(x.ID));
+      const sr = bxSira.find(y => y.deal_id === String(x.ID)); if(sr){ try{ await clRest('stok_sira?id=eq.' + sr.id, {method: 'DELETE', prefer: 'return=minimal'}); }catch(_){} bxSira = bxSira.filter(y => y !== sr); }
+      closeSheet(); showToast('🗑 Silindi: ' + (x.TITLE || '#' + x.ID), 3000);
+      if(bxSek === 'sira') bxSiraCiz(true); else bxListeCiz();
+    }catch(y){ e.disabled = false; e.textContent = 'Evet, kalıcı sil'; const er = document.getElementById('bs-err'); er.textContent = y.message; er.classList.remove('hidden'); }
+  }, 'Emin misin? Tekrar dokun'));
+}
 function bxGunForm(x, yeniAsama){
   const sr0 = bxSira.find(y => y.deal_id === String(x.ID) && y.durum === 'bekliyor');
   const ss = sr0 ? {model: sr0.model, renk: sr0.renk, tarih: new Date(new Date(sr0.tarih).getTime() - new Date(sr0.tarih).getTimezoneOffset() * 6e4).toISOString().slice(0, 10)} : {model: String(x.UF_CRM_1783336030 || ''), renk: '', tarih: bxBugunTarih()}, ss0 = {...ss};
@@ -2428,7 +2447,9 @@ function bxGunForm(x, yeniAsama){
       <div class="fl">Mağaza daveti</div>${ch('davet', BX_DAVET)}
       <div class="fl">Test sürüşü</div>${ch('test', BX_TEST)}
       <div id="bg-err" class="ts-err hidden"></div>
-      <div class="pv-acts"><button type="button" class="primary-btn" id="bg-k">Bitrix'e kaydet</button></div>`;
+      <div class="pv-acts"><button type="button" class="primary-btn" id="bg-k">Bitrix'e kaydet</button></div>
+      <button type="button" class="ht-btn" id="bg-sil" style="margin-top:14px;width:100%;color:var(--danger);border-color:var(--danger);">🗑 Kartı Bitrix'ten tamamen sil</button>`;
+    document.getElementById('bg-sil').addEventListener('click', () => bxSilOnay(x));
     const oku = () => { f.temas = document.getElementById('bg-t').value; f.not = document.getElementById('bg-n').value; bxSiraOku(ss); };
     sh.querySelectorAll('[data-rk]').forEach(c => c.addEventListener('click', () => { oku(); ss.renk = c.dataset.rk; ciz(); }));
     const smd = document.getElementById('ss-model'); if(smd) smd.addEventListener('change', () => { oku(); ss.renk = ''; ciz(); });

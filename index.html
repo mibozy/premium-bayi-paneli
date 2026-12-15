@@ -1028,8 +1028,10 @@
   <div id="bitrixView" class="hidden">
     <div class="back-row">
       <button class="back-btn" data-nav="home">‹</button>
-      <div class="view-title">Bitrix'e Kaydet</div>
+      <div class="view-title">Bitrix</div>
+      <button type="button" class="ht-btn" id="bx-yenile" style="margin-left:auto;">↻</button>
     </div>
+    <div class="chips" id="bx-sek"></div>
     <div id="bx-body"></div>
   </div>
   <div id="takipView" class="hidden">
@@ -1894,7 +1896,7 @@ function renderHomeTiles(){
       stat: `Bugün: <b>${sTemas}</b> temas · <b>${sSatis}</b> satış`},
     {id:'notlar', cls:'teal', name:'Günlük Notlar', icon:TILE_ICONS.notlar,
       stat: `<b>${ntCount()}</b> açık iş`},
-    {id:'bitrix', cls:'sky', name:'Bitrix\'e Kaydet', icon:TILE_ICONS.bitrix, stat: 'Müşteri → CRM'},
+    {id:'bitrix', cls:'sky', name:'Bitrix', icon:TILE_ICONS.bitrix, stat: 'Müşterilerim · havuz · yeni'},
     {id:'takip', cls:'amber', name:'İş Takibi', icon:TILE_ICONS.takip, stat: itStat()},
     {id:'satis', cls:'green', name:'Satış Checklist', icon:TILE_ICONS.satis,
       stat: `<b>${kTotal}</b> müşteri · <b>${kDone}</b> tamam`},
@@ -2043,6 +2045,7 @@ document.getElementById('yn-deneme').addEventListener('click', async () => {
   try{ const r = await bnFn({test: true}); showToast(r.cihaz ? `Deneme gönderildi (${r.ok}/${r.cihaz} cihaz)` : 'Kayıtlı cihaz yok, önce bildirimleri aç', 3500); }catch(e){ showToast('Gönderilemedi: ' + e.message, 4000); }
 });
 setTimeout(bnYenile, 1200);
+const telGoster = t => { let d = String(t || '').replace(/\D/g, ''); if(d.length === 12 && d.startsWith('90')) d = d.slice(2); if(d.length === 11 && d.startsWith('0')) d = d.slice(1); return d.length === 10 ? `0${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6, 8)} ${d.slice(8)}` : String(t || ''); };
 // ===== İş Takibi =====
 const IT_TUR = {parca: ['🔧', 'Yedek parça'], aksesuar: ['🧩', 'Aksesuar'], is: ['📝', 'Yapılacak iş']};
 const IT_ADIM = [['siparis', 'Sipariş verildi'], ['geldi', 'Parça geldi'], ['bilgi', 'Müşteri bilgilendirildi'], ['fatura', 'Fatura kesildi'], ['satis', 'Satışa düşürüldü'], ['teslim', 'Takıldı / teslim']];
@@ -2069,7 +2072,7 @@ function itCiz(){
     return `<div class="it-kart${itBitti(r) ? ' bitti' : ''}${r.arsiv ? ' arsiv' : ''}" data-id="${r.id}">
       <div class="it-ust"><span class="it-tur">${t[0]} ${t[1]}</span>${r.iscilik ? `<span class="it-isc ${r.iscilik}">${IT_ISC[r.iscilik]}</span>` : ''}${!benim(r) ? `<span class="it-kim">${esc(itKisi[r.user_id] || 'Ekip')}</span>` : ''}<span class="it-tarih">${new Date(r.created_at).toLocaleDateString('tr-TR', {day: '2-digit', month: '2-digit'})}</span></div>
       <div class="it-bas">${esc(r.baslik)}</div>
-      ${r.musteri || r.motor || r.tel ? `<div class="sub">${[r.musteri, r.motor, r.tel ? seTelFmt(r.tel) : ''].filter(Boolean).map(esc).join(' · ')}</div>` : ''}
+      ${r.musteri || r.motor || r.tel ? `<div class="sub">${[r.musteri, r.motor, r.tel ? telGoster(r.tel) : ''].filter(Boolean).map(esc).join(' · ')}</div>` : ''}
       ${r.notu ? `<div class="sub it-not">${esc(r.notu)}</div>` : ''}
       ${a.length ? `<div class="it-adim">${a.map(([k, l]) => `<button type="button" class="it-a${r.adim[k] ? ' ok' : ''}" data-a="${k}"${r.arsiv ? ' disabled' : ''}>${r.adim[k] ? '✓' : '○'} ${l}</button>`).join('')}</div>` : ''}
       <div class="it-alt">${r.arsiv ? `<button type="button" class="ht-btn" data-geri>↩︎ Geri al</button><button type="button" class="ht-btn" data-sil>Sil</button>` : `<button type="button" class="ht-btn" data-duz>Düzenle</button><button type="button" class="ht-btn it-tamam" data-tamam>✓ Tamamlandı · arşive</button>`}</div></div>`; };
@@ -2151,13 +2154,91 @@ function bxAyikla(m){   // yapıştırılan mesajdan telefon, model, ad (ilk sat
   if(!f.not) f.not = t.trim().slice(0, 1500);
 }
 const bxChips = (k, list) => `<div class="chips">${list.map(([id, l]) => `<div class="chip${bxF[k] === id ? ' sel' : ''}" data-bk="${k}" data-bv="${id}">${esc(l)}</div>`).join('')}</div>`;
+// --- canlı senkron: Müşterilerim / Lead Havuzu ---
+const BX_ASAMA_AD = {NEW: 'Lead Havuzu', UC_SZXYW4: 'Danışman Atandı', PREPAYMENT_INVOICE: 'Teklif Aşamasında', EXECUTING: 'Aksesuar Satış', FINAL_INVOICE: 'Teslimat', UC_3E8AN3: 'Temas Sağlanamadı', WON: 'Satış Tamamlandı', LOSE: 'Satış Tamamlanamadı', '1': 'Dead Lead'};
+const BX_ASAMA_GUN = ['UC_SZXYW4', 'PREPAYMENT_INVOICE', 'EXECUTING', 'FINAL_INVOICE', 'UC_3E8AN3', 'WON', 'LOSE', '1'];
+let bxSek = 'benim', bxVeri = {benim: null, havuz: null}, bxNext = {}, bxQ = '';
+async function bxFn(body){
+  const r = await fetch(SB_URL + '/functions/v1/bitrix', {method: 'POST', headers: {apikey: SB_KEY, Authorization: 'Bearer ' + await clToken(), 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({})); if(!r.ok || !j.ok) throw new Error(j.hata || ('HTTP ' + r.status)); return j;
+}
 async function bxOpen(){
   showView('bitrix'); if(!bxF) bxF = bxYeni();
   const b = document.getElementById('bx-body'); b.innerHTML = '<div class="sub">Bitrix bağlantısı kontrol ediliyor…</div>';
   let d = null; try{ d = await clRest('rpc/bitrix_durum', {method: 'POST', body: {}}); }catch(e){}
-  if(!(d && d.var)){ b.innerHTML = '<div class="section"><b>Bitrix bağlantısı yok.</b><div class="sub" style="margin-top:6px;">Bitrix24 → Geliştirici Kaynakları → Diğer → Gelen webhook (izinler: CRM + Kullanıcılar) oluştur. Adresi Yönetim → Bitrix24 bağlantısı alanına yapıştır.' + (clAdmin() ? '' : ' Yönetim ekranı yoksa yöneticine söyle.') + '</div></div>'; return; }
-  bxCiz();
+  if(!(d && d.var)){ document.getElementById('bx-sek').innerHTML = ''; b.innerHTML = '<div class="section"><b>Bitrix bağlantısı yok.</b><div class="sub" style="margin-top:6px;">Bitrix24 → Geliştirici Kaynakları → Diğer → Gelen webhook (izinler: CRM + Kullanıcılar) oluştur. Adresi Yönetim → Bitrix24 bağlantısı alanına yapıştır.' + (clAdmin() ? '' : ' Yönetim ekranı yoksa yöneticine söyle.') + '</div></div>'; return; }
+  bxSekCiz(true);
 }
+function bxSekCiz(yukle){
+  document.getElementById('bx-sek').innerHTML = [['benim', '👤 Müşterilerim'], ['havuz', '🌊 Lead Havuzu'], ['yeni', '➕ Yeni kayıt']].map(([k, l]) => `<div class="chip${bxSek === k ? ' sel' : ''}" data-sek="${k}">${l}</div>`).join('');
+  document.querySelectorAll('#bx-sek [data-sek]').forEach(c => c.addEventListener('click', () => { bxSek = c.dataset.sek; bxSekCiz(!bxVeri[bxSek]); }));
+  if(bxSek === 'yeni') return bxCiz();
+  if(yukle) bxYukle(bxSek); else bxListeCiz();
+}
+async function bxYukle(tur, devam){
+  const b = document.getElementById('bx-body'); if(!devam) b.innerHTML = '<div class="sub" style="padding:10px 2px;">Bitrix\'ten alınıyor…</div>';
+  try{ const j = await bxFn({islem: 'liste', tur, start: devam ? bxNext[tur] : 0}); bxVeri[tur] = devam ? bxVeri[tur].concat(j.liste) : j.liste; bxNext[tur] = j.next; bxVeri[tur + 'Top'] = j.total; }
+  catch(e){ if(!devam) b.innerHTML = `<div class="ts-err">Bitrix\'ten alınamadı: ${esc(e.message)}</div>`; else showToast(e.message, 3500); return; }
+  if(bxSek === tur) bxListeCiz();
+}
+const bxTarih = v => { if(!v) return null; const d = new Date(v); return isNaN(d) ? null : d; };
+const bxTelAl = t => { let d = String(t || '').replace(/\D/g, ''); if(d.length === 12 && d.startsWith('90')) d = d.slice(2); if(d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
+function bxListeCiz(){
+  const b = document.getElementById('bx-body'), havuz = bxSek === 'havuz', l = bxVeri[bxSek] || [];
+  const q = seUp(bxQ.trim()), uy = x => !q || seUp([x.TITLE, x.kisi, x.tel].join(' ')).includes(q);
+  const gunSonu = new Date(); gunSonu.setHours(23, 59, 59, 999);
+  const kart = x => { const t = bxTelAl(x.tel), tm = bxTarih(x.UF_CRM_1783336955), mod = (BX_MODEL.find(m => m[0] === String(x.UF_CRM_1783336030 || '')) || [])[1], gec = tm && tm <= gunSonu;
+    return `<div class="it-kart bx-kart${gec && !havuz ? ' bitti' : ''}" data-id="${x.ID}">
+      <div class="it-ust"><span class="it-tur">${esc(BX_ASAMA_AD[x.STAGE_ID] || x.STAGE_ID)}</span>${mod ? `<span class="it-isc">${esc(mod)}</span>` : ''}<span class="it-tarih">${havuz ? new Date(x.DATE_CREATE).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '#' + x.ID}</span></div>
+      <div class="it-bas">${esc(x.TITLE || '(adsız)')}</div>
+      ${x.kisi || t ? `<div class="sub">${esc(x.kisi)}${t ? ' · ' + esc(telGoster(t)) : ''}</div>` : ''}
+      ${tm && !havuz ? `<div class="sub" style="font-weight:700;${gec ? 'color:var(--green);' : ''}">📅 Sonraki temas: ${tm.toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div>` : ''}
+      <div class="it-alt">${t ? `<a class="ht-btn" href="tel:+90${t}">📞 Ara</a><a class="ht-btn" href="https://wa.me/90${t}" target="_blank" rel="noopener">💬</a>` : ''}<a class="ht-btn" href="${esc(x.link)}" target="_blank" rel="noopener">↗ Bitrix</a>${havuz ? `<button type="button" class="ht-btn it-tamam" data-al="${x.ID}">Bana al</button>` : `<button type="button" class="ht-btn it-tamam" data-gun="${x.ID}">Güncelle</button>`}</div></div>`; };
+  let h = `<input class="field" id="bx-ara" placeholder="Ara: ad, telefon…" value="${esc(bxQ)}" autocomplete="off" style="margin:6px 0 10px;">`;
+  const g = l.filter(uy);
+  if(havuz) h += `<div class="sub" style="margin-bottom:8px;">Havuzda ${bxVeri.havuzTop || l.length} kart · en yeniler üstte</div>` + (g.map(kart).join('') || '<div class="sub">Kart yok.</div>');
+  else { const bugun = g.filter(x => { const d = bxTarih(x.UF_CRM_1783336955); return d && d <= gunSonu; }).sort((a, b) => bxTarih(a.UF_CRM_1783336955) - bxTarih(b.UF_CRM_1783336955)), diger = g.filter(x => !bugun.includes(x));
+    h += (bugun.length ? `<div class="se-sec">📞 Bugün aranacaklar (${bugun.length})</div>` + bugun.map(kart).join('') : '') + `<div class="se-sec">Tüm açık müşterilerim (${diger.length})</div>` + (diger.map(kart).join('') || '<div class="sub">Kart yok.</div>'); }
+  if(bxNext[bxSek]) h += `<button type="button" class="ht-btn" id="bx-daha" style="width:100%;margin-top:8px;">Daha fazla yükle</button>`;
+  b.innerHTML = h;
+  const ar = document.getElementById('bx-ara'); ar.addEventListener('input', () => { bxQ = ar.value; const p = ar.selectionStart; bxListeCiz(); const n = document.getElementById('bx-ara'); n.focus(); n.setSelectionRange(p, p); });
+  const dh = document.getElementById('bx-daha'); if(dh) dh.addEventListener('click', () => { dh.disabled = true; dh.textContent = 'Yükleniyor…'; bxYukle(bxSek, true); });
+  b.querySelectorAll('[data-al]').forEach(x => x.addEventListener('click', () => arm(x, async () => { x.disabled = true; try{ await bxFn({islem: 'bana_al', id: x.dataset.al}); showToast('✅ Sana atandı, Danışman Atandı\'ya taşındı', 3000); const k = bxVeri.havuz.find(y => String(y.ID) === x.dataset.al); bxVeri.havuz = bxVeri.havuz.filter(y => y !== k); bxVeri.benim = null; bxListeCiz(); }catch(e){ x.disabled = false; showToast(e.message, 4500); } }, 'Alınsın mı?')));
+  b.querySelectorAll('[data-gun]').forEach(x => x.addEventListener('click', () => bxGunForm(l.find(y => String(y.ID) === x.dataset.gun))));
+}
+function bxGunForm(x){
+  const f = {asama: x.STAGE_ID, temas: '', not: '', stok: String(x.UF_CRM_1783337336 || ''), pot: String(x.UF_CRM_1783336692 || ''), davet: String(x.UF_CRM_1783337388 || ''), test: String(x.UF_CRM_1783336878 || '')};
+  const tm = bxTarih(x.UF_CRM_1783336955); if(tm) f.temas = new Date(tm.getTime() - tm.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  const ilk = {...f}, sh = document.getElementById('sheet');
+  const ch = (k, list) => `<div class="chips">${list.map(([id, l]) => `<div class="chip${f[k] === id ? ' sel' : ''}" data-gk="${k}" data-gv="${id}">${esc(l)}</div>`).join('')}</div>`;
+  const ciz = () => {
+    sh.innerHTML = `<h3>${esc(x.TITLE || '')}</h3><div class="sub">${esc(x.kisi || '')}</div>
+      <div class="fl">Aşama</div>${ch('asama', BX_ASAMA_GUN.map(k => [k, BX_ASAMA_AD[k]]))}
+      <div class="fl">Sonraki temas</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">${[['Yarın 10:00', 1, 10], ['2 gün sonra', 2, 11], ['1 hafta sonra', 7, 11]].map(([l, g, s1]) => `<button type="button" class="ht-btn" data-hz="${g},${s1}">${l}</button>`).join('')}</div><input class="field" id="bg-t" type="datetime-local" value="${esc(f.temas)}">
+      <div class="fl">Not (Bitrix akışına yorum düşer)</div><textarea class="field" id="bg-n" rows="3" maxlength="2000" placeholder="Örn. Aradım, hafta sonu mağazaya gelecek">${esc(f.not)}</textarea>
+      <div class="fl">Stok bekliyor mu?</div>${ch('stok', BX_STOK)}
+      <div class="fl">Potansiyel</div>${ch('pot', BX_POT)}
+      <div class="fl">Mağaza daveti</div>${ch('davet', BX_DAVET)}
+      <div class="fl">Test sürüşü</div>${ch('test', BX_TEST)}
+      <div id="bg-err" class="ts-err hidden"></div>
+      <div class="pv-acts"><button type="button" class="primary-btn" id="bg-k">Bitrix'e kaydet</button></div>`;
+    const oku = () => { f.temas = document.getElementById('bg-t').value; f.not = document.getElementById('bg-n').value; };
+    sh.querySelectorAll('[data-gk]').forEach(c => c.addEventListener('click', () => { oku(); f[c.dataset.gk] = c.dataset.gv; ciz(); }));
+    sh.querySelectorAll('[data-hz]').forEach(c => c.addEventListener('click', () => { oku(); const [g, s1] = c.dataset.hz.split(',').map(Number), d = new Date(); d.setDate(d.getDate() + g); d.setHours(s1, 0, 0, 0); f.temas = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); ciz(); }));
+    document.getElementById('bg-k').addEventListener('click', async e => {
+      oku(); const alan = {};
+      if(f.asama !== ilk.asama) alan.STAGE_ID = f.asama;
+      if(f.temas !== ilk.temas) alan.UF_CRM_1783336955 = f.temas ? new Date(f.temas).toISOString() : '';
+      [['stok', 'UF_CRM_1783337336'], ['pot', 'UF_CRM_1783336692'], ['davet', 'UF_CRM_1783337388'], ['test', 'UF_CRM_1783336878']].forEach(([k, u]) => { if(f[k] !== ilk[k]) alan[u] = f[k]; });
+      if(!Object.keys(alan).length && !f.not.trim()){ closeSheet(); return; }
+      e.target.disabled = true; e.target.textContent = 'Kaydediliyor…';
+      try{ await bxFn({islem: 'guncelle', id: x.ID, alan, not: f.not.trim()}); closeSheet(); showToast('✅ Bitrix güncellendi', 2500); bxYukle('benim'); }
+      catch(x2){ e.target.disabled = false; e.target.textContent = "Bitrix'e kaydet"; const er = document.getElementById('bg-err'); er.textContent = x2.message; er.classList.remove('hidden'); }
+    });
+  };
+  ciz(); document.getElementById('sheetBg').classList.add('open');
+}
+document.getElementById('bx-yenile').addEventListener('click', () => { if(bxSek === 'yeni') return; bxYukle(bxSek); });
 function bxCiz(){
   const f = bxF, b = document.getElementById('bx-body'), son = JSON.parse(lsGet('bx:son') || '[]');
   b.innerHTML = `<div class="section">
@@ -2168,7 +2249,7 @@ function bxCiz(){
     <div class="fl ts-req">Telefon</div><input class="field" id="bx-tel" inputmode="tel" maxlength="16" value="${esc(f.tel)}" placeholder="05xx xxx xx xx">
     <div class="fl ts-req">Aşama</div>${bxChips('asama', BX_ASAMA)}
     <div class="fl ts-req">Kaynak</div>${bxChips('kaynak', BX_KAYNAK)}
-    <div class="fl ts-req">Kanal</div>${bxChips('kanal', BX_KANAL)}
+    <div class="fl">Kanal</div>${bxChips('kanal', BX_KANAL)}
     <div class="fl">İlgilendiği model</div><select class="field" id="bx-model"><option value="">Seçilmedi</option>${BX_MODEL.map(([id, l]) => `<option value="${id}"${f.model === id ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
     <div class="fl">Talep / not</div><textarea class="field" id="bx-not" rows="3" maxlength="1500" placeholder="Örn. Mavi NMAX istiyor, kredi kartı taksit soruyor">${esc(f.not)}</textarea>
     <div class="fl">Satış için stok bekliyor mu?</div>${bxChips('stok', BX_STOK)}
@@ -2187,14 +2268,13 @@ function bxCiz(){
   document.getElementById('bx-temizle').addEventListener('click', e => arm(e.target, () => { bxF = bxYeni(); bxCiz(); }, 'Temizlensin mi?'));
   document.getElementById('bx-gonder').addEventListener('click', async e => {
     oku(); const err = document.getElementById('bx-err'), hata = [], tel = f.tel.replace(/\D/g, '').replace(/^90(?=5\d{9}$)/, '').replace(/^0(?=5\d{9}$)/, '');
-    if(!f.ad.trim()) hata.push('Müşteri adını yaz'); if(!/^5\d{9}$/.test(tel)) hata.push('Telefon 05xx xxx xx xx olmalı'); if(!f.kaynak) hata.push('Kaynak seç'); if(!f.kanal) hata.push('Kanal seç');
+    if(!f.ad.trim()) hata.push('Müşteri adını yaz'); if(!/^5\d{9}$/.test(tel)) hata.push('Telefon 05xx xxx xx xx olmalı'); if(!f.kaynak) hata.push('Kaynak seç');
     if(hata.length){ err.innerHTML = hata.map(esc).join('<br>'); err.classList.remove('hidden'); return; }
     const mAd = (BX_MODEL.find(x => x[0] === f.model) || [])[1], baslik = f.ad.trim() + (mAd ? ' - ' + mAd : '');
     const alan = {TITLE: baslik, STAGE_ID: f.asama, SOURCE_ID: f.kaynak, [BXF.kanal]: f.kanal, [BXF.model]: f.model, [BXF.talep]: f.not.trim().slice(0, 255), COMMENTS: f.not.trim(), [BXF.stok]: f.stok, [BXF.temas]: f.temas ? new Date(f.temas).toISOString() : '', [BXF.pot]: f.pot, [BXF.davet]: f.davet, [BXF.test]: f.test, [BXF.hizmet]: '740', [BXF.lok]: '3310'};
     const btn = e.target; btn.disabled = true; btn.textContent = 'Gönderiliyor…';
     try{
-      const r = await fetch(SB_URL + '/functions/v1/bitrix', {method: 'POST', headers: {apikey: SB_KEY, Authorization: 'Bearer ' + await clToken(), 'Content-Type': 'application/json'}, body: JSON.stringify({islem: 'olustur', musteri: {ad: f.ad.trim(), tel}, alan})});
-      const j = await r.json().catch(() => ({})); if(!r.ok || !j.ok) throw new Error(j.hata || ('HTTP ' + r.status));
+      const j = await bxFn({islem: 'olustur', musteri: {ad: f.ad.trim(), tel}, alan}); bxVeri.benim = null;
       const son = JSON.parse(lsGet('bx:son') || '[]'); son.unshift({deal: j.deal, link: j.link, baslik, t: Date.now()}); lsSet('bx:son', JSON.stringify(son.slice(0, 10)));
       bxF = bxYeni(); bxCiz(); showToast(`✅ Bitrix'te açıldı #${j.deal}${j.yeniKisi ? '' : ' (mevcut kişiye bağlandı)'}`, 4000);
     }catch(x){ btn.disabled = false; btn.textContent = "Bitrix'te aç"; err.textContent = 'Açılamadı: ' + x.message; err.classList.remove('hidden'); }

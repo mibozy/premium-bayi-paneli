@@ -1050,6 +1050,13 @@
       <div class="sub">Belirlenen saatte panele giriş yapmış ve bildirimi açık tüm cihazlara gider (telefon + bilgisayar). Panel kapalı olsa da gelir.</div>
       <div id="yn-list" style="margin-top:10px;"></div>
     </div>
+    <div class="section">
+      <div class="se-sec" style="margin-top:0;">Bitrix24 bağlantısı</div>
+      <div class="sub" id="bx-durum">…</div>
+      <input class="field" id="bx-url" placeholder="https://….bitrix24.com.tr/rest/…/…/" autocomplete="off" style="margin-top:10px;">
+      <div class="pv-acts" style="margin-top:10px;"><button type="button" class="primary-btn" id="bx-kaydet">Bağlantıyı kaydet</button><button type="button" class="primary-btn pv-sec hidden" id="bx-sil">Bağlantıyı kaldır</button></div>
+      <div class="sub" style="margin-top:6px;">Adres sunucuda kilitli saklanır; panelde ve GitHub'da görünmez.</div>
+    </div>
   </div>
   <div id="kodView" class="hidden">
     <div class="back-row">
@@ -1953,7 +1960,10 @@ async function bnFn(body){
 // ===== Yönetim: hatırlatmalar =====
 const YN_GUN = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 let ynList = [], ynKisi = [];
-async function ynOpen(){ bnDurum(); ynCiz(); try{ [ynList, ynKisi] = await Promise.all([clRest('hatirlatma?select=*&order=created_at.asc'), clRest('profiles?select=id,full_name,email,active&active=eq.true&order=full_name.asc')]); ynList = ynList || []; ynKisi = ynKisi || []; }catch(e){ showToast('Hatırlatmalar alınamadı', 3000); } ynCiz(); }
+async function bxDurum(){ const d = document.getElementById('bx-durum'); try{ const r = await clRest('rpc/bitrix_durum', {method: 'POST', body: {}}); d.innerHTML = r && r.var ? '✅ Bağlı: ' + esc(r.adres) : 'Bağlı değil. Bitrix24 → Geliştirici Kaynakları → Diğer → Gelen webhook adresini yapıştır.'; document.getElementById('bx-sil').classList.toggle('hidden', !(r && r.var)); }catch(e){ d.textContent = 'Durum alınamadı'; } }
+document.getElementById('bx-kaydet').addEventListener('click', async () => { const i = document.getElementById('bx-url'), u = i.value.trim(); if(!u){ showToast('Adresi yapıştır', 2000); return; } try{ await clRest('rpc/bitrix_kaydet', {method: 'POST', body: {p_url: u}}); i.value = ''; showToast('Bitrix bağlantısı kaydedildi', 2500); bxDurum(); }catch(e){ showToast('Kaydedilemedi: adres tanınmadı', 3500); } });
+document.getElementById('bx-sil').addEventListener('click', e => arm(e.target, async () => { await clRest('rpc/bitrix_sil', {method: 'POST', body: {}}); bxDurum(); }, 'Kaldırılsın mı?'));
+async function ynOpen(){ bnDurum(); bxDurum(); ynCiz(); try{ [ynList, ynKisi] = await Promise.all([clRest('hatirlatma?select=*&order=created_at.asc'), clRest('profiles?select=id,full_name,email,active&active=eq.true&order=full_name.asc')]); ynList = ynList || []; ynKisi = ynKisi || []; }catch(e){ showToast('Hatırlatmalar alınamadı', 3000); } ynCiz(); }
 const ynKisiAd = id => { const k = ynKisi.find(x => x.id === id); return k ? (k.full_name || k.email) : '?'; };
 function ynZaman(h){
   if(h.tur === 'tek') return '📅 ' + new Date(h.tarih).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}) + ' (tek sefer)';

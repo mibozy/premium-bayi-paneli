@@ -1025,6 +1025,13 @@
   </div>
 
   <!-- ============ KOD DÜZELTİCİ ============ -->
+  <div id="bitrixView" class="hidden">
+    <div class="back-row">
+      <button class="back-btn" data-nav="home">‹</button>
+      <div class="view-title">Bitrix'e Kaydet</div>
+    </div>
+    <div id="bx-body"></div>
+  </div>
   <div id="takipView" class="hidden">
     <div class="back-row">
       <button class="back-btn" data-nav="home">‹</button>
@@ -1755,7 +1762,7 @@ async function copyText(text){
 /* ============================================================
    ROUTER
    ============================================================ */
-const VIEWS = ['homeView','raporView','sayacView','satisView','maliyetView','teknikView','notlarView','kampanyaView','yenisatisView','kullaniciView','sozlesmeView','odemeView','iskontoView','kodView','testView','evrakView','hizliView','leadView','aksesuarView','sepetView','yonetimView','takipView'];
+const VIEWS = ['homeView','raporView','sayacView','satisView','maliyetView','teknikView','notlarView','kampanyaView','yenisatisView','kullaniciView','sozlesmeView','odemeView','iskontoView','kodView','testView','evrakView','hizliView','leadView','aksesuarView','sepetView','yonetimView','takipView','bitrixView'];
 function showView(name){
   VIEWS.forEach(v => document.getElementById(v).classList.toggle('hidden', v !== name + 'View'));
   document.body.dataset.view = name; markSide(name);
@@ -1771,6 +1778,7 @@ document.querySelectorAll('[data-nav]').forEach(btn => {
 });
 
 const TILE_ICONS = {
+  bitrix: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6 1.3 0 2.5.4 3.5 1.1"/><path d="M18 14v6M15 17h6"/></svg>',
   takip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 8h2M14 14h2"/></svg>',
   klasor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg>',
   yazdir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
@@ -1886,6 +1894,7 @@ function renderHomeTiles(){
       stat: `Bugün: <b>${sTemas}</b> temas · <b>${sSatis}</b> satış`},
     {id:'notlar', cls:'teal', name:'Günlük Notlar', icon:TILE_ICONS.notlar,
       stat: `<b>${ntCount()}</b> açık iş`},
+    {id:'bitrix', cls:'sky', name:'Bitrix\'e Kaydet', icon:TILE_ICONS.bitrix, stat: 'Müşteri → CRM'},
     {id:'takip', cls:'amber', name:'İş Takibi', icon:TILE_ICONS.takip, stat: itStat()},
     {id:'satis', cls:'green', name:'Satış Checklist', icon:TILE_ICONS.satis,
       stat: `<b>${kTotal}</b> müşteri · <b>${kDone}</b> tamam`},
@@ -2102,6 +2111,82 @@ function itForm(r){
 }
 document.getElementById('it-yeni').addEventListener('click', () => itForm(null));
 document.getElementById('it-ara').addEventListener('input', e => { itQ = e.target.value; itCiz(); });
+// ===== Bitrix'e Kaydet =====
+const BXF = {kanal: 'UF_CRM_1784015425', model: 'UF_CRM_1783336030', talep: 'UF_CRM_1783336090', stok: 'UF_CRM_1783337336', temas: 'UF_CRM_1783336955', pot: 'UF_CRM_1783336692', davet: 'UF_CRM_1783337388', test: 'UF_CRM_1783336878', hizmet: 'UF_CRM_1783437695', lok: 'UF_CRM_1785504335'};
+const BX_ASAMA = [['UC_SZXYW4', 'Danışman Atandı'], ['PREPAYMENT_INVOICE', 'Teklif Aşamasında'], ['NEW', 'Lead Havuzu']];
+const BX_KAYNAK = [['UC_XCQ1LX', 'Sahibinden'], ['UC_RJPIF7', 'Bireysel Telefon'], ['WEB', 'WhatsApp'], ['PARTNER', 'Mağaza ziyareti'], ['RC_GENERATOR', 'Referans'], ['ADVERTISING', 'Santral'], ['OTHER', 'Diğer']];
+const BX_KANAL = [['3126', 'Telefon'], ['3128', 'WhatsApp'], ['3130', 'Pazarlama Yönlendirmesi'], ['3132', 'Mevcut Müşteri Geri Dönüşü'], ['3124', 'Web Sitesi Online Randevu']];
+const BX_MODEL = [['3562','NMAX 125'],['3564','NMAX 125 Tech Max'],['3566','NMAX 155 Tech Max'],['3568','XMAX 250'],['3570','XMAX 250 Tech Max'],['3572','XMAX 250 Tech Max +'],['3574','XMAX 300 Tech Max'],['3576','XMAX 300 Tech Max +'],['3578','TMAX (25 Yıl)'],['3580','TMAX Tech Max'],['3560','Tricity 300'],['276',"NEO's"],['316','RayZR'],['3582','R125'],['3584','R125 (70 Yıl)'],['3586','R25'],['3588','R25 (70 Yıl)'],['3590','R3'],['3592','R3 (70 Yıl)'],['3594','R7'],['3596','R7 (70 Yıl)'],['3598','R9'],['3600','MT-125'],['3602','MT-25'],['3604','MT-07'],['3606','MT-07 Y-AMT'],['3608','MT-09'],['3610','MT-09 SP'],['3612','MT-09 Y-AMT'],['3614','Tracer 7'],['3616','Tracer 7 Y-AMT'],['3618','Tracer 9'],['3620','Tracer 9 Y-AMT'],['3622','Tracer 9 GT'],['3624','Tracer 9 GT Y-AMT'],['3626','Tracer 9 GT +'],['3628','XSR 900 GP'],['3630','Tenere 700'],['3632','Tenere 700 (Alçaltılmış)'],['3634','Tenere 700 WR'],['3636','WR125R'],['3638','PW50'],['3640','YFZ-50'],['3642','Kodiak 700'],['3644','RW350'],['3646','RW700']];
+const BX_STOK = [['408', 'Hayır - Stokta var'], ['404', 'Evet - Kapora alındı'], ['406', 'Evet - Kapora bekleniyor'], ['3552', 'Stok gelince bilgi verilecek']];
+const BX_POT = [['400', 'Yüksek'], ['402', 'Orta'], ['844', 'Düşük'], ['846', 'İleri tarihte takip'], ['850', 'Mevcut müşteri'], ['848', 'Potansiyel değil']];
+const BX_DAVET = [['416', 'Henüz davet edilmedi'], ['410', 'Davet edildi - gelecek'], ['412', 'Davet edildi - gelmedi'], ['414', 'Mağazada görüşüldü']];
+const BX_TEST = [['126', 'Talep edilmedi'], ['128', 'Randevu oluşturuldu'], ['130', 'Gerçekleşti'], ['132', 'Müşteri iptal etti']];
+let bxF = null;
+const bxYeni = () => ({ad: '', tel: '', asama: 'UC_SZXYW4', kaynak: '', kanal: '', model: '', not: '', stok: '', temas: '', pot: '', davet: '', test: '', mesaj: ''});
+function bxNorm(t){ const n = s => s.toLocaleLowerCase('tr').replace(/[\s\-+().'’]/g, '').replace('tenere', 'tenere'); return n(t); }
+function bxAyikla(m){   // yapıştırılan mesajdan telefon, model, ad (ilk satır "Ad Soyad" ise)
+  const f = bxF, t = m || '';
+  const tl = t.replace(/[^\d+]/g, ' ').match(/(?:\+?90\s*)?0?\s*5\d{2}\s*\d{3}\s*\d{2}\s*\d{2}/) || t.match(/(?:\+?90|0)?5\d{9}/);
+  if(tl){ let d = tl[0].replace(/\D/g, ''); if(d.length === 12 && d.startsWith('90')) d = d.slice(2); if(d.length === 11 && d.startsWith('0')) d = d.slice(1); if(/^5\d{9}$/.test(d)) f.tel = '0' + d; }
+  const nt = bxNorm(t); let best = null;
+  BX_MODEL.forEach(([id, ad]) => { const k = bxNorm(ad.replace(/\(.*\)/, '')); if(k.length > 1 && nt.includes(k) && (!best || k.length > best[1])) best = [id, k.length]; });
+  if(best) f.model = best[0];
+  if(/sahibinden/i.test(t)) f.kaynak = f.kaynak || 'UC_XCQ1LX';
+  if(/whats ?app/i.test(t)){ f.kaynak = f.kaynak || 'WEB'; f.kanal = f.kanal || '3128'; }
+  const ilk = t.trim().split('\n')[0].trim();
+  if(!f.ad && /^[A-Za-zÇĞİÖŞÜçğıöşü]+(\s+[A-Za-zÇĞİÖŞÜçğıöşü.]+){1,3}$/.test(ilk) && ilk.length <= 40 && !/merhaba|selam|iyi günler|fiyat/i.test(ilk)) f.ad = ilk;
+  if(!f.not) f.not = t.trim().slice(0, 1500);
+}
+const bxChips = (k, list) => `<div class="chips">${list.map(([id, l]) => `<div class="chip${bxF[k] === id ? ' sel' : ''}" data-bk="${k}" data-bv="${id}">${esc(l)}</div>`).join('')}</div>`;
+async function bxOpen(){
+  showView('bitrix'); if(!bxF) bxF = bxYeni();
+  const b = document.getElementById('bx-body'); b.innerHTML = '<div class="sub">Bitrix bağlantısı kontrol ediliyor…</div>';
+  let d = null; try{ d = await clRest('rpc/bitrix_durum', {method: 'POST', body: {}}); }catch(e){}
+  if(!(d && d.var)){ b.innerHTML = '<div class="section"><b>Bitrix bağlantısı yok.</b><div class="sub" style="margin-top:6px;">Bitrix24 → Geliştirici Kaynakları → Diğer → Gelen webhook (izinler: CRM + Kullanıcılar) oluştur. Adresi Yönetim → Bitrix24 bağlantısı alanına yapıştır.' + (clAdmin() ? '' : ' Yönetim ekranı yoksa yöneticine söyle.') + '</div></div>'; return; }
+  bxCiz();
+}
+function bxCiz(){
+  const f = bxF, b = document.getElementById('bx-body'), son = JSON.parse(lsGet('bx:son') || '[]');
+  b.innerHTML = `<div class="section">
+    <div class="fl">Mesajı yapıştır (Sahibinden / WhatsApp) <small style="font-weight:500;">isteğe bağlı</small></div>
+    <textarea class="field" id="bx-msj" rows="3" placeholder="Mesajı buraya yapıştır, telefon ve modeli ben bulayım">${esc(f.mesaj)}</textarea>
+    <button type="button" class="ht-btn" id="bx-ayikla" style="margin-top:8px;">🔍 Bilgileri ayıkla</button>
+    <div class="fl ts-req">Müşteri adı soyadı</div><input class="field" id="bx-ad" maxlength="80" value="${esc(f.ad)}" placeholder="Ad Soyad">
+    <div class="fl ts-req">Telefon</div><input class="field" id="bx-tel" inputmode="tel" maxlength="16" value="${esc(f.tel)}" placeholder="05xx xxx xx xx">
+    <div class="fl ts-req">Aşama</div>${bxChips('asama', BX_ASAMA)}
+    <div class="fl ts-req">Kaynak</div>${bxChips('kaynak', BX_KAYNAK)}
+    <div class="fl ts-req">Kanal</div>${bxChips('kanal', BX_KANAL)}
+    <div class="fl">İlgilendiği model</div><select class="field" id="bx-model"><option value="">Seçilmedi</option>${BX_MODEL.map(([id, l]) => `<option value="${id}"${f.model === id ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
+    <div class="fl">Talep / not</div><textarea class="field" id="bx-not" rows="3" maxlength="1500" placeholder="Örn. Mavi NMAX istiyor, kredi kartı taksit soruyor">${esc(f.not)}</textarea>
+    <div class="fl">Satış için stok bekliyor mu?</div>${bxChips('stok', BX_STOK)}
+    <div class="fl">Sonraki temas</div><input class="field" id="bx-temas" type="datetime-local" value="${esc(f.temas)}">
+    <div class="fl">Müşteri potansiyeli</div>${bxChips('pot', BX_POT)}
+    <div class="fl">Mağaza daveti</div>${bxChips('davet', BX_DAVET)}
+    <div class="fl">Test sürüşü</div>${bxChips('test', BX_TEST)}
+    <div id="bx-err" class="ts-err hidden"></div>
+    <div class="pv-acts" style="margin-top:12px;"><button type="button" class="primary-btn" id="bx-gonder">Bitrix'te aç</button><button type="button" class="primary-btn pv-sec" id="bx-temizle">Temizle</button></div>
+    <div class="sub" style="margin-top:6px;">Hizmet türü: Motosiklet Satış · Lokasyon: Ankara · Sorumlu ve atanan danışman: sen. Telefon Bitrix'te kayıtlıysa mevcut kişiye bağlanır.</div>
+  </div>
+  ${son.length ? `<div class="section"><div class="se-sec" style="margin-top:0;">Son açılanlar</div>${son.map(x => `<a class="ts-row" href="${esc(x.link)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><div style="flex:1;"><b>${esc(x.baslik)}</b><div class="sub">#${x.deal} · ${new Date(x.t).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div></div><span>↗</span></a>`).join('')}</div>` : ''}`;
+  const oku = () => { f.mesaj = document.getElementById('bx-msj').value; f.ad = document.getElementById('bx-ad').value; f.tel = document.getElementById('bx-tel').value; f.model = document.getElementById('bx-model').value; f.not = document.getElementById('bx-not').value; f.temas = document.getElementById('bx-temas').value; };
+  b.querySelectorAll('[data-bk]').forEach(c => c.addEventListener('click', () => { oku(); const k = c.dataset.bk; f[k] = (f[k] === c.dataset.bv && k !== 'asama') ? '' : c.dataset.bv; bxCiz(); }));
+  document.getElementById('bx-ayikla').addEventListener('click', () => { oku(); bxAyikla(f.mesaj); bxCiz(); showToast('Bulunanlar dolduruldu, kontrol et', 2200); });
+  document.getElementById('bx-temizle').addEventListener('click', e => arm(e.target, () => { bxF = bxYeni(); bxCiz(); }, 'Temizlensin mi?'));
+  document.getElementById('bx-gonder').addEventListener('click', async e => {
+    oku(); const err = document.getElementById('bx-err'), hata = [], tel = f.tel.replace(/\D/g, '').replace(/^90(?=5\d{9}$)/, '').replace(/^0(?=5\d{9}$)/, '');
+    if(!f.ad.trim()) hata.push('Müşteri adını yaz'); if(!/^5\d{9}$/.test(tel)) hata.push('Telefon 05xx xxx xx xx olmalı'); if(!f.kaynak) hata.push('Kaynak seç'); if(!f.kanal) hata.push('Kanal seç');
+    if(hata.length){ err.innerHTML = hata.map(esc).join('<br>'); err.classList.remove('hidden'); return; }
+    const mAd = (BX_MODEL.find(x => x[0] === f.model) || [])[1], baslik = f.ad.trim() + (mAd ? ' - ' + mAd : '');
+    const alan = {TITLE: baslik, STAGE_ID: f.asama, SOURCE_ID: f.kaynak, [BXF.kanal]: f.kanal, [BXF.model]: f.model, [BXF.talep]: f.not.trim().slice(0, 255), COMMENTS: f.not.trim(), [BXF.stok]: f.stok, [BXF.temas]: f.temas ? new Date(f.temas).toISOString() : '', [BXF.pot]: f.pot, [BXF.davet]: f.davet, [BXF.test]: f.test, [BXF.hizmet]: '740', [BXF.lok]: '3310'};
+    const btn = e.target; btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+    try{
+      const r = await fetch(SB_URL + '/functions/v1/bitrix', {method: 'POST', headers: {apikey: SB_KEY, Authorization: 'Bearer ' + await clToken(), 'Content-Type': 'application/json'}, body: JSON.stringify({islem: 'olustur', musteri: {ad: f.ad.trim(), tel}, alan})});
+      const j = await r.json().catch(() => ({})); if(!r.ok || !j.ok) throw new Error(j.hata || ('HTTP ' + r.status));
+      const son = JSON.parse(lsGet('bx:son') || '[]'); son.unshift({deal: j.deal, link: j.link, baslik, t: Date.now()}); lsSet('bx:son', JSON.stringify(son.slice(0, 10)));
+      bxF = bxYeni(); bxCiz(); showToast(`✅ Bitrix'te açıldı #${j.deal}${j.yeniKisi ? '' : ' (mevcut kişiye bağlandı)'}`, 4000);
+    }catch(x){ btn.disabled = false; btn.textContent = "Bitrix'te aç"; err.textContent = 'Açılamadı: ' + x.message; err.classList.remove('hidden'); }
+  });
+}
 function homeOpenTile(id){
       if(id === 'araclar'){ arOpen(); return; }
       if(id === 'yenisatis'){ sfGo(1); return; }
@@ -2117,6 +2202,7 @@ function homeOpenTile(id){
       if(id === 'kullanici') { kuOpen(); }
       if(id === 'yonetim') { ynOpen(); }
       if(id === 'takip') { itOpen(); }
+      if(id === 'bitrix') { bxOpen(); }
       if(id === 'kampanya') { kmImport = false; kmRender(); }
       if(id === 'teknik') { tkSel = null; tkAdding = false; tkRender(); }
       if(id === 'iskonto') isRender();

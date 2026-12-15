@@ -3752,9 +3752,14 @@ function renderShare(id, text, subject, extra = [], plainOverride){
    ============================================================ */
 const HOME_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>';
 let SITE_LINKS = [['Fiyat Listesi', 'https://www.yamaha-motor.eu/tr/tr/fiyat-listesi/road/'], ['Premium Shop', 'https://www.premiummotosiklet.shop/'], ['Premium Motosiklet', 'https://premiummotosiklet.com/'], ['Motoliz', 'https://www.motoliz.com/']];
-function setMode(m){
-  localStorage.setItem('bayi:gorunum', m);
-  document.body.classList.toggle('desktop', m === 'desktop'); document.body.classList.toggle('mobile', m !== 'desktop');
+let gorunumSecim = 'mobil';
+function setMode(m, kaydet = true){
+  gorunumSecim = m;
+  if(kaydet) localStorage.setItem('bayi:gorunum', m);
+  // masaüstü seçili ama pencere dar (gerçek geniş ekranda daraltılmış pencere) → geçici mobil düzen
+  const dar = m === 'desktop' && screen.width >= 900 && window.innerWidth < 860;
+  const e = dar ? 'mobil' : m;
+  document.body.classList.toggle('desktop', e === 'desktop'); document.body.classList.toggle('mobile', e !== 'desktop');
   const vp = document.querySelector('meta[name=viewport]');
   if(vp) vp.setAttribute('content', m === 'desktop' && screen.width < 900 ? 'width=1280' : 'width=device-width, initial-scale=1.0, maximum-scale=1.0');
   document.querySelectorAll('.vt').forEach(b => b.textContent = m === 'desktop' ? 'Mobil görünüm' : 'Masaüstü görünüm');
@@ -3841,8 +3846,10 @@ function initTheme(){
 }
 function initUI(){
   initTheme(); initHomeDrag();
-  setMode(localStorage.getItem('bayi:gorunum') || (window.innerWidth >= 1100 ? 'desktop' : 'mobil'));
-  document.querySelectorAll('.vt').forEach(b => b.addEventListener('click', () => setMode(document.body.classList.contains('desktop') ? 'mobil' : 'desktop')));
+  const gKay = localStorage.getItem('bayi:gorunum');
+  setMode(gKay || (window.innerWidth >= 1100 ? 'desktop' : 'mobil'), false);
+  document.querySelectorAll('.vt').forEach(b => b.addEventListener('click', () => setMode(gorunumSecim === 'desktop' ? 'mobil' : 'desktop')));
+  let gRz = 0; window.addEventListener('resize', () => { clearTimeout(gRz); gRz = setTimeout(() => setMode(localStorage.getItem('bayi:gorunum') || (window.innerWidth >= 1100 ? 'desktop' : 'mobil'), false), 200); });
   renderSide(); heroDate(); setInterval(heroDate, 30000);
 }
 

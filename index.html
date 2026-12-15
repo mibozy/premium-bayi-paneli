@@ -92,6 +92,10 @@
   .tkv-gun{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:6px;overflow-x:auto;padding-bottom:2px;}
   .tkv-g{position:relative;background:var(--asphalt-2);border:1px solid var(--line);border-radius:14px;padding:8px 2px;text-align:center;cursor:pointer;color:inherit;font:inherit;}
   .tkv-g small{display:block;font-size:10.5px;font-weight:700;opacity:.7;text-transform:uppercase;} .tkv-g b{display:block;font-size:18px;line-height:1.2;}
+  .tkv-ay{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;} .tkv-ay > span{text-align:center;font-size:10.5px;font-weight:800;opacity:.6;padding:2px 0;}
+  .tkv-ay .tkv-g{padding:7px 0;border-radius:10px;} .tkv-ay .tkv-g b{font-size:14px;} .tkv-ay .tkv-g i{top:-4px;right:-3px;min-width:15px;height:15px;font-size:9.5px;padding:0 4px;}
+  .tkv-ay-bas{text-align:center;font-weight:800;font-size:14px;margin:0 0 8px;text-transform:capitalize;}
+  .tkv-g.gecmis:not(.sec){opacity:.5;} .tkv-ayb{margin-left:auto;} .tkv-bas .tkv-ayb + .ht-btn{margin-left:0;}
   .tkv-g.sec{background:linear-gradient(135deg,var(--g1,#FFD84D),var(--g2,#FF8A3D));color:#1a1204;border-color:transparent;} .tkv-g.bug:not(.sec){border-color:var(--stripe);}
   .tkv-g i{position:absolute;top:-5px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--blue);color:#fff;font-size:10.5px;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;}
   .tkv-g i.kir{background:#E5484D;}
@@ -1001,10 +1005,8 @@
       <select class="field" id="aks-kat"></select>
     </div>
     <select class="field aks-sira" id="aks-sira"><option value="">Sıralama: varsayılan</option><option value="ind">İndirim oranı: yüksekten düşüğe</option><option value="fd">Fiyat: yüksekten düşüğe</option><option value="fa">Fiyat: düşükten yükseğe</option></select>
-    <select class="field aks-sira" id="aks-stok"><option value="">Stok: hepsi</option><option value="var">Stok: sadece stokta olanlar</option><option value="yok">Stok: sadece stokta olmayanlar</option></select>
     <div class="aks-aktif hidden" id="aks-aktif"></div>
     <div class="sub" id="aks-info" style="margin:6px 0 10px;"></div>
-    <button type="button" class="ht-btn hidden" id="aks-stokbtn" style="margin:0 0 10px;">📦 Stoğu güncelle (Otosoft)</button>
     <div id="aks-list"></div>
     <button type="button" class="ht-btn hidden" id="aks-more" style="width:100%;">Daha fazla göster</button>
   </div>
@@ -2122,8 +2124,10 @@ const itHatYaz = v => new Date(v).toLocaleString('tr-TR', {day: '2-digit', month
 function itGecSay(){ try{ return +(lsGet('it:gec') || 0) || 0; }catch(e){ return 0; } }
 function itSay(){ const b = itList.filter(x => !x.arsiv && x.user_id === (me && me.id)); lsSet('it:sayi', JSON.stringify(b.length)); lsSet('it:gec', String(b.filter(itGec).length)); }
 // Ana ekran takvimi: gün gün Bitrix "sonraki temas" (aranacaklar) + İş Takibi hatırlatmaları. Herkes kendi kayıtlarını görür.
-let tkvSec = 0, tkvHafta = 0, tkvBx = null, tkvBxT = 0, tkvItT = 0, tkvYuk = false, tkvSon = 0, tkvAcik = false;
+let tkvAy = (typeof lsGet === 'function' && lsGet('tkv:ay') === '1'), tkvAyOfs = 0, tkvSec = 0, tkvHafta = 0, tkvBx = null, tkvBxT = 0, tkvItT = 0, tkvYuk = false, tkvSon = 0, tkvAcik = false;
 const tkvGun = n => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+const tkvOfs = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - tkvGun(0)) / 864e5);
+const tkvPzt = n => n - ((tkvGun(n).getDay() + 6) % 7);   // o günün haftasının pazartesisi
 const tkvAyni = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 function tkvGunOgeler(n){
   const g = tkvGun(n), ben = me && me.id, o = [];
@@ -2134,23 +2138,31 @@ function tkvGunOgeler(n){
 function tkvCiz(){
   const k = document.getElementById('takvim'); if(!k) return;
   if(!(me && me.id)){ k.classList.add('hidden'); return; } k.classList.remove('hidden');
-  const bas = tkvHafta * 7, gunler = [...Array(7)].map((_, i) => bas + i);
-  if(!gunler.includes(tkvSec)) tkvSec = bas;
-  const say = n => tkvGunOgeler(n), sec = say(tkvSec), gs = tkvGun(tkvSec), acik = (itList || []).filter(r => r.user_id === (me && me.id) && !r.arsiv && !r.hatirlat);
+  const say = n => tkvGunOgeler(n);
+  const bas = tkvPzt(0) + tkvHafta * 7, gunler = [...Array(7)].map((_, i) => bas + i);
+  if(!tkvAy && !gunler.includes(tkvSec)) tkvSec = tkvHafta === 0 ? 0 : bas;
+  const hucre = (n, ay) => { const d = tkvGun(n), l = say(n), gec = l.some(o => o.gec); return `<button type="button" class="tkv-g${n === tkvSec ? ' sec' : ''}${n === 0 ? ' bug' : ''}${n < 0 ? ' gecmis' : ''}" data-g="${n}">${ay ? '' : `<small>${n === 0 ? 'Bugün' : d.toLocaleDateString('tr-TR', {weekday: 'short'})}</small>`}<b>${d.getDate()}</b>${l.length ? `<i class="${gec ? 'kir' : ''}">${l.length}</i>` : ''}</button>`; };
+  let ust; if(tkvAy){ const a = new Date(); a.setHours(0, 0, 0, 0); a.setDate(1); a.setMonth(a.getMonth() + tkvAyOfs);
+    const ilk = tkvOfs(a), bos = (a.getDay() + 6) % 7, gs2 = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate();
+    ust = `<div class="tkv-ay-bas">${a.toLocaleDateString('tr-TR', {month: 'long', year: 'numeric'})}</div><div class="tkv-ay">${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(x => `<span>${x}</span>`).join('')}${'<span></span>'.repeat(bos)}${[...Array(gs2)].map((_, i) => hucre(ilk + i, true)).join('')}</div>`; }
+  else ust = `<div class="tkv-gun">${gunler.map(n => hucre(n, false)).join('')}</div>`;
+  const sec = say(tkvSec), gs = tkvGun(tkvSec), acik = (itList || []).filter(r => r.user_id === (me && me.id) && !r.arsiv && !r.hatirlat);
   const satir = o => { if(o.tur === 'is'){ const r = o.r, tt = IT_TUR[r.tur] || ['📝', ''];
       return `<div class="tkv-sat${o.gec ? ' gec' : ''}" data-tid="${r.id}"><span class="tkv-ic">${o.gec ? '⏰' : tt[0]}</span><div class="tkv-yz"><b>${esc(r.baslik)}</b><div class="sub">${o.gec ? 'Gecikti · ' : ''}${o.t.toLocaleString('tr-TR', o.gec && !tkvAyni(o.t, tkvGun(0)) ? {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'} : {hour: '2-digit', minute: '2-digit'})}${r.musteri ? ' · ' + esc(r.musteri) : ''}</div></div><div class="tkv-dg"><button type="button" class="ht-btn" data-ert="1" title="Yarına ertele">+1 gün</button><button type="button" class="ht-btn it-tamam" data-tam title="Tamamlandı">✓</button></div></div>`; }
     const x = o.x, t = bxTelAl(x.tel);
     return `<div class="tkv-sat"><span class="tkv-ic">📞</span><div class="tkv-yz"><b>${esc(x.TITLE || x.kisi || 'Bitrix')}</b><div class="sub">${o.t.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'})} · aranacak</div></div><div class="tkv-dg">${t ? `<a class="ht-btn" href="tel:+90${t}">📞</a><a class="ht-btn" href="https://wa.me/90${t}" target="_blank" rel="noopener">💬</a>` : ''}${x.link ? `<a class="ht-btn" href="${esc(x.link)}" target="_blank" rel="noopener">↗</a>` : ''}</div></div>`; };
-  k.innerHTML = `<div class="tkv-bas"><button type="button" class="tkv-ok" id="tkv-geri"${tkvHafta <= 0 ? ' disabled style="opacity:.3"' : ''}>‹</button><div><b>📅 Takvim</b><div class="sub" style="margin:0;">${gs.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', weekday: 'long'})}</div></div><button type="button" class="ht-btn" id="tkv-ekle">+ Hatırlatma</button><button type="button" class="tkv-ok" id="tkv-yenile" title="Şimdi eşitle">↻</button><button type="button" class="tkv-ok" id="tkv-ileri">›</button></div>
-    <div class="tkv-gun">${gunler.map(n => { const d = tkvGun(n), l = say(n), gec = l.some(o => o.gec); return `<button type="button" class="tkv-g${n === tkvSec ? ' sec' : ''}${n === 0 ? ' bug' : ''}" data-g="${n}"><small>${n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : d.toLocaleDateString('tr-TR', {weekday: 'short'})}</small><b>${d.getDate()}</b>${l.length ? `<i class="${gec ? 'kir' : ''}">${l.length}</i>` : ''}</button>`; }).join('')}</div>
+  k.innerHTML = `<div class="tkv-bas"><button type="button" class="tkv-ok" id="tkv-geri" title="${tkvAy ? 'Önceki ay' : 'Önceki hafta'}">‹</button><div><b>📅 Takvim</b><div class="sub" style="margin:0;">${gs.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', weekday: 'long'})}</div></div><button type="button" class="ht-btn tkv-ayb${tkvAy ? ' on' : ''}" id="tkv-ay">${tkvAy ? '▤ Hafta' : '▦ Ay'}</button><button type="button" class="ht-btn" id="tkv-ekle">+ Hatırlatma</button><button type="button" class="tkv-ok" id="tkv-yenile" title="Şimdi eşitle">↻</button><button type="button" class="tkv-ok" id="tkv-ileri">›</button></div>
+    ${ust}
     <div class="tkv-liste">${sec.map(satir).join('') || `<div class="tkv-bos">${tkvYuk ? 'Yükleniyor…' : 'Bu gün için aranacak ya da hatırlatılacak bir şey yok.'}</div>`}${tkvSec === 0 && acik.length ? `<div class="tkv-sat" id="tkv-acik" style="cursor:pointer;"><span class="tkv-ic">🛠</span><div class="tkv-yz"><b>Tarihsiz açık işler (${acik.length})</b><div class="sub">İş Takibi · ${tkvAcik ? 'gizlemek için dokun' : 'görmek için dokun'}</div></div><span class="bxy-ok">${tkvAcik ? '▲' : '▼'}</span></div>${tkvAcik ? acik.map(r => `<div class="tkv-sat" data-tid="${r.id}"><span class="tkv-ic">${(IT_TUR[r.tur] || ['📝'])[0]}</span><div class="tkv-yz"><b>${esc(r.baslik)}</b><div class="sub">${[r.musteri, r.motor].filter(Boolean).map(esc).join(' · ') || 'İş Takibi'}</div></div><div class="tkv-dg"><button type="button" class="ht-btn" data-hat title="Hatırlatma kur">⏰</button><button type="button" class="ht-btn it-tamam" data-tam title="Tamamlandı">✓</button></div></div>`).join('') : ''}` : ''}</div>
     <div class="sub" style="margin-top:8px;font-size:11.5px;">${tkvSon ? 'Bitrix ve İş Takibi ile otomatik eşitlenir · son: ' + new Date(tkvSon).toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'}) : 'Eşitleniyor…'}</div>`;
-  k.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { tkvSec = +b.dataset.g; tkvCiz(); }));
-  document.getElementById('tkv-geri').addEventListener('click', () => { if(tkvHafta > 0){ tkvHafta--; tkvSec = tkvHafta * 7; tkvCiz(); } });
-  document.getElementById('tkv-ileri').addEventListener('click', () => { tkvHafta++; tkvSec = tkvHafta * 7; tkvCiz(); });
+  k.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { tkvSec = +b.dataset.g; tkvHafta = Math.round((tkvPzt(tkvSec) - tkvPzt(0)) / 7); tkvCiz(); }));
+  const kay = d => { if(tkvAy) tkvAyOfs += d; else { tkvHafta += d; const b2 = tkvPzt(0) + tkvHafta * 7; tkvSec = tkvHafta === 0 ? 0 : b2; } tkvCiz(); };
+  document.getElementById('tkv-geri').addEventListener('click', () => kay(-1));
+  document.getElementById('tkv-ileri').addEventListener('click', () => kay(1));
+  document.getElementById('tkv-ay').addEventListener('click', () => { tkvAy = !tkvAy; lsSet('tkv:ay', tkvAy ? '1' : '0'); if(tkvAy){ const d = tkvGun(tkvSec), t = new Date(); tkvAyOfs = (d.getFullYear() - t.getFullYear()) * 12 + d.getMonth() - t.getMonth(); } else tkvHafta = Math.round((tkvPzt(tkvSec) - tkvPzt(0)) / 7); tkvCiz(); });
   document.getElementById('tkv-yenile').addEventListener('click', e => { e.target.disabled = true; tkvYukle(true); });
   const ac = document.getElementById('tkv-acik'); if(ac) ac.addEventListener('click', () => { tkvAcik = !tkvAcik; tkvCiz(); });
-  document.getElementById('tkv-ekle').addEventListener('click', () => { const d = tkvGun(tkvSec); d.setHours(tkvSec === 0 ? Math.min(new Date().getHours() + 1, 23) : 10, 0, 0, 0); itForm(null, {tur: 'is', hatirlat: d.toISOString()}); });
+  document.getElementById('tkv-ekle').addEventListener('click', () => { const d = tkvGun(Math.max(tkvSec, 0)); d.setHours(tkvSec <= 0 ? Math.min(new Date().getHours() + 1, 23) : 10, 0, 0, 0); itForm(null, {tur: 'is', hatirlat: d.toISOString()}); });
   k.querySelectorAll('[data-tid]').forEach(el => { const r = itList.find(x => x.id === el.dataset.tid); if(!r) return;
     const er = el.querySelector('[data-ert]'); if(er) er.addEventListener('click', () => itErtele(r, 1));
     const ht = el.querySelector('[data-hat]'); if(ht) ht.addEventListener('click', () => itForm(r));
@@ -6248,7 +6260,7 @@ const aksTabloYok = e => /does not exist|schema cache|relation|404/i.test(e && e
 function aksInfo(t){ aksEl('info').innerHTML = t; }
 
 function aksOpen(){
-  aks.tab = lsGet('aks:tab') || 'yamaha'; aks.sira = lsGet('aks:sira') || ''; aksEl('sira').value = aks.sira; aks.stokf = lsGet('aks:stokf') || ''; aksEl('stok').value = aks.stokf;
+  aks.tab = lsGet('aks:tab') || 'yamaha'; aks.sira = lsGet('aks:sira') || ''; aksEl('sira').value = aks.sira; aks.stokf = '';   // build87: stok süzgeci rafta
   aksHeader(); aksRender();
 }
 function aksHeader(){
@@ -6258,10 +6270,8 @@ function aksHeader(){
   aksEl('q').placeholder = aks.tab === 'set' ? 'Set ara (ad, motor, ürün, kod)' : aks.tab === 'genel' ? 'Her yerde ara: ürün adı veya stok kodu' : 'Ürün adı veya stok kodu ara';
   aksEl('kat').classList.toggle('hidden', aks.tab !== 'yamaha');
   aksEl('sira').classList.toggle('hidden', aks.tab === 'set' || aks.tab === 'hediye');
-  aksEl('stok').classList.toggle('hidden', aks.tab === 'set');
   aksEl('hlim').classList.toggle('hidden', aks.tab !== 'hediye');
   aksEl('bar').classList.toggle('tek', aks.tab !== 'yamaha');
-  aksEl('stokbtn').classList.toggle('hidden', !(aks.tab === 'yamaha' && clAdmin()));
   aksAktifRender();
 }
 async function aksAktifRender(){
@@ -6323,9 +6333,9 @@ async function aksRender(){
   box.style.opacity = '';
 }
 const aksYSel = 'key,ad,tur,kategori,resim,fiyat,varyant,paket,gerekli,stok';
-// Stok süzgeci: stok sütunu Otosoft yüklemesinden gelir (yamaha_stok → stok_yukle). Kaydı olmayan ürünler (stok boş) iki süzgeçte de çıkmaz.
-const aksStokQ = () => aks.stokf === 'var' ? '&stok=gt.0' : aks.stokf === 'yok' ? '&stok=eq.0' : '';
-const aksStokOk = r => !aks.stokf || (aks.stokf === 'var' ? r.stok > 0 : r.stok === 0);
+// Stok süzgeci rafta (build87).
+const aksStokQ = () => '';   // build87: Otosoft stok rafta
+const aksStokOk = () => true;
 // Arama metninde bir Yamaha modeli var mı? ("r25 quickshifter", "mt 07 grenaj", "tracer 9 gt çanta")
 // Varsa: kalan kelimeler + model (Yamaha: uyumlu araç anahtarları; mağazalar: ürün adında model geçmeli)
 async function aksAracYukle(){ if(!aks.araclar){ try{ aks.araclar = await clRest('yamaha_arac?select=key,ad,yil,tur&order=ad.asc,yil.desc&limit=3000'); }catch(e){ return []; } } return aks.araclar; }
@@ -6409,108 +6419,9 @@ function aksRenkSec(varyant, renk){
   return varyant.find(v => { const r = aksN(v.renk); return r && (` ${m} `.includes(` ${r} `) || ` ${r} `.includes(` ${m} `)); }) || null;
 }
 // Yamaha kodlarının Premium Shop fiyatları
-// Bayi stoğu: Otosoft'tan indirilen STOK.xlsx yüklenir (yamaha_stok). Yeni yükleme eskisini siler; listede olmayan ürün "stokta yok" sayılır.
-aks.stok = new Map(); aks.stokTar = undefined;
-async function aksStokYukle(kodlar){
-  if(aks.stokTar === undefined){
-    try{ const r = await clRest('yamaha_stok?select=guncelleme&order=guncelleme.desc&limit=1'); aks.stokTar = r[0] ? r[0].guncelleme : null; }catch(e){ aks.stokTar = null; }
-  }
-  if(!aks.stokTar) return;
-  const ist = [...new Set(kodlar.filter(k => k && !aks.stok.has(k)))];
-  for(let i = 0; i < ist.length; i += 80){
-    const parca = ist.slice(i, i + 80);
-    try{
-      const r = await clRest(`yamaha_stok?select=kod,bayi,magaza,merkez&kod=in.(${parca.map(k => '"' + k + '"').join(',')})`);
-      parca.forEach(k => aks.stok.set(k, null)); r.forEach(x => aks.stok.set(x.kod, x));
-    }catch(e){ return; }
-  }
-}
-const aksStokTar = t => { try{ return new Date(t).toLocaleString('tr-TR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); }catch(e){ return ''; } };
-function aksStokRozet(kod){
-  if(!aks.stokTar) return '';
-  const x = aks.stok.get(kod), tit = 'Otosoft · ' + aksStokTar(aks.stokTar);
-  if(x && x.bayi > 0) { const dg = [x.magaza > 0 ? 'Mağaza ' + x.magaza : '', x.merkez > 0 ? 'Merkez ' + x.merkez : ''].filter(Boolean).join(' · ');
-    return `<span class="aks-stok var" title="${esc(tit)}">📦 Bayi stoğu: ${x.bayi} adet${dg ? ' · ' + dg : ''}</span>`; }
-  return `<span class="aks-stok yok" title="${esc(tit)}">Stokta yok</span>`;
-}
-// Otosoft STOK.xlsx → [{kod, bayi, yer}] (sadece Miktar > 0). Fiyat/maliyet sütunları okunmaz, gönderilmez.
-async function aksStokOku(file){
-  await szLoadZip();
-  const zip = await JSZip.loadAsync(await file.arrayBuffer());
-  const dec = t => String(t).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
-  const sst = [];
-  const sf = zip.file('xl/sharedStrings.xml');
-  if(sf){ const x = await sf.async('string'); (x.match(/<si>[\s\S]*?<\/si>|<si\/>/g) || []).forEach(si => sst.push(dec((si.match(/<t[^>]*>[\s\S]*?<\/t>/g) || []).map(t => t.replace(/<[^>]+>/g, '')).join('')))); }
-  const sheetName = Object.keys(zip.files).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]))[0];
-  if(!sheetName) throw new Error('Excel sayfası bulunamadı.');
-  const xml = await zip.file(sheetName).async('string');
-  const col = r => { let n = 0; for(const ch of r.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
-  const norm = t => String(t || '').trim().toLocaleLowerCase('tr').replace(/ı/g, 'i');
-  let H = null; const out = new Map(); let satir = 0;
-  const rowRe = /<row\b[^>]*>([\s\S]*?)<\/row>/g; let m;
-  while((m = rowRe.exec(xml))){
-    const cells = []; const cRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let c;
-    while((c = cRe.exec(m[1]))){
-      const at = c[1], r = (at.match(/\br="([A-Z]+)\d+"/) || [])[1]; if(!r) continue;
-      const t = (at.match(/\bt="(\w+)"/) || [])[1], body = c[2] || '';
-      let v = (body.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
-      if(t === 's') v = sst[+v]; else if(t === 'inlineStr') v = dec((body.match(/<t[^>]*>([\s\S]*?)<\/t>/) || [])[1] || ''); else if(v != null) v = dec(v);
-      cells[col(r)] = v;
-    }
-    if(!H){
-      const k = cells.findIndex(v => norm(v) === 'stok kod');
-      if(k >= 0){ H = {kod: k, miktar: cells.findIndex(v => norm(v) === 'miktar'), yer: cells.findIndex(v => norm(v) === 'raf yeri')}; if(H.miktar < 0) throw new Error('"Miktar" sütunu bulunamadı.'); }
-      continue;
-    }
-    const kod = String(cells[H.kod] || '').trim(); if(!kod) continue; satir++;
-    const q = Math.round(parseFloat(String(cells[H.miktar] || '0').replace(',', '.')) || 0); if(q <= 0) continue;
-    const yer = H.yer >= 0 ? String(cells[H.yer] || '').trim().slice(0, 80) : '';
-    const o = out.get(kod); if(o) o.bayi += q; else out.set(kod, {kod: kod.slice(0, 40), bayi: q, yer});
-  }
-  if(!H) throw new Error('Bu Otosoft stok dosyasına benzemiyor ("Stok Kod" sütunu yok).');
-  return {rows: [...out.values()], satir};
-}
-async function aksStokAc(){
-  const sh = document.getElementById('sheet');
-  let son = ''; try{ const r = await clRest('yamaha_stok?select=guncelleme&order=guncelleme.desc&limit=1'); if(r[0]) son = aksStokTar(r[0].guncelleme); }catch(e){}
-  sh.innerHTML = `<h3>📦 Bayi stoğunu güncelle</h3>
-    <div class="hint">Son güncelleme: <b>${son || 'henüz yok'}</b>. Yeni dosyalar yüklenince <b>eski stok tamamen silinir</b>. Herkese ortak görünür.</div>
-    <ol class="sub" style="margin:8px 0 8px 18px;line-height:1.5;"><li>Otosoft'ta stok listesini <b>her depo için ayrı</b> Excel (.xlsx) olarak indir.</li><li>İki dosyayı da seç, özeti kontrol et, <b>Kaydet</b>'e bas.</li></ol>
-    <label class="sub" style="display:block;margin-top:6px;font-weight:800;">Mağaza deposu</label><input type="file" id="aks-sf1" accept=".xlsx" class="field" style="width:100%;">
-    <label class="sub" style="display:block;margin-top:8px;font-weight:800;">Merkez Depo</label><input type="file" id="aks-sf2" accept=".xlsx" class="field" style="width:100%;">
-    <div class="sub" id="aks-sd" style="margin-top:6px;"></div>
-    <div class="pv-acts"><button class="primary-btn" id="aks-sk" disabled>Kaydet</button></div>
-    <div class="sz-acts" style="margin-top:8px;"><button type="button" class="ht-btn" id="aks-sx">Kapat</button></div>`;
-  document.getElementById('sheetBg').classList.add('open');
-  document.getElementById('aks-sx').onclick = closeSheet;
-  const d = document.getElementById('aks-sd'), bt = document.getElementById('aks-sk'); const V = {1: null, 2: null};
-  const ozet = () => {
-    bt.disabled = !(V[1] && V[2]);
-    const p = (ad, o) => o ? ad + ': <b>' + o.rows.length + '</b> ürün, <b>' + o.rows.reduce((a, r) => a + r.bayi, 0) + '</b> adet' : '';
-    d.innerHTML = [p('Mağaza', V[1]), p('Merkez', V[2])].filter(Boolean).join('<br>') + (V[1] && V[2] ? '' : (V[1] || V[2] ? '<br>Diğer depo dosyasını da seç.' : ''));
-  };
-  [1, 2].forEach(n => document.getElementById('aks-sf' + n).onchange = async e => {
-    const f = e.target.files[0]; V[n] = null; ozet(); if(!f) return;
-    d.textContent = 'Okunuyor…';
-    try{
-      const o = await aksStokOku(f);
-      if(!o.rows.length) throw new Error('Stoklu ürün bulunamadı. Dosya doğru mu?');
-      V[n] = o; ozet();
-    }catch(x){ d.textContent = 'Okunamadı: ' + (x.message || x); }
-  });
-  bt.onclick = async () => {
-    if(!(V[1] && V[2])) return; bt.disabled = true; d.textContent = 'Kaydediliyor…';
-    const M = new Map();
-    V[1].rows.forEach(r => M.set(r.kod, {kod: r.kod, m: r.bayi, d: 0}));
-    V[2].rows.forEach(r => { const o = M.get(r.kod); if(o) o.d = r.bayi; else M.set(r.kod, {kod: r.kod, m: 0, d: r.bayi}); });
-    const veri = [...M.values()];
-    try{
-      const r = await clRest('rpc/stok_yukle', {method: 'POST', body: {p: veri}});
-      aks.stok = new Map(); aks.stokTar = undefined; closeSheet();
-      showToast('Stok güncellendi: ' + veri.length + ' ürün (Yamaha ' + ((r && r.yamaha) || 0) + ', mağaza ' + ((r && r.magaza) || 0) + ' eşleşti)', 3600); aksRender();
-    }catch(x){ bt.disabled = false; d.textContent = 'Kaydedilemedi: ' + x.message; }
-  };
-}
+// build87: Otosoft bayi stoğu (STOK.xlsx → yamaha_stok) Bozy'nin isteğiyle rafta. Eski kod: gelistirme/build86 öncesi index.html (git geçmişi).
+async function aksStokYukle(){}
+function aksStokRozet(){ return ''; }
 async function aksPremYukle(kodlar){
   const ist = [...new Set(kodlar.filter(k => k && !aks.prem.has(k)))];
   for(let i = 0; i < ist.length; i += 80){
@@ -6893,8 +6804,6 @@ document.getElementById('aks-tabs').querySelectorAll('.chip').forEach(c => c.add
 let aksQT = null;
 document.getElementById('aks-q').addEventListener('input', e => { aks.q = e.target.value; aks.lim = 60; clearTimeout(aksQT); aksQT = setTimeout(aksRender, 300); });
 document.getElementById('aks-kat').addEventListener('change', e => { aks.kat = e.target.value; aksRender(); });
-document.getElementById('aks-stokbtn').addEventListener('click', aksStokAc);
-document.getElementById('aks-stok').addEventListener('change', e => { aks.stokf = e.target.value; lsSet('aks:stokf', aks.stokf); aks.lim = 60; aksRender(); });
 document.getElementById('aks-sira').addEventListener('change', e => { aks.sira = e.target.value; lsSet('aks:sira', aks.sira); aks.lim = 60; aksRender(); });
 document.getElementById('aks-more').addEventListener('click', () => { aks.lim += 60; aksRender(); });
 

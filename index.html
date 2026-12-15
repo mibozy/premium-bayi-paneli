@@ -851,7 +851,6 @@
       <div class="hero-date" id="heroDate"></div>
       <div class="cloud-bar"><span class="cl-dot" id="cl-dot"></span><span id="cl-user"></span><span class="cl-st" id="cl-st"></span><button type="button" class="ht-btn" id="cl-out">Çıkış</button></div>
       <div class="hdr-btns"><button class="tt" type="button"></button><button class="vt" type="button"></button><button type="button" class="ht-btn hidden" id="hm-yukle">📲 Uygulamayı yükle</button><button type="button" class="ht-btn" id="hm-edit">Düzeni değiştir</button><button type="button" class="ht-btn hidden" id="hm-reset">Varsayılan sıra</button><button type="button" class="ht-btn hidden" id="hm-bildirim">🔔 Bildirimleri aç</button></div>
-      <div class="km-stale hidden" data-nav-km="1"></div>
     </div>
     <div class="tkv" id="takvim"></div>
     <div class="tile-grid" id="tileGrid"></div>
@@ -3807,7 +3806,6 @@ function kmStaleCheck(){
   const msg = !d ? '⚠ Kampanya verisi hiç yapıştırılmamış.' : `⚠ Kampanya verisi güncel değil, son yapıştırma: ${d.toLocaleDateString('tr-TR', {day: '2-digit', month: '2-digit'})} ${d.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'})}. Bugünün tablosunu yapıştır.`;
   document.querySelectorAll('.km-stale').forEach(el => { el.classList.toggle('hidden', !eski); el.textContent = msg; });
 }
-document.querySelectorAll('.km-stale[data-nav-km]').forEach(el => el.addEventListener('click', () => { homeOpenTile('kampanya'); }));
 setInterval(kmStaleCheck, 60000);
 
 function kmStat(){ try{ kmStaleCheck(); }catch(e){} const n = kmCount(); return n ? `<b>${n}</b> model` : 'Tablo bekleniyor'; }

@@ -85,28 +85,47 @@
   #sideNav.duzen button{cursor:grab;} #sideNav.duzen button.gizli{opacity:.38;} #sideNav .yn-tut{margin-left:auto;display:flex;gap:2px;flex:none;}
   #sideNav .yn-tut span{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);font-size:12px;cursor:pointer;}
   #sideNav .yn-tut span:hover{background:var(--asphalt-2);} #sideNav button.yn-sur{opacity:.4;outline:2px dashed var(--stripe);}
-  .tkv{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 14px;}
+  .tkv{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 14px 10px;margin:0 0 16px;}
   html.light .tkv{box-shadow:0 6px 20px rgba(30,40,70,.09),inset 0 1px 0 rgba(255,255,255,.9);}
-  .tkv-bas{display:flex;align-items:center;gap:8px;margin-bottom:10px;} .tkv-bas b{font-size:16px;} .tkv-bas .ht-btn{margin-left:auto;}
-  .tkv-ok{background:none;border:1px solid var(--line);color:inherit;border-radius:10px;width:30px;height:30px;cursor:pointer;flex:none;font-weight:800;}
-  .tkv-gun{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:6px;overflow-x:auto;padding-bottom:2px;}
-  .tkv-g{position:relative;background:var(--asphalt-2);border:1px solid var(--line);border-radius:14px;padding:8px 2px;text-align:center;cursor:pointer;color:inherit;font:inherit;}
-  .tkv-g small{display:block;font-size:10.5px;font-weight:700;opacity:.7;text-transform:uppercase;} .tkv-g b{display:block;font-size:18px;line-height:1.2;}
-  .tkv-ay{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;} .tkv-ay > span{text-align:center;font-size:10.5px;font-weight:800;opacity:.6;padding:2px 0;}
-  .tkv-ay .tkv-g{padding:7px 0;border-radius:10px;} .tkv-ay .tkv-g b{font-size:14px;} .tkv-ay .tkv-g i{top:-4px;right:-3px;min-width:15px;height:15px;font-size:9.5px;padding:0 4px;}
-  .tkv-ay-bas{text-align:center;font-weight:800;font-size:14px;margin:0 0 8px;text-transform:capitalize;}
-  .tkv-g.gecmis:not(.sec){opacity:.5;} .tkv-ayb{margin-left:auto;} .tkv-bas .tkv-ayb + .ht-btn{margin-left:0;}
-  .tkv-g.sec{background:linear-gradient(135deg,var(--g1,#FFD84D),var(--g2,#FF8A3D));color:#1a1204;border-color:transparent;} .tkv-g.bug:not(.sec){border-color:var(--stripe);}
-  .tkv-g i{position:absolute;top:-5px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--blue);color:#fff;font-size:10.5px;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;}
-  .tkv-g i.kir{background:#E5484D;}
-  .tkv-liste{margin-top:12px;} .tkv-sat{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);}
-  .tkv-sat:first-child{border-top:0;} .tkv-sat .tkv-ic{font-size:18px;flex:none;width:26px;text-align:center;} .tkv-sat .tkv-yz{flex:1;min-width:0;}
-  .tkv-sat .tkv-yz b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tkv-sat .sub{margin-top:1px;}
-  .tkv-sat .tkv-dg{display:flex;gap:5px;flex:none;} .tkv-sat .tkv-dg .ht-btn{padding:6px 9px;text-decoration:none;}
-  .tkv-sat.gec b{color:#E5484D;} .tkv-bos{font-size:13px;opacity:.65;padding:8px 2px;}
-  body.desktop .tkv-gun{grid-template-columns:repeat(7,1fr);gap:10px;} body.desktop .tkv-g{padding:12px 4px;}
+  .tkv-bas{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;} .tkv-bas-yz{flex:1;min-width:140px;} .tkv-bas-yz b{font-size:17px;} .tkv-bas-yz .sub{margin:2px 0 0;} .tkv-bas-yz .sub::first-letter{text-transform:uppercase;}
+  .tkv-kont{display:flex;align-items:center;gap:6px;flex:none;}
+  .tkv-seg{display:flex;padding:3px;border-radius:999px;background:var(--asphalt-2);border:1px solid var(--line);} .tkv-seg button{border:0;background:none;color:inherit;font:inherit;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:999px;cursor:pointer;}
+  .tkv-seg button.on{background:linear-gradient(135deg,var(--g1,#FFD84D),var(--g2,#FF8A3D));color:#1a1204;}
+  .tkv-ok{background:var(--asphalt-2);border:1px solid var(--line);color:inherit;border-radius:12px;width:34px;height:34px;cursor:pointer;flex:none;font-weight:800;font-size:16px;line-height:1;}
+  .tkv-ok.donuyor{animation:bxDon 1s linear infinite;}
+  .tkv-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;} .tkv-nav .ht-btn{padding:7px 16px;} .tkv-nav .ht-btn[disabled]{opacity:.45;cursor:default;}
+  .tkv-gun{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
+  .tkv-g{position:relative;background:var(--asphalt-2);border:1px solid var(--line);border-radius:14px;padding:8px 0 10px;text-align:center;cursor:pointer;color:inherit;font:inherit;transition:transform .08s,background-color .12s;}
+  .tkv-g:active{transform:scale(.95);} .tkv-g small{display:block;font-size:10.5px;font-weight:800;opacity:.65;text-transform:capitalize;} .tkv-g b{display:block;font-size:18px;line-height:1.25;}
+  .tkv-g.paz b{color:#E5484D;} .tkv-g.sec b{color:inherit;}
+  .tkv-g.sec{background:linear-gradient(135deg,var(--g1,#FFD84D),var(--g2,#FF8A3D));color:#1a1204;border-color:transparent;box-shadow:0 4px 14px rgba(255,138,61,.3);} .tkv-g.bug:not(.sec){border-color:var(--stripe);border-width:2px;}
+  .tkv-g.gecmis:not(.sec){opacity:.5;}
+  .tkv-g i{display:none;} .tkv-nok{display:flex;justify-content:center;gap:3px;height:6px;margin-top:2px;} .tkv-nok em{width:6px;height:6px;border-radius:50%;background:var(--blue);} .tkv-nok em.is{background:var(--g2,#FF8A3D);} .tkv-nok em.kir{background:#E5484D;}
+  .tkv-g.sec .tkv-nok em{background:#1a1204;}
+  .tkv-ay{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;} .tkv-ay > span{text-align:center;font-size:10.5px;font-weight:800;opacity:.55;padding:2px 0 4px;}
+  .tkv-ay .tkv-g{padding:6px 0 6px;border-radius:10px;} .tkv-ay .tkv-g b{font-size:14px;}
+  .tkv-liste{margin-top:12px;} .tkv-gun-bas{display:flex;align-items:baseline;gap:8px;margin:0 2px 6px;} .tkv-gun-bas b{font-size:15px;text-transform:capitalize;} .tkv-gun-bas span{font-size:12px;opacity:.6;}
+  .tkv-grup{font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--steel-dim);margin:10px 2px 2px;} .tkv-grup span{opacity:.7;}
+  .tkv-sat{display:flex;align-items:center;gap:10px;padding:9px 6px;border-radius:12px;} .tkv-sat:hover{background:var(--asphalt-2);}
+  .tkv-sat .tkv-saat{font-size:12px;font-weight:800;opacity:.7;width:40px;flex:none;font-variant-numeric:tabular-nums;} .tkv-sat .tkv-ic{font-size:17px;flex:none;width:22px;text-align:center;}
+  .tkv-sat .tkv-yz{flex:1;min-width:0;cursor:pointer;} .tkv-sat .tkv-yz b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tkv-sat .sub{margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tkv-sat .tkv-dg{display:flex;gap:5px;flex:none;} .tkv-sat .tkv-dg .ht-btn{padding:7px 10px;text-decoration:none;}
+  .tkv-sat.gec{background:color-mix(in srgb,#E5484D 10%,transparent);} .tkv-sat.gec b{color:#E5484D;} .tkv-acik-bas{cursor:pointer;margin-top:6px;border-top:1px dashed var(--line);border-radius:0;padding-top:12px;}
+  .tkv-bos{font-size:13px;opacity:.65;padding:10px 6px;}
+  .tkv-ekle{display:block;width:100%;margin:10px 0 2px;padding:11px;border-radius:12px;border:1.5px dashed var(--line);background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;opacity:.85;} .tkv-ekle:hover{border-color:var(--stripe);opacity:1;}
+  .tkv-alt{margin:8px 2px 0;font-size:11px;opacity:.75;}
+  body.desktop .tkv{padding:18px 20px 14px;} body.desktop .tkv-gun{gap:10px;} body.desktop .tkv-g{padding:12px 0 12px;}
+  body.desktop .tkv-govde.ay{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start;} body.desktop .tkv-govde.ay .tkv-liste{margin-top:0;}
+  body.desktop .tkv-ay .tkv-g{padding:10px 0;}
+  @media (max-width:420px){ .tkv-g b{font-size:16px;} .tkv-sat .tkv-dg .ht-btn{padding:7px 8px;} .tkv-kont .ht-btn{padding:6px 9px;} }
+  @media (prefers-reduced-motion: reduce){ .tkv-g{transition:none;} .tkv-ok.donuyor{animation:none;opacity:.5;} }
+  .tkv-bas-yz{cursor:pointer;-webkit-user-select:none;user-select:none;} .tkv-kok{font-size:12px;opacity:.6;}
+  .tkv.kucuk .tkv-nav,.tkv.kucuk .tkv-liste,.tkv.kucuk .tkv-alt,.tkv.kucuk .tkv-kont .tkv-seg,.tkv.kucuk #tkv-ekip{display:none;} .tkv.kucuk .tkv-bas{margin-bottom:8px;} .tkv.kucuk{padding-bottom:12px;}
+  .tkv.kucuk .tkv-ay{display:none;}
   .it-hat{border-radius:999px;padding:3px 8px;background:color-mix(in srgb,var(--blue) 20%,transparent);} .it-hat.gec{background:#E5484D;color:#fff;}
   .it-kart.gec{border-color:#E5484D;box-shadow:0 0 0 2px rgba(229,72,77,.2);}
+  .sw-yeni{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:800;font-size:14px;color:#1a1204;background:linear-gradient(135deg,var(--g1,#FFD84D),var(--g2,#FF8A3D));box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;}
+  #bx-yenile.donuyor{animation:bxDon 1s linear infinite;} @keyframes bxDon{to{transform:rotate(360deg);}} @media (prefers-reduced-motion: reduce){#bx-yenile.donuyor{animation:none;opacity:.5;}}
   .bx-stok{border-radius:999px;padding:3px 8px;background:color-mix(in srgb,var(--green) 20%,transparent);} .bx-stok.s406{background:color-mix(in srgb,var(--orange) 22%,transparent);} .bx-stok.s3552{background:color-mix(in srgb,var(--blue) 22%,transparent);}
   .it-kart{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px;}
   .it-kart.bitti{border-color:var(--green);box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 25%,transparent);}
@@ -725,6 +744,9 @@
   .hdr-btns{flex-wrap:wrap;gap:6px;margin:12px 0 16px;}
   .hdr-btns .tt,.hdr-btns .vt,.hdr-btns .ht-btn{padding:6px 10px;font-size:11.5px;border-radius:999px;margin:0;}
   .hdr-btns .ht-btn.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#1a1204;}
+  body:not(.desktop) .hdr-btns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px;} body:not(.desktop) .hdr-btns::-webkit-scrollbar{display:none;} .hdr-btns > *{flex:none;white-space:nowrap;}
+  body.desktop .wrap{max-width:1400px;}
+  .bx-fil{scrollbar-width:none;} .bx-fil::-webkit-scrollbar{display:none;}
   /* seçili çipler: net, dolu vurgu */
   .chip{border-radius:999px;border-color:var(--line);}
   .chip.sel,.type-btn.active{background:linear-gradient(135deg,var(--g1),var(--g2)) !important;border-color:transparent !important;color:#1a1204 !important;font-weight:800;box-shadow:0 4px 14px rgba(255,138,61,.28);}
@@ -1929,7 +1951,8 @@ function initHomeDrag(){
     if(pwaIstem){ pwaIstem.prompt(); const r = await pwaIstem.userChoice.catch(() => null); if(r && r.outcome === 'accepted') pwaBtn.classList.add('hidden'); pwaIstem = null; return; }
     showToast(pwaIos ? 'Safari\'de alttaki Paylaş (□↑) düğmesine dokun → "Ana Ekrana Ekle"' : 'Tarayıcı menüsünden (⋮) "Uygulamayı yükle" ya da "Ana ekrana ekle"yi seç', 6000);
   });
-  if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if('serviceWorker' in navigator && location.protocol === 'https:'){ navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.addEventListener('message', e => { if(e.data && e.data.tip === 'yeni-surum' && !document.getElementById('sw-yeni')){ const d = document.createElement('button'); d.id = 'sw-yeni'; d.type = 'button'; d.className = 'sw-yeni'; d.textContent = '✨ Yeni sürüm hazır · Yenile'; d.addEventListener('click', () => location.reload()); document.body.appendChild(d); } }); }
   document.getElementById('hm-reset').addEventListener('click', () => { localStorage.removeItem(HOME_ORD_KEY); renderHomeTiles(); renderSide(); showToast('Varsayılan sıraya dönüldü'); });
 }
 
@@ -2124,7 +2147,7 @@ const itHatYaz = v => new Date(v).toLocaleString('tr-TR', {day: '2-digit', month
 function itGecSay(){ try{ return +(lsGet('it:gec') || 0) || 0; }catch(e){ return 0; } }
 function itSay(){ const b = itList.filter(x => !x.arsiv && x.user_id === (me && me.id)); lsSet('it:sayi', JSON.stringify(b.length)); lsSet('it:gec', String(b.filter(itGec).length)); }
 // Ana ekran takvimi: gün gün Bitrix "sonraki temas" (aranacaklar) + İş Takibi hatırlatmaları. Herkes kendi kayıtlarını görür.
-let tkvEkip = (typeof lsGet === 'function' && lsGet('tkv:ekip') === '1'), tkvAy = (typeof lsGet === 'function' && lsGet('tkv:ay') === '1'), tkvAyOfs = 0, tkvSec = 0, tkvHafta = 0, tkvBx = null, tkvBxT = 0, tkvItT = 0, tkvYuk = false, tkvSon = 0, tkvAcik = false;
+let tkvKucuk = (typeof lsGet === 'function' && lsGet('tkv:kucuk') === '1'), tkvEkip = (typeof lsGet === 'function' && lsGet('tkv:ekip') === '1'), tkvAy = (typeof lsGet === 'function' && lsGet('tkv:ay') === '1'), tkvAyOfs = 0, tkvSec = 0, tkvHafta = 0, tkvBx = null, tkvBxT = 0, tkvItT = 0, tkvYuk = false, tkvSon = 0, tkvAcik = false;
 const tkvGun = n => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
 const tkvOfs = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - tkvGun(0)) / 864e5);
 const tkvPzt = n => n - ((tkvGun(n).getDay() + 6) % 7);   // o günün haftasının pazartesisi
@@ -2142,43 +2165,64 @@ function tkvCiz(){
   const say = n => tkvGunOgeler(n);
   const bas = tkvPzt(0) + tkvHafta * 7, gunler = [...Array(7)].map((_, i) => bas + i);
   if(!tkvAy && !gunler.includes(tkvSec)) tkvSec = tkvHafta === 0 ? 0 : bas;
-  const hucre = (n, ay) => { const d = tkvGun(n), l = say(n), gec = l.some(o => o.gec); return `<button type="button" class="tkv-g${n === tkvSec ? ' sec' : ''}${n === 0 ? ' bug' : ''}${n < 0 ? ' gecmis' : ''}" data-g="${n}">${ay ? '' : `<small>${n === 0 ? 'Bugün' : d.toLocaleDateString('tr-TR', {weekday: 'short'})}</small>`}<b>${d.getDate()}</b>${l.length ? `<i class="${gec ? 'kir' : ''}">${l.length}</i>` : ''}</button>`; };
-  let ust; if(tkvAy){ const a = new Date(); a.setHours(0, 0, 0, 0); a.setDate(1); a.setMonth(a.getMonth() + tkvAyOfs);
+  const hucre = (n, ay) => { const d = tkvGun(n), l = say(n), gec = l.some(o => o.gec), nbx = l.filter(o => o.tur === 'bx').length, nis = l.length - nbx;
+    return `<button type="button" class="tkv-g${n === tkvSec ? ' sec' : ''}${n === 0 ? ' bug' : ''}${n < 0 ? ' gecmis' : ''}${d.getDay() === 0 ? ' paz' : ''}" data-g="${n}" aria-label="${d.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', weekday: 'long'})}${l.length ? ', ' + l.length + ' kayıt' : ''}">${ay ? '' : `<small>${n === 0 ? 'Bugün' : d.toLocaleDateString('tr-TR', {weekday: 'short'})}</small>`}<b>${d.getDate()}</b>${l.length ? `<span class="tkv-nok">${nbx ? '<em class="bx"></em>' : ''}${nis ? `<em class="${gec ? 'kir' : 'is'}"></em>` : ''}</span><i class="${gec ? 'kir' : ''}">${l.length}</i>` : ''}</button>`; };
+  let ust, ayBas = '';
+  if(tkvAy && !tkvKucuk){ const a = new Date(); a.setHours(0, 0, 0, 0); a.setDate(1); a.setMonth(a.getMonth() + tkvAyOfs);
     const ilk = tkvOfs(a), bos = (a.getDay() + 6) % 7, gs2 = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate();
-    ust = `<div class="tkv-ay-bas">${a.toLocaleDateString('tr-TR', {month: 'long', year: 'numeric'})}</div><div class="tkv-ay">${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(x => `<span>${x}</span>`).join('')}${'<span></span>'.repeat(bos)}${[...Array(gs2)].map((_, i) => hucre(ilk + i, true)).join('')}</div>`; }
-  else ust = `<div class="tkv-gun">${gunler.map(n => hucre(n, false)).join('')}</div>`;
+    ayBas = a.toLocaleDateString('tr-TR', {month: 'long', year: 'numeric'});
+    ust = `<div class="tkv-ay">${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(x => `<span>${x}</span>`).join('')}${'<span></span>'.repeat(bos)}${[...Array(gs2)].map((_, i) => hucre(ilk + i, true)).join('')}</div>`; }
+  else { const a = tkvGun(bas), z = tkvGun(bas + 6); ayBas = a.getMonth() === z.getMonth() ? `${a.getDate()}–${z.getDate()} ${z.toLocaleDateString('tr-TR', {month: 'long', year: 'numeric'})}` : `${a.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short'})} – ${z.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short', year: 'numeric'})}`;
+    ust = `<div class="tkv-gun">${gunler.map(n => hucre(n, false)).join('')}</div>`; }
   const sec = say(tkvSec), gs = tkvGun(tkvSec), acik = (itList || []).filter(r => tkvBenimMi(r) && !r.arsiv && !r.hatirlat), kim = r => r.user_id !== (me && me.id) ? ' · 👤 ' + esc(itKisi[r.user_id] || 'Ekip') : '';
+  const saat = o => o.gec && !tkvAyni(o.t, tkvGun(0)) ? o.t.toLocaleDateString('tr-TR', {day: '2-digit', month: '2-digit'}) : o.t.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'});
   const satir = o => { if(o.tur === 'is'){ const r = o.r, tt = IT_TUR[r.tur] || ['📝', ''];
-      return `<div class="tkv-sat${o.gec ? ' gec' : ''}" data-tid="${r.id}"><span class="tkv-ic">${o.gec ? '⏰' : tt[0]}</span><div class="tkv-yz"><b>${esc(r.baslik)}</b><div class="sub">${o.gec ? 'Gecikti · ' : ''}${o.t.toLocaleString('tr-TR', o.gec && !tkvAyni(o.t, tkvGun(0)) ? {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'} : {hour: '2-digit', minute: '2-digit'})}${r.musteri ? ' · ' + esc(r.musteri) : ''}${kim(r)}</div></div><div class="tkv-dg"><button type="button" class="ht-btn" data-ert="1" title="Yarına ertele">+1 gün</button><button type="button" class="ht-btn it-tamam" data-tam title="Tamamlandı">✓</button></div></div>`; }
-    const x = o.x, t = bxTelAl(x.tel);
-    return `<div class="tkv-sat"><span class="tkv-ic">📞</span><div class="tkv-yz"><b>${esc(x.TITLE || x.kisi || 'Bitrix')}</b><div class="sub">${o.t.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'})} · aranacak</div></div><div class="tkv-dg">${t ? `<a class="ht-btn" href="tel:+90${t}">📞</a><a class="ht-btn" href="https://wa.me/90${t}" target="_blank" rel="noopener">💬</a>` : ''}${x.link ? `<a class="ht-btn" href="${esc(x.link)}" target="_blank" rel="noopener">↗</a>` : ''}</div></div>`; };
-  k.innerHTML = `<div class="tkv-bas"><button type="button" class="tkv-ok" id="tkv-geri" title="${tkvAy ? 'Önceki ay' : 'Önceki hafta'}">‹</button><div><b>📅 Takvim</b><div class="sub" style="margin:0;">${gs.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', weekday: 'long'})}</div></div>${clAdmin() ? `<button type="button" class="ht-btn tkv-ayb${tkvEkip ? ' on' : ''}" id="tkv-ekip" title="Ekibin İş Takibi kayıtlarını da göster">👥 Ekip</button>` : ''}<button type="button" class="ht-btn${clAdmin() ? '' : ' tkv-ayb'}${tkvAy ? ' on' : ''}" id="tkv-ay">${tkvAy ? '▤ Hafta' : '▦ Ay'}</button><button type="button" class="ht-btn" id="tkv-ekle">+ Hatırlatma</button><button type="button" class="tkv-ok" id="tkv-yenile" title="Şimdi eşitle">↻</button><button type="button" class="tkv-ok" id="tkv-ileri">›</button></div>
-    ${ust}
-    <div class="tkv-liste">${sec.map(satir).join('') || `<div class="tkv-bos">${tkvYuk ? 'Yükleniyor…' : 'Bu gün için aranacak ya da hatırlatılacak bir şey yok.'}</div>`}${tkvSec === 0 && acik.length ? `<div class="tkv-sat" id="tkv-acik" style="cursor:pointer;"><span class="tkv-ic">🛠</span><div class="tkv-yz"><b>Tarihsiz açık işler (${acik.length})</b><div class="sub">İş Takibi · ${tkvAcik ? 'gizlemek için dokun' : 'görmek için dokun'}</div></div><span class="bxy-ok">${tkvAcik ? '▲' : '▼'}</span></div>${tkvAcik ? acik.map(r => `<div class="tkv-sat" data-tid="${r.id}"><span class="tkv-ic">${(IT_TUR[r.tur] || ['📝'])[0]}</span><div class="tkv-yz"><b>${esc(r.baslik)}</b><div class="sub">${[r.musteri, r.motor].filter(Boolean).map(esc).join(' · ') || 'İş Takibi'}${kim(r)}</div></div><div class="tkv-dg"><button type="button" class="ht-btn" data-hat title="Hatırlatma kur">⏰</button><button type="button" class="ht-btn it-tamam" data-tam title="Tamamlandı">✓</button></div></div>`).join('') : ''}` : ''}</div>
-    <div class="sub" style="margin-top:8px;font-size:11.5px;">${tkvSon ? 'Bitrix ve İş Takibi ile otomatik eşitlenir · son: ' + new Date(tkvSon).toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'}) : 'Eşitleniyor…'}</div>`;
+      return `<div class="tkv-sat${o.gec ? ' gec' : ''}" data-tid="${r.id}"><span class="tkv-saat">${saat(o)}</span><span class="tkv-ic">${o.gec ? '⏰' : tt[0]}</span><div class="tkv-yz"><b>${esc(r.baslik)}</b><div class="sub">${o.gec ? 'Gecikti · ' : ''}${esc(tt[1] || 'İş')}${r.musteri ? ' · ' + esc(r.musteri) : ''}${kim(r)}</div></div><div class="tkv-dg"><button type="button" class="ht-btn" data-ert="1" title="Yarına ertele">+1 gün</button><button type="button" class="ht-btn it-tamam" data-tam title="Tamamlandı">✓</button></div></div>`; }
+    const x = o.x, t = bxTelAl(x.tel), mod = (BX_MODEL.find(m => m[0] === String(x.UF_CRM_1783336030 || '')) || [])[1];
+    return `<div class="tkv-sat bx"><span class="tkv-saat">${saat(o)}</span><span class="tkv-ic">📞</span><div class="tkv-yz"><b>${esc(x.kisi || x.TITLE || 'Bitrix')}</b><div class="sub">Aranacak${mod ? ' · ' + esc(mod) : ''}${x.STAGE_ID && BX_ASAMA_AD[x.STAGE_ID] ? ' · ' + esc(BX_ASAMA_AD[x.STAGE_ID]) : ''}</div></div><div class="tkv-dg">${t ? `<a class="ht-btn" href="tel:+90${t}" title="Ara">📞</a><a class="ht-btn" href="https://wa.me/90${t}" target="_blank" rel="noopener" title="WhatsApp">💬</a>` : ''}${x.link ? `<a class="ht-btn" href="${esc(x.link)}" target="_blank" rel="noopener" title="Bitrix'te aç">↗</a>` : ''}</div></div>`; };
+  const bxL = sec.filter(o => o.tur === 'bx'), isL = sec.filter(o => o.tur === 'is');
+  const grup = (bas, l) => l.length ? `<div class="tkv-grup">${bas} <span>${l.length}</span></div>${l.map(satir).join('')}` : '';
+  const gunAd = tkvSec === 0 ? 'Bugün' : tkvSec === 1 ? 'Yarın' : tkvSec === -1 ? 'Dün' : gs.toLocaleDateString('tr-TR', {weekday: 'long'});
+  k.classList.toggle('kucuk', tkvKucuk);
+  k.innerHTML = `<div class="tkv-bas"><div class="tkv-bas-yz" id="tkv-kucult" title="${tkvKucuk ? 'Takvimi büyüt' : 'Takvimi küçült'}"><b>📅 Takvim <span class="tkv-kok">${tkvKucuk ? '▸' : '▾'}</span></b><div class="sub">${esc(tkvKucuk ? (sec.length ? gunAd + ': ' + sec.length + ' kayıt' + (sec.some(o => o.gec) ? ' · gecikmiş var' : '') : gunAd + ': boş') : ayBas)}</div></div>
+      <div class="tkv-kont">${clAdmin() ? `<button type="button" class="ht-btn${tkvEkip ? ' on' : ''}" id="tkv-ekip" title="Ekibin İş Takibi kayıtlarını da göster">👥 Ekip</button>` : ''}<div class="tkv-seg" role="group"><button type="button" class="${tkvAy ? '' : 'on'}" data-gor="h" id="tkv-ay-h">Hafta</button><button type="button" class="${tkvAy ? 'on' : ''}" data-gor="a" id="tkv-ay">Ay</button></div><button type="button" class="tkv-ok" id="tkv-yenile" title="Şimdi eşitle" aria-label="Şimdi eşitle">↻</button></div></div>
+    <div class="tkv-nav"><button type="button" class="tkv-ok" id="tkv-geri" title="${tkvAy ? 'Önceki ay' : 'Önceki hafta'}" aria-label="Önceki">‹</button><button type="button" class="ht-btn" id="tkv-bugun"${tkvSec === 0 && (tkvAy ? tkvAyOfs === 0 : tkvHafta === 0) ? ' disabled' : ''}>Bugün</button><button type="button" class="tkv-ok" id="tkv-ileri" title="${tkvAy ? 'Sonraki ay' : 'Sonraki hafta'}" aria-label="Sonraki">›</button></div>
+    <div class="tkv-govde${tkvAy ? ' ay' : ''}"><div>${ust}</div>
+    <div class="tkv-liste"><div class="tkv-gun-bas"><b>${esc(gunAd)}</b><span>${gs.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'})}</span></div>
+      ${grup('📞 Aranacaklar', bxL)}${grup('⏰ Hatırlatmalar', isL)}${sec.length ? '' : `<div class="tkv-bos">${tkvYuk ? 'Yükleniyor…' : 'Bu gün için aranacak ya da hatırlatılacak bir şey yok.'}</div>`}
+      ${tkvSec === 0 && acik.length ? `<div class="tkv-sat tkv-acik-bas" id="tkv-acik"><span class="tkv-saat">—</span><span class="tkv-ic">🛠</span><div class="tkv-yz"><b>Tarihsiz açık işler (${acik.length})</b><div class="sub">İş Takibi · ${tkvAcik ? 'gizlemek için dokun' : 'görmek için dokun'}</div></div><span class="bxy-ok">${tkvAcik ? '▲' : '▼'}</span></div>${tkvAcik ? acik.map(r => `<div class="tkv-sat" data-tid="${r.id}"><span class="tkv-saat"></span><span class="tkv-ic">${(IT_TUR[r.tur] || ['📝'])[0]}</span><div class="tkv-yz"><b>${esc(r.baslik)}</b><div class="sub">${[r.musteri, r.motor].filter(Boolean).map(esc).join(' · ') || 'İş Takibi'}${kim(r)}</div></div><div class="tkv-dg"><button type="button" class="ht-btn" data-hat title="Hatırlatma kur">⏰</button><button type="button" class="ht-btn it-tamam" data-tam title="Tamamlandı">✓</button></div></div>`).join('') : ''}` : ''}
+      <button type="button" class="tkv-ekle" id="tkv-ekle">+ ${tkvSec > 0 ? esc(tkvSec === 1 ? 'Yarın' : gs.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'})) + ' için' : ''} hatırlatma ekle</button></div></div>
+    <div class="sub tkv-alt">${tkvSon ? 'Bitrix ve İş Takibi ile otomatik eşitlenir · son: ' + new Date(tkvSon).toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'}) : 'Eşitleniyor…'}</div>`;
   k.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { tkvSec = +b.dataset.g; tkvHafta = Math.round((tkvPzt(tkvSec) - tkvPzt(0)) / 7); tkvCiz(); }));
   const kay = d => { if(tkvAy) tkvAyOfs += d; else { tkvHafta += d; const b2 = tkvPzt(0) + tkvHafta * 7; tkvSec = tkvHafta === 0 ? 0 : b2; } tkvCiz(); };
+  document.getElementById('tkv-kucult').addEventListener('click', () => { tkvKucuk = !tkvKucuk; lsSet('tkv:kucuk', tkvKucuk ? '1' : '0'); tkvCiz(); });
   document.getElementById('tkv-geri').addEventListener('click', () => kay(-1));
   document.getElementById('tkv-ileri').addEventListener('click', () => kay(1));
-  const ek = document.getElementById('tkv-ekip'); if(ek) ek.addEventListener('click', () => { tkvEkip = !tkvEkip; lsSet('tkv:ekip', tkvEkip ? '1' : '0'); tkvCiz(); if(tkvEkip) showToast('Ekibin İş Takibi kayıtları da görünüyor. Bitrix aramaları herkesin kendi Bitrix\'inde kalır.', 4000); });
-  document.getElementById('tkv-ay').addEventListener('click', () => { tkvAy = !tkvAy; lsSet('tkv:ay', tkvAy ? '1' : '0'); if(tkvAy){ const d = tkvGun(tkvSec), t = new Date(); tkvAyOfs = (d.getFullYear() - t.getFullYear()) * 12 + d.getMonth() - t.getMonth(); } else tkvHafta = Math.round((tkvPzt(tkvSec) - tkvPzt(0)) / 7); tkvCiz(); });
-  document.getElementById('tkv-yenile').addEventListener('click', e => { e.target.disabled = true; tkvYukle(true); });
+  document.getElementById('tkv-bugun').addEventListener('click', () => { tkvSec = 0; tkvHafta = 0; tkvAyOfs = 0; tkvCiz(); });
+  document.getElementById('tkv-yenile').addEventListener('click', e => { e.currentTarget.disabled = true; e.currentTarget.classList.add('donuyor'); tkvYukle(true); });
   const ac = document.getElementById('tkv-acik'); if(ac) ac.addEventListener('click', () => { tkvAcik = !tkvAcik; tkvCiz(); });
+  const ek = document.getElementById('tkv-ekip'); if(ek) ek.addEventListener('click', () => { tkvEkip = !tkvEkip; lsSet('tkv:ekip', tkvEkip ? '1' : '0'); tkvCiz(); if(tkvEkip) showToast('Ekibin İş Takibi kayıtları da görünüyor. Bitrix aramaları herkesin kendi Bitrix\'inde kalır.', 4000); });
+  const gor = ay => { if(ay === tkvAy) return; tkvAy = ay; lsSet('tkv:ay', tkvAy ? '1' : '0'); if(tkvAy){ const d = tkvGun(tkvSec), t = new Date(); tkvAyOfs = (d.getFullYear() - t.getFullYear()) * 12 + d.getMonth() - t.getMonth(); } else tkvHafta = Math.round((tkvPzt(tkvSec) - tkvPzt(0)) / 7); tkvCiz(); };
+  document.getElementById('tkv-ay').addEventListener('click', () => gor(!tkvAy));
+  document.getElementById('tkv-ay-h').addEventListener('click', () => gor(false));
   document.getElementById('tkv-ekle').addEventListener('click', () => { const d = tkvGun(Math.max(tkvSec, 0)); d.setHours(tkvSec <= 0 ? Math.min(new Date().getHours() + 1, 23) : 10, 0, 0, 0); itForm(null, {tur: 'is', hatirlat: d.toISOString()}); });
   k.querySelectorAll('[data-tid]').forEach(el => { const r = itList.find(x => x.id === el.dataset.tid); if(!r) return;
     const er = el.querySelector('[data-ert]'); if(er) er.addEventListener('click', () => itErtele(r, 1));
     const ht = el.querySelector('[data-hat]'); if(ht) ht.addEventListener('click', () => itForm(r));
-    el.querySelector('[data-tam]').addEventListener('click', e => arm(e.target, () => itYaz(r, {arsiv: true}, 'Tamamlandı, arşive taşındı'), 'Bitti mi?'));
+    el.querySelector('[data-tam]').addEventListener('click', e => arm(e.currentTarget, () => itYaz(r, {arsiv: true}, 'Tamamlandı, arşive taşındı'), 'Bitti mi?'));
     el.querySelector('.tkv-yz').addEventListener('click', () => homeOpenTile('takip')); });
 }
 async function tkvYukle(zorla){
   if(!(me && me.id) || tkvYuk) return; const simdi = Date.now(), is = [];
   if(zorla || simdi - tkvItT > 60e3){ tkvItT = simdi; is.push(clRest('takip?select=*&order=created_at.desc').then(l => { itList = l || []; itSay(); }).catch(() => {}));
+    if(clAdmin() && !Object.keys(itKisi).length){ let kl = []; try{ kl = kuList || []; }catch(_){} kl.forEach(x => itKisi[x.id] = x.full_name || x.email); }
     if(clAdmin() && !Object.keys(itKisi).length) is.push(clRest('profiles?select=id,full_name,email').then(k => (k || []).forEach(x => itKisi[x.id] = x.full_name || x.email)).catch(() => {})); }
+  if(!zorla && bxVeri && bxVeri.benim && !bxNext.benim && simdi - (bxVeriT.benim || 0) < 5 * 60e3){ tkvBx = bxVeri.benim; tkvBxT = bxVeriT.benim; }
   if(zorla || simdi - tkvBxT > 5 * 60e3){ tkvBxT = simdi; is.push((async () => {   // Bitrix: bağlıysa açık kartlar, 5 dakikada bir (Bitrix'te panel dışından yapılan değişiklikler de gelir; sadece okur)
-    const d = await clRest('rpc/bitrix_durum', {method: 'POST', body: {}}).catch(() => null); if(!(d && d.var)){ tkvBx = []; return; }
+    if(!(bxBag && Date.now() - bxBagT < 10 * 60e3)){ const d = await clRest('rpc/bitrix_durum', {method: 'POST', body: {}}).catch(() => null); bxBag = d && d.var ? d : null; bxBagT = bxBag ? Date.now() : 0; }
+    if(!bxBag){ tkvBx = []; return; }
     let l = [], st = 0; for(let i = 0; i < 6; i++){ const j = await bxFn({islem: 'liste', tur: 'benim', start: st}); l = l.concat(j.liste || []); if(!j.next) break; st = j.next; }
-    tkvBx = l; })().catch(() => { tkvBxT = 0; })); }
+    tkvBx = l; bxVeri.benim = l; bxNext.benim = null; bxVeriT.benim = Date.now(); })().catch(() => { tkvBxT = 0; })); }
   if(!is.length) return; tkvYuk = true; if(tkvBx === null) tkvCiz();
   await Promise.all(is); tkvYuk = false; tkvSon = Date.now(); tkvCiz();
   const t = document.querySelector('#tileGrid .tile[data-open="takip"]'); if(t){ let bd = t.querySelector('.tile-badge'), n = itGecSay(); if(n){ if(!bd){ bd = document.createElement('div'); bd.className = 'tile-badge'; t.appendChild(bd); } bd.textContent = n; } else if(bd) bd.remove(); }
@@ -2188,9 +2232,9 @@ setInterval(() => { if(document.body.dataset.view !== 'home' && document.body.da
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && (!document.body.dataset.view || document.body.dataset.view === 'home')) tkvYukle(); });
 if(location.hash === '#is-takibi') setTimeout(() => { if(me && me.id){ history.replaceState(null, '', location.pathname); homeOpenTile('takip'); } }, 1200);
 function itStat(){ try{ const n = JSON.parse(lsGet('it:sayi') || '0'); return `<b>${n}</b> açık iş`; }catch(e){ return 'Parça · aksesuar · iş'; } }
-async function itOpen(){ showView('takip'); itCiz(); await itYukle(); }
+async function itOpen(){ showView('takip'); itCiz(); if(Date.now() - tkvItT > 15e3 || !itList.length) await itYukle(); }
 async function itYukle(){
-  try{ itList = await clRest('takip?select=*&order=created_at.desc') || [];
+  try{ itList = await clRest('takip?select=*&order=created_at.desc') || []; tkvItT = Date.now();
     if(clAdmin() && !Object.keys(itKisi).length){ const k = await clRest('profiles?select=id,full_name,email'); (k || []).forEach(x => itKisi[x.id] = x.full_name || x.email); }
   }catch(e){ showToast('İş takibi alınamadı', 3000); }
   itSay(); itCiz();
@@ -2222,7 +2266,10 @@ function itCiz(){
     const g = el.querySelector('[data-geri]'); if(g) g.addEventListener('click', () => itYaz(r, {arsiv: false}, 'Geri alındı'));
     const sl = el.querySelector('[data-sil]'); if(sl) sl.addEventListener('click', () => arm(sl, async () => { try{ await clRest('takip?id=eq.' + r.id, {method: 'DELETE', prefer: 'return=minimal'}); itList = itList.filter(x => x !== r); itSay(); itCiz(); showToast('Silindi', 1800); }catch(e){ showToast('Silinemedi', 3000); } }, 'Silinsin mi?')); });
 }
-function itErtele(r, g){ return itYaz(r, {hatirlat: itGunSonra(g).toISOString(), hatirlat_son: null}, '⏰ ' + itHatYaz(itGunSonra(g)) + ' tarihine ertelendi'); }
+function itErtele(r, g){   // gecikmişse bugünden, ileri tarihliyse kendi tarihinden g gün sonraya
+  const h = r.hatirlat ? new Date(r.hatirlat) : null, y = h && h > new Date() ? new Date(h.getTime()) : itGunSonra(0);
+  if(h && h > new Date()) y.setDate(y.getDate() + g); else { y.setDate(y.getDate() + g); y.setHours(10, 0, 0, 0); }
+  return itYaz(r, {hatirlat: y.toISOString(), hatirlat_son: null}, '⏰ ' + itHatYaz(y) + ' tarihine ertelendi'); }
 async function itYaz(r, deg, msg){
   if(deg.adim) deg.adim = JSON.parse(JSON.stringify(deg.adim));
   const eski = {...r}; Object.assign(r, deg, {updated_at: new Date().toISOString()}); itCiz();
@@ -2342,7 +2389,7 @@ async function bxSiraKaydet(x, o, ad, tel){
   await bxSiraYukle(); return ma;
 }
 async function bxSiraDurum(id, durum){ await clRest('stok_sira?id=eq.' + id, {method: 'PATCH', body: {durum, updated_at: new Date().toISOString()}, prefer: 'return=minimal'}); }
-let bxSek = 'benim', bxVeri = {benim: null, havuz: null}, bxNext = {}, bxQ = '';
+let bxSek = 'benim', bxVeri = {benim: null, havuz: null}, bxVeriT = {}, bxNext = {}, bxQ = '', bxBagT = 0;
 async function bxFn(body){
   if(!['liste', 'detay', 'durum'].includes(body.islem)) tkvBxT = 0;
   const r = await fetch(SB_URL + '/functions/v1/bitrix', {method: 'POST', headers: {apikey: SB_KEY, Authorization: 'Bearer ' + await clToken(), 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
@@ -2378,8 +2425,9 @@ function bxBagCiz(){
 async function bxOpen(){
   showView('bitrix'); if(!bxF) bxF = bxYeni();
   const b = document.getElementById('bx-body'); b.innerHTML = '<div class="sub">Bitrix bağlantısı kontrol ediliyor…</div>';
-  let d = null; try{ d = await clRest('rpc/bitrix_durum', {method: 'POST', body: {}}); }catch(e){}
-  bxBag = d && d.var ? d : null;
+  if(!(bxBag && Date.now() - bxBagT < 10 * 60e3)){   // bağlantı durumu 10 dakika geçerli
+    let d = null; try{ d = await clRest('rpc/bitrix_durum', {method: 'POST', body: {}}); }catch(e){}
+    bxBag = d && d.var ? d : null; bxBagT = bxBag ? Date.now() : 0; }
   if(!bxBag){ document.getElementById('bx-sek').innerHTML = ''; bxBagCiz(); return; }
   bxSekCiz(true);
 }
@@ -2390,12 +2438,17 @@ function bxSekCiz(yukle){
   if(bxSek === 'yeni') return bxCiz();
   if(bxSek === 'bag') return bxBagCiz();
   if(bxSek === 'sira') return bxSiraCiz(true);
-  if(yukle) bxYukle(bxSek); else bxListeCiz();
+  const v = bxVeri[bxSek];
+  if(v){ bxListeCiz(); if(Date.now() - (bxVeriT[bxSek] || 0) > 60e3) bxYukle(bxSek, false, true); }   // önce bellekten anında, eskiyse arkada tazele
+  else bxYukle(bxSek);
 }
-async function bxYukle(tur, devam){
-  const b = document.getElementById('bx-body'); if(!devam) b.innerHTML = '<div class="sub" style="padding:10px 2px;">Bitrix\'ten alınıyor…</div>';
-  try{ const [j] = await Promise.all([bxFn({islem: 'liste', tur, start: devam ? bxNext[tur] : 0}), tur === 'benim' && !devam ? bxSiraYukle() : null]); bxVeri[tur] = devam ? bxVeri[tur].concat(j.liste) : j.liste; bxNext[tur] = j.next; bxVeri[tur + 'Top'] = j.total; }
-  catch(e){ if(!devam) b.innerHTML = `<div class="ts-err">Bitrix\'ten alınamadı: ${esc(e.message)}</div>`; else showToast(e.message, 3500); return; }
+async function bxYukle(tur, devam, sessiz){
+  const b = document.getElementById('bx-body'); if(!devam && !sessiz) b.innerHTML = '<div class="sub" style="padding:10px 2px;">Bitrix\'ten alınıyor…</div>';
+  if(sessiz){ const y = document.getElementById('bx-yenile'); if(y) y.classList.add('donuyor'); }
+  try{ const [j] = await Promise.all([bxFn({islem: 'liste', tur, start: devam ? bxNext[tur] : 0}), tur === 'benim' && !devam ? bxSiraYukle() : null]); bxVeri[tur] = devam ? bxVeri[tur].concat(j.liste) : j.liste; bxNext[tur] = j.next; bxVeri[tur + 'Top'] = j.total; bxVeriT[tur] = Date.now();
+    if(tur === 'benim' && !j.next){ tkvBx = bxVeri.benim; tkvBxT = Date.now(); } }
+  catch(e){ if(!devam && !sessiz) b.innerHTML = `<div class="ts-err">Bitrix\'ten alınamadı: ${esc(e.message)}</div>`; else showToast(e.message, 3500); return; }
+  finally{ const y = document.getElementById('bx-yenile'); if(y) y.classList.remove('donuyor'); }
   if(bxSek === tur) bxListeCiz();
 }
 const bxTarih = v => { if(!v) return null; const d = new Date(v); return isNaN(d) ? null : d; };
@@ -2412,7 +2465,7 @@ function bxListeCiz(){
       ${x.kisi || t ? `<div class="sub">${esc(x.kisi)}${t ? ' · ' + esc(telGoster(t)) : ''}</div>` : ''}
       ${sr ? `<div class="bx-talep" style="font-weight:700;">📦 Sırada: ${esc(sr.model_ad)} · ${esc(bxRenkYaz(sr.renk))} · ${new Date(sr.tarih).toLocaleDateString('tr-TR')}</div>` : ''}
       ${tal ? `<div class="bx-talep">📝 ${esc(tal.slice(0, 160))}</div>` : ''}
-      ${tm && !havuz ? `<div class="sub" style="font-weight:700;${gec ? 'color:var(--green);' : ''}">📅 Sonraki temas: ${tm.toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div>` : ''}
+      ${tm && !havuz ? `<div class="sub" style="font-weight:700;${gec ? 'color:var(--green);' : tm < bxGunBasi() ? 'color:#E5484D;' : ''}">${tm < bxGunBasi() ? '⏰ Temas geçti' : '📅 Sonraki temas'}: ${tm.toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div>` : ''}
       <div class="it-alt">${t ? `<a class="ht-btn" href="tel:+90${t}">📞 Ara</a><a class="ht-btn" href="https://wa.me/90${t}" target="_blank" rel="noopener">💬</a>` : ''}<a class="ht-btn" href="${esc(x.link)}" target="_blank" rel="noopener">↗ Bitrix</a>${havuz ? `<button type="button" class="ht-btn it-tamam" data-al="${x.ID}">Bana al</button>` : `<button type="button" class="ht-btn it-tamam" data-gun="${x.ID}">Güncelle</button>`}</div></div>`; };
   let h = `<div class="bx-ust"><input class="field" id="bx-ara" placeholder="${havuz ? 'Ara: ad, telefon…' : 'Ara: ad, tel, model, not (örn. gri)'}" value="${esc(bxQ)}" autocomplete="off">${havuz ? '' : `<div class="bx-gor"><button type="button" data-gor="pano" class="${bxGor === 'pano' ? 'sel' : ''}">▦ Pano</button><button type="button" data-gor="liste" class="${bxGor === 'liste' ? 'sel' : ''}">☰ Liste</button></div>`}</div>`;
   const fil = (BX_FIL.find(f => f[0] === bxFil) || BX_FIL[0])[2];
@@ -2642,7 +2695,7 @@ function bxGunForm(x, yeniAsama){
   };
   ciz(); document.getElementById('sheetBg').classList.add('open');
 }
-document.getElementById('bx-yenile').addEventListener('click', () => { if(bxSek === 'sira') return bxSiraCiz(true); if(bxSek === 'yeni' || bxSek === 'bag') return; bxYukle(bxSek); });
+document.getElementById('bx-yenile').addEventListener('click', () => { if(bxSek === 'sira') return bxSiraCiz(true); if(bxSek === 'yeni' || bxSek === 'bag') return; bxYukle(bxSek, false, !!bxVeri[bxSek]); });
 const BX_ASAMA_ALT = {UC_SZXYW4: 'Sende, takipte', PREPAYMENT_INVOICE: 'Temas tarihi zorunlu', NEW: 'Havuza bırak'};
 function bxCiz(){
   const f = bxF, b = document.getElementById('bx-body'), son = JSON.parse(lsGet('bx:son') || '[]'), sonAcik = lsGet('bx:sonAcik') === '1';
@@ -3601,9 +3654,14 @@ function renderShare(id, text, subject, extra = [], plainOverride){
    ============================================================ */
 const HOME_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>';
 let SITE_LINKS = [['Fiyat Listesi', 'https://www.yamaha-motor.eu/tr/tr/fiyat-listesi/road/'], ['Premium Shop', 'https://www.premiummotosiklet.shop/'], ['Premium Motosiklet', 'https://premiummotosiklet.com/'], ['Motoliz', 'https://www.motoliz.com/']];
-function setMode(m){
-  localStorage.setItem('bayi:gorunum', m);
-  document.body.classList.toggle('desktop', m === 'desktop'); document.body.classList.toggle('mobile', m !== 'desktop');
+let gorunumSecim = 'mobil';
+function setMode(m, kaydet = true){
+  gorunumSecim = m;
+  if(kaydet) localStorage.setItem('bayi:gorunum', m);
+  // masaüstü seçili ama pencere dar (gerçek geniş ekranda daraltılmış pencere) → geçici mobil düzen
+  const dar = m === 'desktop' && screen.width >= 900 && window.innerWidth < 860;
+  const e = dar ? 'mobil' : m;
+  document.body.classList.toggle('desktop', e === 'desktop'); document.body.classList.toggle('mobile', e !== 'desktop');
   const vp = document.querySelector('meta[name=viewport]');
   if(vp) vp.setAttribute('content', m === 'desktop' && screen.width < 900 ? 'width=1280' : 'width=device-width, initial-scale=1.0, maximum-scale=1.0');
   document.querySelectorAll('.vt').forEach(b => b.textContent = m === 'desktop' ? 'Mobil görünüm' : 'Masaüstü görünüm');
@@ -3621,22 +3679,26 @@ function yanListe(){
   const ay = yanAyar(); if(ay.sira.length){ const r2 = id => { const i = ay.sira.indexOf(id); return i < 0 ? 999 : i; }; l = l.map((x, i) => [x, i]).sort((a, b) => (r2(a[0][0]) - r2(b[0][0])) || (a[1] - b[1])).map(p => p[0]); }
   return {l, gizli: ay.gizli};
 }
+let yanImza = '';
 function renderSide(){
   const box = document.getElementById('sideNav'); if(!box) return;
   const {l, gizli} = yanListe(), gor = yanDuzen ? l : l.filter(n => !gizli.includes(n[0]));
+  const imza = yanDuzen + '|' + gor.map(n => n[0] + ':' + n[1]).join(',') + '|' + gizli.join(',');
+  if(imza === yanImza && box.firstChild){ markSide(document.body.dataset.view || 'home'); return; }
+  yanImza = imza;
   box.classList.toggle('duzen', yanDuzen);
   box.innerHTML = `<div class="yn-duz"><span>Menü</span><button type="button" class="ht-btn${yanDuzen ? ' on' : ''}" id="yn-duz">${yanDuzen ? 'Bitti' : '✎ Düzenle'}</button></div>`
     + `<button data-n="home">${HOME_ICON}<span>Ana Sayfa</span></button>`
     + gor.map(n => `<button data-n="${n[0]}"${gizli.includes(n[0]) ? ' class="gizli"' : ''}>${n[2]}<span>${n[1]}</span>${yanDuzen ? `<span class="yn-tut"><span data-yk="-1" title="Yukarı">↑</span><span data-yk="1" title="Aşağı">↓</span><span data-yg title="${gizli.includes(n[0]) ? 'Göster' : 'Gizle'}">${gizli.includes(n[0]) ? '🙈' : '👁'}</span></span>` : ''}</button>`).join('')
     + (yanDuzen ? `<div class="sub" style="margin:6px 4px 0;">Sürükle ya da ↑↓ ile sırala · 👁 ile gizle. <a href="#" id="yn-vars" style="color:inherit;">Varsayılana dön</a></div>` : '');
-  document.getElementById('yn-duz').addEventListener('click', () => { yanDuzen = !yanDuzen; renderSide(); if(!yanDuzen) showToast('Menü kaydedildi', 1500); });
-  const vr = document.getElementById('yn-vars'); if(vr) vr.addEventListener('click', e => { e.preventDefault(); localStorage.removeItem(YAN_KEY); renderSide(); });
+  document.getElementById('yn-duz').addEventListener('click', () => { yanDuzen = !yanDuzen; yanImza = ''; renderSide(); if(!yanDuzen) showToast('Menü kaydedildi', 1500); });
+  const vr = document.getElementById('yn-vars'); if(vr) vr.addEventListener('click', e => { e.preventDefault(); localStorage.removeItem(YAN_KEY); yanImza = ''; renderSide(); });
   const sirala = () => { const a = yanAyar(); a.sira = [...box.querySelectorAll('button[data-n]')].map(b => b.dataset.n).filter(n => n !== 'home'); yanKaydet(a); };
   box.querySelectorAll('button[data-n]').forEach(b => b.addEventListener('click', e => {
     if(yanDuzen){
       const k = e.target.closest('[data-yk]'), g = e.target.closest('[data-yg]');
-      if(k && b.dataset.n !== 'home'){ const d = +k.dataset.yk, sib = d < 0 ? b.previousElementSibling : b.nextElementSibling; if(sib && sib.matches('button[data-n]') && sib.dataset.n !== 'home'){ d < 0 ? sib.before(b) : sib.after(b); sirala(); renderSide(); } }
-      if(g){ const a = yanAyar(), n = b.dataset.n; a.gizli = a.gizli.includes(n) ? a.gizli.filter(x => x !== n) : a.gizli.concat(n); if(!a.sira.length) a.sira = l.map(x => x[0]); yanKaydet(a); renderSide(); }
+      if(k && b.dataset.n !== 'home'){ const d = +k.dataset.yk, sib = d < 0 ? b.previousElementSibling : b.nextElementSibling; if(sib && sib.matches('button[data-n]') && sib.dataset.n !== 'home'){ d < 0 ? sib.before(b) : sib.after(b); sirala(); yanImza = ''; renderSide(); } }
+      if(g){ const a = yanAyar(), n = b.dataset.n; a.gizli = a.gizli.includes(n) ? a.gizli.filter(x => x !== n) : a.gizli.concat(n); if(!a.sira.length) a.sira = l.map(x => x[0]); yanKaydet(a); yanImza = ''; renderSide(); }
       return;
     }
     setHomeEdit(false);
@@ -3648,7 +3710,7 @@ function renderSide(){
     box.querySelectorAll('button[data-n]').forEach(b => { if(b.dataset.n === 'home') return;
       b.addEventListener('pointerdown', e => { if(e.target.closest('.yn-tut')) return; e.preventDefault(); sur = b; b.classList.add('yn-sur'); try{ b.setPointerCapture(e.pointerId); }catch(_){} });
       b.addEventListener('pointermove', e => { if(sur !== b) return; const ust = [...box.querySelectorAll('button[data-n]')].find(x => { if(x === b || x.dataset.n === 'home') return false; const r = x.getBoundingClientRect(); return e.clientY >= r.top && e.clientY <= r.bottom; }); if(ust){ const k = [...box.children]; k.indexOf(b) < k.indexOf(ust) ? ust.after(b) : ust.before(b); } });
-      const bit = () => { if(sur !== b) return; b.classList.remove('yn-sur'); sur = null; sirala(); };
+      const bit = () => { if(sur !== b) return; b.classList.remove('yn-sur'); sur = null; sirala(); yanImza = ''; };
       b.addEventListener('pointerup', bit); b.addEventListener('pointercancel', bit); });
   }
   linksRender();
@@ -3686,8 +3748,10 @@ function initTheme(){
 }
 function initUI(){
   initTheme(); initHomeDrag();
-  setMode(localStorage.getItem('bayi:gorunum') || (window.innerWidth >= 1100 ? 'desktop' : 'mobil'));
-  document.querySelectorAll('.vt').forEach(b => b.addEventListener('click', () => setMode(document.body.classList.contains('desktop') ? 'mobil' : 'desktop')));
+  const gKay = localStorage.getItem('bayi:gorunum');
+  setMode(gKay || (window.innerWidth >= 1100 ? 'desktop' : 'mobil'), false);
+  document.querySelectorAll('.vt').forEach(b => b.addEventListener('click', () => setMode(gorunumSecim === 'desktop' ? 'mobil' : 'desktop')));
+  let gRz = 0; window.addEventListener('resize', () => { clearTimeout(gRz); gRz = setTimeout(() => setMode(localStorage.getItem('bayi:gorunum') || (window.innerWidth >= 1100 ? 'desktop' : 'mobil'), false), 200); });
   renderSide(); heroDate(); setInterval(heroDate, 30000);
 }
 

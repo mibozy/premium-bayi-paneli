@@ -1,7 +1,7 @@
 // Bayi Paneli — uygulama olarak yüklenebilmesi için servis çalışanı. Made By : İbrahim Boz
 // Her açılışta güncel sürüm internetten alınır; internet yoksa son açılan sürüm gösterilir. Veri (Supabase) önbelleğe alınmaz.
 // Şablonlar (sablon/, sürüm ?v= ile) önbellekten verilir.
-const C = 'bayi-paneli-v1';   // build67: push eklendi
+const C = 'bayi-paneli-v1';   // build67: push eklendi · build89: önce kayıtlı sürüm, arkada güncelleme
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
@@ -12,8 +12,20 @@ self.addEventListener('fetch', e => {
     return;
   }
   if(r.method !== 'GET' || r.mode !== 'navigate' || u.origin !== location.origin) return;
-  e.respondWith(fetch(r).then(res => { const k = res.clone(); caches.open(C).then(c => c.put('./', k)); return res; })
-    .catch(() => caches.open(C).then(c => c.match('./')).then(x => x || Response.error())));
+  // build89: kayıtlı sürüm varsa anında aç (hızlı açılış), internetten yenisini arkada al; değiştiyse "Yenile" uyarısı göster
+  e.respondWith(caches.open(C).then(async c => {
+    const eski = await c.match('./');
+    const ag = fetch(r).then(async res => {
+      if(res.ok && res.type === 'basic'){
+        const yeni = res.clone(), et = s => s && (s.headers.get('etag') || s.headers.get('last-modified'));
+        await c.put('./', yeni);
+        if(eski && et(eski) && et(res) && et(eski) !== et(res)){ const l = await self.clients.matchAll({type: 'window'}); l.forEach(k => k.postMessage({tip: 'yeni-surum'})); }
+      }
+      return res;
+    });
+    if(eski){ e.waitUntil(ag.catch(() => {})); return eski; }
+    return ag.catch(() => Response.error());
+  }));
 });
 // build67: bildirimler (Web Push). Panel kapalıyken de gelir; dokununca paneli açar.
 self.addEventListener('push', e => {

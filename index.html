@@ -59,6 +59,27 @@
   .bx-kapat{position:fixed;left:0;right:0;bottom:0;z-index:9998;display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--asphalt);border-top:1px solid var(--line);} .bx-kapat div{flex:1;text-align:center;padding:14px 4px;border:2px dashed var(--line);border-radius:12px;font-size:12.5px;font-weight:700;}
   .bx-kart{cursor:pointer;} .bxd-g{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin:8px 0;} .bxd-g dt{opacity:.65;} .bxd-g dd{margin:0;font-weight:600;} .bxd-ak{border-left:3px solid var(--line);padding:4px 0 6px 10px;margin:0 0 8px;font-size:13px;} .bxd-ak .sub{font-size:11.5px;}
   .bx-talep{font-size:12.5px;margin-top:4px;opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .bx-sek{display:flex;gap:4px;padding:4px;margin:0 0 12px;background:var(--asphalt-2);border:1px solid var(--line);border-radius:16px;overflow-x:auto;scrollbar-width:none;} .bx-sek::-webkit-scrollbar{display:none;}
+  .bx-sek .chip{flex:1 0 auto;text-align:center;background:none;border-color:transparent;padding:9px 12px;white-space:nowrap;} .bx-sek .chip[data-sek="bag"]{flex:0 0 auto;}
+  .bxy{max-width:760px;} .bxy-kart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;transition:border-color .15s;}
+  .bxy-kart.bxy-eksik{border-color:var(--danger);box-shadow:0 0 0 2px color-mix(in srgb,var(--danger) 25%,transparent);}
+  .bxy-baslik{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;margin-bottom:12px;}
+  .bxy-no{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#1a1204;background:linear-gradient(135deg,var(--g1,#FFD84D),var(--g2,#FF8A3D));flex:none;}
+  .bxy-iki{display:grid;grid-template-columns:1fr;gap:0 10px;} @media(min-width:560px){.bxy-iki{grid-template-columns:1.3fr 1fr;}} body.desktop .bxy-iki{grid-template-columns:1.3fr 1fr;}
+  .bxy-bas{display:flex;align-items:center;gap:11px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0;}
+  .bxy-bas b{display:block;font-size:15px;} .bxy-bas small{display:block;color:var(--steel-dim);font-size:12px;margin-top:2px;font-weight:500;}
+  .bxy-bas + *{margin-top:12px;} .bxy-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--asphalt-2);border:1px solid var(--line);font-size:17px;flex:none;}
+  .bxy-ok{margin-left:auto;opacity:.6;font-size:13px;flex:none;}
+  .bxy-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;}
+  .bxy-seg .chip{border-radius:12px;text-align:center;padding:10px 4px;display:flex;flex-direction:column;justify-content:center;gap:3px;line-height:1.15;}
+  .bxy-seg .chip small{font-size:10.5px;font-weight:600;opacity:.72;}
+  .bxy-ek .chips{margin-bottom:10px;} .bxy-ek .fl{margin-top:4px;}
+  .bxy-alt{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--asphalt) 72%,transparent);}
+  .bxy-alt .primary-btn{flex:1;margin:0;padding:15px;font-size:16px;} .bxy-alt .ht-btn{flex:none;padding:12px 14px;font-size:13px;}
+  .bxy-tamam{border-color:color-mix(in srgb,var(--green) 55%,transparent);background:color-mix(in srgb,var(--green) 12%,var(--card));}
+  .bxy-tamam .bxy-ic{background:color-mix(in srgb,var(--green) 25%,transparent);}
+  .bxy-son .ts-row{display:flex;align-items:center;gap:8px;margin:8px 0 0;}
+  html.light .bxy-kart{box-shadow:0 6px 20px rgba(30,40,70,.09),inset 0 1px 0 rgba(255,255,255,.9);}
   .bx-stok{border-radius:999px;padding:3px 8px;background:color-mix(in srgb,var(--green) 20%,transparent);} .bx-stok.s406{background:color-mix(in srgb,var(--orange) 22%,transparent);} .bx-stok.s3552{background:color-mix(in srgb,var(--blue) 22%,transparent);}
   .it-kart{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px;}
   .it-kart.bitti{border-color:var(--green);box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 25%,transparent);}
@@ -2256,7 +2277,8 @@ async function bxOpen(){
   bxSekCiz(true);
 }
 function bxSekCiz(yukle){
-  document.getElementById('bx-sek').innerHTML = [['benim', '👤 Müşterilerim'], ['havuz', '🌊 Lead Havuzu'], ['sira', '📦 Sıra'], ['yeni', '➕ Yeni kayıt'], ['bag', '⚙']].map(([k, l]) => `<div class="chip${bxSek === k ? ' sel' : ''}" data-sek="${k}">${l}</div>`).join('');
+  const sk = document.getElementById('bx-sek'); sk.className = 'bx-sek';
+  sk.innerHTML = [['benim', '👤 Müşterilerim'], ['havuz', '🌊 Lead Havuzu'], ['sira', '📦 Sıra'], ['yeni', '➕ Yeni kayıt'], ['bag', '⚙']].map(([k, l]) => `<div class="chip${bxSek === k ? ' sel' : ''}" data-sek="${k}">${l}</div>`).join('');
   document.querySelectorAll('#bx-sek [data-sek]').forEach(c => c.addEventListener('click', () => { bxSek = c.dataset.sek; bxSekCiz(!bxVeri[bxSek]); }));
   if(bxSek === 'yeni') return bxCiz();
   if(bxSek === 'bag') return bxBagCiz();
@@ -2514,43 +2536,73 @@ function bxGunForm(x, yeniAsama){
   ciz(); document.getElementById('sheetBg').classList.add('open');
 }
 document.getElementById('bx-yenile').addEventListener('click', () => { if(bxSek === 'sira') return bxSiraCiz(true); if(bxSek === 'yeni' || bxSek === 'bag') return; bxYukle(bxSek); });
+const BX_ASAMA_ALT = {UC_SZXYW4: 'Sende, takipte', PREPAYMENT_INVOICE: 'Temas tarihi zorunlu', NEW: 'Havuza bırak'};
 function bxCiz(){
-  const f = bxF, b = document.getElementById('bx-body'), son = JSON.parse(lsGet('bx:son') || '[]');
-  b.innerHTML = `<div class="section">
-    <div class="fl">Mesajı yapıştır (Sahibinden / WhatsApp) <small style="font-weight:500;">isteğe bağlı</small></div>
-    <textarea class="field" id="bx-msj" rows="3" placeholder="Mesajı buraya yapıştır, telefon ve modeli ben bulayım">${esc(f.mesaj)}</textarea>
-    <button type="button" class="ht-btn" id="bx-ayikla" style="margin-top:8px;">🔍 Bilgileri ayıkla</button>
-    <div class="fl ts-req">Müşteri adı soyadı</div><input class="field" id="bx-ad" maxlength="80" value="${esc(f.ad)}" placeholder="Ad Soyad">
-    <div class="fl ts-req">Telefon</div><input class="field" id="bx-tel" inputmode="tel" maxlength="16" value="${esc(f.tel)}" placeholder="05xx xxx xx xx">
-    <div class="fl ts-req">Aşama</div>${bxChips('asama', BX_ASAMA)}
-    <div class="fl ts-req">Kaynak</div>${bxChips('kaynak', BX_KAYNAK)}
-    <div class="fl">Kanal</div>${bxChips('kanal', BX_KANAL)}
-    <div class="fl">İlgilendiği model</div><select class="field" id="bx-model"><option value="">Seçilmedi</option>${BX_MODEL.map(([id, l]) => `<option value="${id}"${f.model === id ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
-    <div class="fl">Talep / not</div><textarea class="field" id="bx-not" rows="3" maxlength="1500" placeholder="Örn. Mavi NMAX istiyor, kredi kartı taksit soruyor">${esc(f.not)}</textarea>
-    <div class="fl">Satış için stok bekliyor mu?</div>${bxChips('stok', BX_STOK)}
-    ${f.stok === '3552' ? bxSiraAlan(f.ss || (f.ss = {model: f.model, renk: '', tarih: bxBugunTarih()}), false) : ''}
-    <div class="fl${BX_AKTIF.includes(f.asama) ? ' ts-req' : ''}">Sonraki temas</div>${bxHzBtn()}<input class="field" id="bx-temas" type="datetime-local" value="${esc(f.temas)}">
-    <div class="fl">Müşteri potansiyeli</div>${bxChips('pot', BX_POT)}
-    <div class="fl">Mağaza daveti</div>${bxChips('davet', BX_DAVET)}
-    <div class="fl">Test sürüşü</div>${bxChips('test', BX_TEST)}
-    <div id="bx-err" class="ts-err hidden"></div>
-    <div class="pv-acts" style="margin-top:12px;"><button type="button" class="primary-btn" id="bx-gonder">Bitrix'te aç</button><button type="button" class="primary-btn pv-sec" id="bx-temizle">Temizle</button></div>
-    <div class="sub" style="margin-top:6px;">Hizmet türü: Motosiklet Satış · Lokasyon: Ankara · Sorumlu ve atanan danışman: sen. Telefon Bitrix'te kayıtlıysa mevcut kişiye bağlanır.</div>
+  const f = bxF, b = document.getElementById('bx-body'), son = JSON.parse(lsGet('bx:son') || '[]'), sonAcik = lsGet('bx:sonAcik') === '1';
+  const ekSay = ['stok', 'kanal', 'pot', 'davet', 'test'].filter(k => f[k]).length, ekAcik = !!f.ekAcik || f.stok === '3552', teklif = BX_AKTIF.includes(f.asama);
+  const ok = a => `<span class="bxy-ok">${a ? '▲' : '▼'}</span>`;
+  b.innerHTML = `<div class="bxy">
+  ${f.basari ? `<div class="bxy-kart bxy-tamam"><div class="bxy-bas"><span class="bxy-ic">✅</span><span><b>Bitrix'te açıldı #${esc(String(f.basari.deal))}</b><small>${esc(f.basari.baslik)}</small></span><a class="ht-btn" style="margin-left:auto;text-decoration:none;" href="${esc(f.basari.link)}" target="_blank" rel="noopener">↗ Aç</a><button type="button" class="ht-btn" id="bx-basari-kapat" aria-label="Kapat">✕</button></div></div>` : ''}
+  <div class="bxy-kart">
+    <button type="button" class="bxy-bas" id="bx-yap"><span class="bxy-ic">📋</span><span><b>Mesajdan doldur</b><small>Sahibinden / WhatsApp mesajını yapıştır, ad, telefon ve modeli ben bulayım</small></span>${ok(f.yapAcik)}</button>
+    ${f.yapAcik ? `<div><textarea class="field" id="bx-msj" rows="4" placeholder="Mesajı buraya yapıştır">${esc(f.mesaj)}</textarea><button type="button" class="ht-btn on" id="bx-ayikla">🔍 Bilgileri ayıkla</button></div>` : ''}
   </div>
-  ${son.length ? `<div class="section"><div class="se-sec" style="margin-top:0;">Son açılanlar</div>${son.map(x => `<a class="ts-row" href="${esc(x.link)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><div style="flex:1;"><b>${esc(x.baslik)}</b><div class="sub">#${x.deal} · ${new Date(x.t).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div></div><span>↗</span></a>`).join('')}</div>` : ''}`;
-  const oku = () => { f.mesaj = document.getElementById('bx-msj').value; f.ad = document.getElementById('bx-ad').value; f.tel = document.getElementById('bx-tel').value; f.model = document.getElementById('bx-model').value; f.not = document.getElementById('bx-not').value; f.temas = document.getElementById('bx-temas').value; if(f.ss){ f.ss.model = f.model; bxSiraOku(f.ss); } };
+  <div class="bxy-kart" id="bxy-musteri">
+    <div class="bxy-baslik"><span class="bxy-no">1</span>Müşteri</div>
+    <div class="bxy-iki"><div><div class="fl ts-req">Ad soyad</div><input class="field" id="bx-ad" maxlength="80" value="${esc(f.ad)}" placeholder="Ad Soyad" autocomplete="off"></div>
+      <div><div class="fl ts-req">Telefon</div><input class="field" id="bx-tel" inputmode="tel" maxlength="16" value="${esc(f.tel)}" placeholder="05xx xxx xx xx" autocomplete="off"></div></div>
+    <div class="fl">İlgilendiği model</div><select class="field" id="bx-model"><option value="">Seçilmedi</option>${BX_MODEL.map(([id, l]) => `<option value="${id}"${f.model === id ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
+    <div class="fl">Talep / not</div><textarea class="field" id="bx-not" rows="2" maxlength="1500" placeholder="Örn. Mavi NMAX istiyor, kredi kartı taksit soruyor" style="margin-bottom:0;">${esc(f.not)}</textarea>
+  </div>
+  <div class="bxy-kart" id="bxy-kaynak">
+    <div class="bxy-baslik"><span class="bxy-no">2</span><span class="ts-req">Nereden geldi?</span></div>
+    ${bxChips('kaynak', BX_KAYNAK).replace('class="chips"', 'class="chips" style="margin-bottom:0;"')}
+  </div>
+  <div class="bxy-kart" id="bxy-asama">
+    <div class="bxy-baslik"><span class="bxy-no">3</span>Aşama ve sonraki temas</div>
+    <div class="bxy-seg">${BX_ASAMA.map(([id, l]) => `<div class="chip${f.asama === id ? ' sel' : ''}" data-bk="asama" data-bv="${id}">${esc(l)}<small>${BX_ASAMA_ALT[id] || ''}</small></div>`).join('')}</div>
+    <div class="fl${teklif ? ' ts-req' : ''}">Sonraki temas${teklif ? '' : ' <small style="font-weight:500;text-transform:none;">isteğe bağlı</small>'}</div>${bxHzBtn()}<input class="field" id="bx-temas" type="datetime-local" value="${esc(f.temas)}" style="margin-bottom:0;">
+    ${teklif ? '<div class="sub">Teklif aşamasında ileri bir tarih seç. Boş kalırsa Bitrix hemen "temas tarihi geçti" uyarısı atar.</div>' : ''}
+  </div>
+  <div class="bxy-kart">
+    <button type="button" class="bxy-bas" id="bx-ek"><span class="bxy-ic">⚙</span><span><b>Ek bilgiler</b><small>${ekSay ? ekSay + ' bilgi seçili' : 'İsteğe bağlı: stok, kanal, potansiyel, davet, test sürüşü'}</small></span>${ok(ekAcik)}</button>
+    ${ekAcik ? `<div class="bxy-ek">
+      <div class="fl">Satış için stok bekliyor mu?</div>${bxChips('stok', BX_STOK)}
+      ${f.stok === '3552' ? bxSiraAlan(f.ss || (f.ss = {model: f.model, renk: '', tarih: bxBugunTarih()}), false) : ''}
+      <div class="fl">Kanal</div>${bxChips('kanal', BX_KANAL)}
+      <div class="fl">Müşteri potansiyeli</div>${bxChips('pot', BX_POT)}
+      <div class="fl">Mağaza daveti</div>${bxChips('davet', BX_DAVET)}
+      <div class="fl">Test sürüşü</div>${bxChips('test', BX_TEST).replace('class="chips"', 'class="chips" style="margin-bottom:0;"')}
+    </div>` : ''}
+  </div>
+  <div id="bx-err" class="ts-err hidden" style="margin:0 0 8px;"></div>
+  <div class="bxy-alt"><button type="button" class="primary-btn" id="bx-gonder">Bitrix'te aç</button><button type="button" class="ht-btn" id="bx-temizle">Temizle</button></div>
+  <div class="sub" style="margin:2px 2px 14px;">Hizmet türü: Motosiklet Satış · Lokasyon: Ankara · Sorumlu ve atanan danışman: sen. Telefon Bitrix'te kayıtlıysa mevcut kişiye bağlanır.</div>
+  ${son.length ? `<div class="bxy-kart bxy-son">
+    <button type="button" class="bxy-bas" id="bx-son-ac"><span class="bxy-ic">🕘</span><span><b>Son açılanlar (${son.length})</b><small>${sonAcik ? 'Gizlemek için dokun' : 'Gizli · göstermek için dokun'}</small></span>${ok(sonAcik)}</button>
+    ${sonAcik ? `<div>${son.map(x => `<a class="ts-row" href="${esc(x.link)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><div style="flex:1;"><b>${esc(x.baslik)}</b><div class="sub">#${esc(String(x.deal))} · ${new Date(x.t).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div></div><span>↗</span></a>`).join('')}</div>` : ''}
+  </div>` : ''}
+</div>`;
+  const deger = (id, eski) => { const e = document.getElementById(id); return e ? e.value : eski; };
+  const oku = () => { f.mesaj = deger('bx-msj', f.mesaj); f.ad = deger('bx-ad', f.ad); f.tel = deger('bx-tel', f.tel); f.model = deger('bx-model', f.model); f.not = deger('bx-not', f.not); f.temas = deger('bx-temas', f.temas); if(f.ss){ f.ss.model = f.model; bxSiraOku(f.ss); } };
+  document.getElementById('bx-yap').addEventListener('click', () => { oku(); f.yapAcik = !f.yapAcik; bxCiz(); const m = document.getElementById('bx-msj'); if(m) m.focus(); });
+  document.getElementById('bx-ek').addEventListener('click', () => { oku(); f.ekAcik = !ekAcik; bxCiz(); });
+  const sa = document.getElementById('bx-son-ac'); if(sa) sa.addEventListener('click', () => { oku(); lsSet('bx:sonAcik', sonAcik ? '0' : '1'); bxCiz(); });
+  const bk = document.getElementById('bx-basari-kapat'); if(bk) bk.addEventListener('click', () => { oku(); f.basari = null; bxCiz(); });
   b.querySelectorAll('[data-rk]').forEach(c => c.addEventListener('click', () => { oku(); f.ss.renk = c.dataset.rk; bxCiz(); }));
   document.getElementById('bx-model').addEventListener('change', () => { oku(); if(f.stok === '3552'){ if(f.ss) f.ss.renk = ''; bxCiz(); } });
   b.querySelectorAll('[data-bk]').forEach(c => c.addEventListener('click', () => { oku(); const k = c.dataset.bk; f[k] = (f[k] === c.dataset.bv && k !== 'asama') ? '' : c.dataset.bv; bxCiz(); }));
   b.querySelectorAll('[data-hz]').forEach(c => c.addEventListener('click', () => { oku(); f.temas = bxHzDeger(c.dataset.hz); bxCiz(); }));
-  document.getElementById('bx-ayikla').addEventListener('click', () => { oku(); bxAyikla(f.mesaj); bxCiz(); showToast('Bulunanlar dolduruldu, kontrol et', 2200); });
+  const ay = document.getElementById('bx-ayikla'); if(ay) ay.addEventListener('click', () => { oku(); bxAyikla(f.mesaj); if(['kanal', 'stok', 'pot', 'davet', 'test'].some(k => f[k])) f.ekAcik = true; bxCiz(); showToast('Bulunanlar dolduruldu, kontrol et', 2200); });
   document.getElementById('bx-temizle').addEventListener('click', e => arm(e.target, () => { bxF = bxYeni(); bxCiz(); }, 'Temizlensin mi?'));
   document.getElementById('bx-gonder').addEventListener('click', async e => {
     oku(); const err = document.getElementById('bx-err'), hata = [], tel = f.tel.replace(/\D/g, '').replace(/^90(?=5\d{9}$)/, '').replace(/^0(?=5\d{9}$)/, '');
     if(!f.ad.trim()) hata.push('Müşteri adını yaz'); if(!/^5\d{9}$/.test(tel)) hata.push('Telefon 05xx xxx xx xx olmalı'); if(!f.kaynak) hata.push('Kaynak seç');
     if(f.stok === '3552' && !f.model) hata.push('Stok / renk sırası için "İlgilendiği model"i seç.');
     if(BX_AKTIF.includes(f.asama) && !bxIleri(f.temas)) hata.push('Teklif Aşamasında sonraki temas ileri bir tarih olmalı. Boş kalırsa Bitrix hemen "temas tarihi geçti" bildirimi atar.');
-    if(hata.length){ err.innerHTML = hata.map(esc).join('<br>'); err.classList.remove('hidden'); return; }
+    document.getElementById('bx-ad').classList.toggle('bad', !f.ad.trim()); document.getElementById('bx-tel').classList.toggle('bad', !/^5\d{9}$/.test(tel));
+    document.getElementById('bxy-kaynak').classList.toggle('bxy-eksik', !f.kaynak); document.getElementById('bxy-asama').classList.toggle('bxy-eksik', BX_AKTIF.includes(f.asama) && !bxIleri(f.temas));
+    if(hata.length){ err.innerHTML = hata.map(esc).join('<br>'); err.classList.remove('hidden'); if(err.scrollIntoView) err.scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
     const mAd = (BX_MODEL.find(x => x[0] === f.model) || [])[1], baslik = f.ad.trim() + (mAd ? ' - ' + mAd : '');
     const siraNot = f.stok === '3552' ? '📦 Stok/renk sırası: ' + (mAd || '') + ' · ' + bxRenkYaz(f.ss && f.ss.renk) : '';
     const alan = {TITLE: baslik, STAGE_ID: f.asama, SOURCE_ID: f.kaynak, [BXF.kanal]: f.kanal, [BXF.model]: f.model, [BXF.talep]: (f.not.trim() || siraNot).slice(0, 255), COMMENTS: [f.not.trim(), siraNot].filter(Boolean).join('\n'), [BXF.stok]: f.stok, [BXF.temas]: f.temas ? new Date(f.temas).toISOString() : '', [BXF.pot]: f.pot, [BXF.davet]: f.davet, [BXF.test]: f.test, [BXF.hizmet]: '740', [BXF.lok]: '3310'};
@@ -2559,7 +2611,7 @@ function bxCiz(){
       const j = await bxFn({islem: 'olustur', musteri: {ad: f.ad.trim(), tel}, alan}); bxVeri.benim = null;
       let sUyar = ''; if(f.stok === '3552'){ try{ await bxSiraKaydet({ID: j.deal, TITLE: baslik}, {...f.ss, model: f.model}, f.ad.trim(), '0' + tel); }catch(y){ sUyar = ' · sıra kaydedilemedi: ' + y.message; } }
       const son = JSON.parse(lsGet('bx:son') || '[]'); son.unshift({deal: j.deal, link: j.link, baslik, t: Date.now()}); lsSet('bx:son', JSON.stringify(son.slice(0, 10)));
-      bxF = bxYeni(); bxCiz(); showToast(`✅ Bitrix'te açıldı #${j.deal}${j.yeniKisi ? '' : ' (mevcut kişiye bağlandı)'}${f.stok === '3552' && !sUyar ? ' · 📦 sıraya alındı' : sUyar}`, sUyar ? 6000 : 4000);
+      bxF = bxYeni(); bxF.basari = {deal: j.deal, link: j.link, baslik}; bxCiz(); try{ window.scrollTo({top: 0, behavior: 'smooth'}); }catch(_){} showToast(`✅ Bitrix'te açıldı #${j.deal}${j.yeniKisi ? '' : ' (mevcut kişiye bağlandı)'}${f.stok === '3552' && !sUyar ? ' · 📦 sıraya alındı' : sUyar}`, sUyar ? 6000 : 4000);
     }catch(x){ btn.disabled = false; btn.textContent = "Bitrix'te aç"; err.textContent = 'Açılamadı: ' + x.message; err.classList.remove('hidden'); }
   });
 }

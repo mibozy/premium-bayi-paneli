@@ -1937,6 +1937,20 @@ const bnVar = () => 'serviceWorker' in navigator && 'PushManager' in window && '
 const bnIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent), bnPwa = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 function bnKey(){ const b = BN_PUB.replace(/-/g, '+').replace(/_/g, '/'), r = atob(b + '='.repeat((4 - b.length % 4) % 4)); return Uint8Array.from(r, c => c.charCodeAt(0)); }
 function bnCihaz(){ const u = navigator.userAgent; return (/android/i.test(u) ? 'Android' : bnIos() ? 'iPhone/iPad' : /windows/i.test(u) ? 'Windows' : /mac/i.test(u) ? 'Mac' : 'Cihaz') + ' · ' + (/edg\//i.test(u) ? 'Edge' : /chrome|crios/i.test(u) ? 'Chrome' : /firefox/i.test(u) ? 'Firefox' : /safari/i.test(u) ? 'Safari' : 'Tarayıcı'); }
+async function bnAbone(reg){
+  const yeni = () => reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: bnKey()});
+  let sub = await reg.pushManager.getSubscription();
+  if(sub){ const k = sub.options && sub.options.applicationServerKey; if(k && btoa(String.fromCharCode(...new Uint8Array(k))) !== btoa(String.fromCharCode(...bnKey()))){ await sub.unsubscribe().catch(() => {}); sub = null; } }
+  if(sub) return sub;
+  try{ return await yeni(); }
+  catch(e){ const o = await reg.pushManager.getSubscription().catch(() => null); if(o) await o.unsubscribe().catch(() => {}); await new Promise(r => setTimeout(r, 800)); return await yeni(); }
+}
+async function bnHata(e){
+  const m = String((e && e.message) || e || '');
+  if(navigator.brave && await navigator.brave.isBrave().catch(() => false)) return 'Brave tarayıcıda bildirim servisi kapalı. Adres çubuğuna brave://settings/privacy yaz → "Anlık mesajlaşma için Google hizmetlerini kullan" seçeneğini aç → tarayıcıyı yeniden başlat ve tekrar dene. (Ya da paneli Chrome\'dan aç.)';
+  if(/push service|Registration failed/i.test(m)) return 'Tarayıcının bildirim servisine ulaşılamadı. Chrome kullanıyorsan güncel olduğundan emin ol; bilgisayarda Ayarlar → Gizlilik → Site ayarları → Bildirimler kısmında bu siteye izin ver; sonra sayfayı yenileyip tekrar dene. Hata: ' + m;
+  return 'Bildirim açılamadı: ' + m;
+}
 async function bnKaydet(sub){ const j = sub.toJSON(); await clRest('rpc/push_kaydet', {method: 'POST', body: {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_cihaz: bnCihaz()}}); }
 async function bnAc(){
   if(!bnVar()){ showToast(bnIos() && !bnPwa() ? 'iPhone\'da önce Paylaş → "Ana Ekrana Ekle" ile uygulamayı yükle, oradan aç' : 'Bu tarayıcı bildirim desteklemiyor', 5000); return false; }
@@ -1945,16 +1959,15 @@ async function bnAc(){
   if(izin !== 'granted'){ showToast(izin === 'denied' ? 'Bildirim izni engelli. Tarayıcı/site ayarlarından izin ver.' : 'İzin verilmedi', 5000); bnDurum(); return false; }
   try{
     const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-    let sub = await reg.pushManager.getSubscription();
-    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: bnKey()});
+    const sub = await bnAbone(reg);
     await bnKaydet(sub); showToast('🔔 Bildirimler bu cihazda açık', 2500);
-  }catch(e){ showToast('Bildirim açılamadı: ' + (e.message || e), 4000); }
+  }catch(e){ const m = await bnHata(e); showToast(m, 9000); const c = document.getElementById('yn-cihaz'); if(c){ setTimeout(() => { c.textContent = '⚠️ ' + m; }, 50); } return false; }
   bnDurum(); return true;
 }
 async function bnYenile(){   // izin önceden verildiyse aboneliği sessizce tazele (kullanıcı değiştiyse sahibi güncellenir)
   bnDurum();
   if(!bnVar() || Notification.permission !== 'granted' || !(sbSess && me && me.active)) return;
-  try{ const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription(); if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: bnKey()}); await bnKaydet(sub); }catch(e){}
+  try{ const reg = await navigator.serviceWorker.ready; await bnKaydet(await bnAbone(reg)); }catch(e){}
 }
 function bnDurum(){
   const ac = bnVar() && Notification.permission === 'granted', b = document.getElementById('hm-bildirim');

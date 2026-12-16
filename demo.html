@@ -232,7 +232,7 @@ addEventListener('load',()=>{__DEMO.yuk=Math.round(performance.now()-__DEMO.t0);
   .tkv-ayad small{display:block;font-size:12px;opacity:.6;margin-top:2px;}
   .tkv-nav .tkv-bugun{padding:6px 12px;font-size:12.5px;} .tkv-nav .tkv-bugun.gizli{display:none;}
   body.desktop .tkv-ayad b{font-size:22px;}
-  body.desktop .shell{max-width:none;} body.desktop .wrap:has(#homeView:not(.hidden)){max-width:none;}
+  html body.desktop .shell{max-width:none;} html body.desktop:not([data-view]) .wrap,html body.desktop[data-view="home"] .wrap{max-width:none;}
   @media (prefers-reduced-motion: reduce){.tkv-kay-s,.tkv-kay-g,.tkv-acil,.tkv-buy{animation:none;}}
   .it-hat{border-radius:999px;padding:3px 8px;background:color-mix(in srgb,var(--blue) 20%,transparent);} .it-hat.gec{background:#E5484D;color:#fff;}
   .it-kart.gec{border-color:#E5484D;box-shadow:0 0 0 2px rgba(229,72,77,.2);}

@@ -221,10 +221,19 @@ addEventListener('load',()=>{__DEMO.yuk=Math.round(performance.now()-__DEMO.t0);
   .tkv.kucuk .tkv-nav,.tkv.kucuk .tkv-liste,.tkv.kucuk .tkv-alt,.tkv.kucuk .tkv-kont .tkv-seg,.tkv.kucuk #tkv-ekip{display:none;} .tkv.kucuk .tkv-bas{margin-bottom:8px;} .tkv.kucuk{padding-bottom:12px;}
   .tkv.kucuk .tkv-ay{display:none;}
   .tkv-gun,.tkv-ay{touch-action:pan-y;user-select:none;-webkit-user-select:none;}
-  .tkv-kay-s{animation:tkvKayS .22s ease-out;} .tkv-kay-g{animation:tkvKayG .22s ease-out;}
-  @keyframes tkvKayS{from{transform:translateX(28px);opacity:.35;}to{transform:none;opacity:1;}}
-  @keyframes tkvKayG{from{transform:translateX(-28px);opacity:.35;}to{transform:none;opacity:1;}}
-  @media (prefers-reduced-motion: reduce){.tkv-kay-s,.tkv-kay-g{animation:none;}}
+  .tkv-kay-s{animation:tkvKayS .34s cubic-bezier(.2,.8,.2,1);} .tkv-kay-g{animation:tkvKayG .34s cubic-bezier(.2,.8,.2,1);}
+  .tkv-acil{animation:tkvAcil .3s ease-out;} .tkv-buy{animation:tkvBuy .28s ease-out;}
+  @keyframes tkvKayS{from{transform:translateX(64px);opacity:0;}to{transform:none;opacity:1;}}
+  @keyframes tkvKayG{from{transform:translateX(-64px);opacity:0;}to{transform:none;opacity:1;}}
+  @keyframes tkvAcil{from{transform:translateY(8px);opacity:0;}to{transform:none;opacity:1;}}
+  @keyframes tkvBuy{from{transform:scale(.97);opacity:.2;}to{transform:none;opacity:1;}}
+  .tkv-izgara{overflow:hidden;} .tkv-sol{min-width:0;}
+  .tkv-ayad{flex:1;min-width:0;text-align:center;line-height:1.15;} .tkv-ayad b{display:block;font-size:19px;font-weight:800;text-transform:capitalize;letter-spacing:-.2px;}
+  .tkv-ayad small{display:block;font-size:12px;opacity:.6;margin-top:2px;}
+  .tkv-nav .tkv-bugun{padding:6px 12px;font-size:12.5px;} .tkv-nav .tkv-bugun.gizli{display:none;}
+  body.desktop .tkv-ayad b{font-size:22px;}
+  body.desktop .shell{max-width:none;} body.desktop .wrap:has(#homeView:not(.hidden)){max-width:none;}
+  @media (prefers-reduced-motion: reduce){.tkv-kay-s,.tkv-kay-g,.tkv-acil,.tkv-buy{animation:none;}}
   .it-hat{border-radius:999px;padding:3px 8px;background:color-mix(in srgb,var(--blue) 20%,transparent);} .it-hat.gec{background:#E5484D;color:#fff;}
   .it-kart.gec{border-color:#E5484D;box-shadow:0 0 0 2px rgba(229,72,77,.2);}
   .sw-yeni{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:800;font-size:14px;color:#1a1204;background:linear-gradient(135deg,var(--g1,#FFD84D),var(--g2,#FF8A3D));box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;}
@@ -2264,8 +2273,12 @@ function tkvGunOgeler(n){
 }
 function tkvKaydir(d){   // ‹ › düğmeleri, kaydırma, tekerlek ve ok tuşları hep buradan
   if(tkvAy && !tkvKucuk) tkvAyOfs += d; else { tkvHafta += d; const b2 = tkvPzt(0) + tkvHafta * 7; tkvSec = tkvHafta === 0 ? 0 : b2; }
-  tkvCiz(); const g = document.querySelector('#takvim .tkv-gun, #takvim .tkv-ay');
-  if(g){ g.classList.remove('tkv-kay-s', 'tkv-kay-g'); void g.offsetWidth; g.classList.add(d > 0 ? 'tkv-kay-s' : 'tkv-kay-g'); }
+  tkvCiz(); tkvEfekt(d > 0 ? 'tkv-kay-s' : 'tkv-kay-g');
+}
+function tkvEfekt(sinif){   // yeniden çizimden sonra kısa animasyon (sadece görünüm)
+  const el = s => document.querySelector('#takvim ' + s), oy = (e, c) => { if(!e) return; e.classList.remove('tkv-kay-s', 'tkv-kay-g', 'tkv-acil', 'tkv-buy'); void e.offsetWidth; e.classList.add(c); };
+  if(sinif === 'tkv-acil') return oy(el('.tkv-liste'), 'tkv-acil');
+  oy(el('.tkv-izgara'), sinif); oy(el('.tkv-ayad'), sinif); oy(el('.tkv-liste'), 'tkv-acil');
 }
 function tkvKaydirmaKur(k){   // bir kez bağlanır; takvim yeniden çizilse de #takvim kutusu aynı kalır
   if(k._kayKur) return; k._kayKur = true;
@@ -2292,12 +2305,13 @@ function tkvCiz(){
   if(!tkvAy && !gunler.includes(tkvSec)) tkvSec = tkvHafta === 0 ? 0 : bas;
   const hucre = (n, ay) => { const d = tkvGun(n), l = say(n), gec = l.some(o => o.gec), nbx = l.filter(o => o.tur === 'bx').length, nis = l.length - nbx;
     return `<button type="button" class="tkv-g${n === tkvSec ? ' sec' : ''}${n === 0 ? ' bug' : ''}${n < 0 ? ' gecmis' : ''}${d.getDay() === 0 ? ' paz' : ''}" data-g="${n}" aria-label="${d.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', weekday: 'long'})}${l.length ? ', ' + l.length + ' kayıt' : ''}">${ay ? '' : `<small>${n === 0 ? 'Bugün' : d.toLocaleDateString('tr-TR', {weekday: 'short'})}</small>`}<b>${d.getDate()}</b>${l.length ? `<span class="tkv-nok">${nbx ? '<em class="bx"></em>' : ''}${nis ? `<em class="${gec ? 'kir' : 'is'}"></em>` : ''}</span><i class="${gec ? 'kir' : ''}">${l.length}</i>` : ''}</button>`; };
-  let ust, ayBas = '';
+  let ust, ayBas = '', ayAd = '', ayAlt = '';
   if(tkvAy && !tkvKucuk){ const a = new Date(); a.setHours(0, 0, 0, 0); a.setDate(1); a.setMonth(a.getMonth() + tkvAyOfs);
     const ilk = tkvOfs(a), bos = (a.getDay() + 6) % 7, gs2 = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate();
-    ayBas = a.toLocaleDateString('tr-TR', {month: 'long', year: 'numeric'});
+    ayBas = a.toLocaleDateString('tr-TR', {month: 'long', year: 'numeric'}); ayAd = ayBas; ayAlt = '';
     ust = `<div class="tkv-ay">${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(x => `<span>${x}</span>`).join('')}${'<span></span>'.repeat(bos)}${[...Array(gs2)].map((_, i) => hucre(ilk + i, true)).join('')}</div>`; }
   else { const a = tkvGun(bas), z = tkvGun(bas + 6); ayBas = a.getMonth() === z.getMonth() ? `${a.getDate()}–${z.getDate()} ${z.toLocaleDateString('tr-TR', {month: 'long', year: 'numeric'})}` : `${a.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short'})} – ${z.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short', year: 'numeric'})}`;
+    ayAd = tkvGun(bas + 3).toLocaleDateString('tr-TR', {month: 'long', year: 'numeric'}); ayAlt = a.getMonth() === z.getMonth() ? `${a.getDate()}–${z.getDate()} ${z.toLocaleDateString('tr-TR', {month: 'long'})}` : `${a.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short'})} – ${z.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short'})}`;
     ust = `<div class="tkv-gun">${gunler.map(n => hucre(n, false)).join('')}</div>`; }
   const sec = say(tkvSec), gs = tkvGun(tkvSec), acik = (itList || []).filter(r => tkvBenimMi(r) && !r.arsiv && !r.hatirlat), kim = r => r.user_id !== (me && me.id) ? ' · 👤 ' + esc(itKisi[r.user_id] || 'Ekip') : '';
   const saat = o => o.gec && !tkvAyni(o.t, tkvGun(0)) ? o.t.toLocaleDateString('tr-TR', {day: '2-digit', month: '2-digit'}) : o.t.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'});
@@ -2309,10 +2323,9 @@ function tkvCiz(){
   const grup = (bas, l) => l.length ? `<div class="tkv-grup">${bas} <span>${l.length}</span></div>${l.map(satir).join('')}` : '';
   const gunAd = tkvSec === 0 ? 'Bugün' : tkvSec === 1 ? 'Yarın' : tkvSec === -1 ? 'Dün' : gs.toLocaleDateString('tr-TR', {weekday: 'long'});
   k.classList.toggle('kucuk', tkvKucuk);
-  const tkvH = `<div class="tkv-bas"><div class="tkv-bas-yz" id="tkv-kucult" title="${tkvKucuk ? 'Takvimi büyüt' : 'Takvimi küçült'}"><b>📅 Takvim <span class="tkv-kok">${tkvKucuk ? '▸' : '▾'}</span></b><div class="sub">${esc(tkvKucuk ? (sec.length ? gunAd + ': ' + sec.length + ' kayıt' + (sec.some(o => o.gec) ? ' · gecikmiş var' : '') : gunAd + ': boş') : ayBas)}</div></div>
+  const tkvH = `<div class="tkv-bas"><div class="tkv-bas-yz" id="tkv-kucult" title="${tkvKucuk ? 'Takvimi büyüt' : 'Takvimi küçült'}"><b>📅 Takvim <span class="tkv-kok">${tkvKucuk ? '▸' : '▾'}</span></b><div class="sub">${esc(sec.length ? gunAd + ': ' + sec.length + ' kayıt' + (sec.some(o => o.gec) ? ' · gecikmiş var' : '') : gunAd + ': boş')}</div></div>
       <div class="tkv-kont">${clAdmin() ? `<button type="button" class="ht-btn${tkvEkip ? ' on' : ''}" id="tkv-ekip" title="Ekibin İş Takibi kayıtlarını da göster">👥 Ekip</button>` : ''}<div class="tkv-seg" role="group"><button type="button" class="${tkvAy ? '' : 'on'}" data-gor="h" id="tkv-ay-h">Hafta</button><button type="button" class="${tkvAy ? 'on' : ''}" data-gor="a" id="tkv-ay">Ay</button></div><button type="button" class="tkv-ok" id="tkv-yenile" title="Şimdi eşitle" aria-label="Şimdi eşitle">↻</button></div></div>
-    <div class="tkv-nav"><button type="button" class="tkv-ok" id="tkv-geri" title="${tkvAy ? 'Önceki ay' : 'Önceki hafta'}" aria-label="Önceki">‹</button><button type="button" class="ht-btn" id="tkv-bugun"${tkvSec === 0 && (tkvAy ? tkvAyOfs === 0 : tkvHafta === 0) ? ' disabled' : ''}>Bugün</button><button type="button" class="tkv-ok" id="tkv-ileri" title="${tkvAy ? 'Sonraki ay' : 'Sonraki hafta'}" aria-label="Sonraki">›</button></div>
-    <div class="tkv-govde${tkvAy ? ' ay' : ''}"><div>${ust}</div>
+    <div class="tkv-govde${tkvAy ? ' ay' : ''}"><div class="tkv-sol"><div class="tkv-nav"><button type="button" class="tkv-ok" id="tkv-geri" title="${tkvAy ? 'Önceki ay' : 'Önceki hafta'}" aria-label="Önceki">‹</button><div class="tkv-ayad"><b>${esc(ayAd)}</b>${ayAlt ? `<small>${esc(ayAlt)}</small>` : ''}</div><button type="button" class="ht-btn tkv-bugun${tkvSec === 0 && (tkvAy ? tkvAyOfs === 0 : tkvHafta === 0) ? ' gizli' : ''}" id="tkv-bugun">Bugün</button><button type="button" class="tkv-ok" id="tkv-ileri" title="${tkvAy ? 'Sonraki ay' : 'Sonraki hafta'}" aria-label="Sonraki">›</button></div><div class="tkv-izgara">${ust}</div></div>
     <div class="tkv-liste"><div class="tkv-gun-bas"><b>${esc(gunAd)}</b><span>${gs.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'})}</span></div>
       ${grup('📞 Aranacaklar', bxL)}${grup('⏰ Hatırlatmalar', isL)}${sec.length ? '' : `<div class="tkv-bos">${tkvYuk ? 'Yükleniyor…' : 'Bu gün için aranacak ya da hatırlatılacak bir şey yok.'}</div>`}
       ${tkvSec === 0 && acik.length ? `<div class="tkv-sat tkv-acik-bas" id="tkv-acik"><span class="tkv-saat">—</span><span class="tkv-ic">🛠</span><div class="tkv-yz"><b>Tarihsiz açık işler (${acik.length})</b><div class="sub">İş Takibi · ${tkvAcik ? 'gizlemek için dokun' : 'görmek için dokun'}</div></div><span class="bxy-ok">${tkvAcik ? '▲' : '▼'}</span></div>${tkvAcik ? acik.map(r => `<div class="tkv-sat" data-tid="${r.id}"><span class="tkv-saat"></span><span class="tkv-ic">${(IT_TUR[r.tur] || ['📝'])[0]}</span><div class="tkv-yz"><b>${esc(r.baslik)}</b><div class="sub">${[r.musteri, r.motor].filter(Boolean).map(esc).join(' · ') || 'İş Takibi'}${kim(r)}</div></div><div class="tkv-dg"><button type="button" class="ht-btn" data-hat title="Hatırlatma kur">⏰</button><button type="button" class="ht-btn it-tamam" data-tam title="Tamamlandı">✓</button></div></div>`).join('') : ''}` : ''}
@@ -2322,16 +2335,16 @@ function tkvCiz(){
   const imz = tkvH.replace(/<div class="sub tkv-alt">[\s\S]*$/, '');
   if(k._imz === imz && k._il === itList && k._bx === bv){ const a = k.querySelector('.tkv-alt'), y = tkvH.match(/<div class="sub tkv-alt">([\s\S]*)<\/div>\s*$/); if(a && y) a.innerHTML = y[1]; return; }
   k._imz = imz; k._il = itList; k._bx = bv; k.innerHTML = tkvH;
-  k.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { tkvSec = +b.dataset.g; tkvHafta = Math.round((tkvPzt(tkvSec) - tkvPzt(0)) / 7); tkvCiz(); }));
+  k.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { tkvSec = +b.dataset.g; tkvHafta = Math.round((tkvPzt(tkvSec) - tkvPzt(0)) / 7); tkvCiz(); tkvEfekt('tkv-acil'); }));
   const kay = tkvKaydir;
   document.getElementById('tkv-kucult').addEventListener('click', () => { tkvKucuk = !tkvKucuk; lsSet('tkv:kucuk', tkvKucuk ? '1' : '0'); tkvCiz(); });
   document.getElementById('tkv-geri').addEventListener('click', () => kay(-1));
   document.getElementById('tkv-ileri').addEventListener('click', () => kay(1));
-  document.getElementById('tkv-bugun').addEventListener('click', () => { tkvSec = 0; tkvHafta = 0; tkvAyOfs = 0; tkvCiz(); });
+  document.getElementById('tkv-bugun').addEventListener('click', () => { const ileri = tkvAy ? tkvAyOfs > 0 : tkvHafta > 0; tkvSec = 0; tkvHafta = 0; tkvAyOfs = 0; tkvCiz(); tkvEfekt(ileri ? 'tkv-kay-g' : 'tkv-kay-s'); });
   document.getElementById('tkv-yenile').addEventListener('click', e => { e.currentTarget.disabled = true; e.currentTarget.classList.add('donuyor'); tkvYukle(true); });
   const ac = document.getElementById('tkv-acik'); if(ac) ac.addEventListener('click', () => { tkvAcik = !tkvAcik; tkvCiz(); });
   const ek = document.getElementById('tkv-ekip'); if(ek) ek.addEventListener('click', () => { tkvEkip = !tkvEkip; lsSet('tkv:ekip', tkvEkip ? '1' : '0'); tkvCiz(); if(tkvEkip) showToast('Ekibin İş Takibi kayıtları da görünüyor. Bitrix aramaları herkesin kendi Bitrix\'inde kalır.', 4000); });
-  const gor = ay => { if(ay === tkvAy) return; tkvAy = ay; lsSet('tkv:ay', tkvAy ? '1' : '0'); if(tkvAy){ const d = tkvGun(tkvSec), t = new Date(); tkvAyOfs = (d.getFullYear() - t.getFullYear()) * 12 + d.getMonth() - t.getMonth(); } else tkvHafta = Math.round((tkvPzt(tkvSec) - tkvPzt(0)) / 7); tkvCiz(); };
+  const gor = ay => { if(ay === tkvAy) return; tkvAy = ay; lsSet('tkv:ay', tkvAy ? '1' : '0'); if(tkvAy){ const d = tkvGun(tkvSec), t = new Date(); tkvAyOfs = (d.getFullYear() - t.getFullYear()) * 12 + d.getMonth() - t.getMonth(); } else tkvHafta = Math.round((tkvPzt(tkvSec) - tkvPzt(0)) / 7); tkvCiz(); tkvEfekt('tkv-buy'); };
   document.getElementById('tkv-ay').addEventListener('click', () => gor(!tkvAy));
   document.getElementById('tkv-ay-h').addEventListener('click', () => gor(false));
   document.getElementById('tkv-ekle').addEventListener('click', () => { const d = tkvGun(Math.max(tkvSec, 0)); d.setHours(tkvSec <= 0 ? Math.min(new Date().getHours() + 1, 23) : 10, 0, 0, 0); itForm(null, {tur: 'is', hatirlat: d.toISOString()}); });

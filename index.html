@@ -122,6 +122,11 @@
   .tkv-bas-yz{cursor:pointer;-webkit-user-select:none;user-select:none;} .tkv-kok{font-size:12px;opacity:.6;}
   .tkv.kucuk .tkv-nav,.tkv.kucuk .tkv-liste,.tkv.kucuk .tkv-alt,.tkv.kucuk .tkv-kont .tkv-seg,.tkv.kucuk #tkv-ekip{display:none;} .tkv.kucuk .tkv-bas{margin-bottom:8px;} .tkv.kucuk{padding-bottom:12px;}
   .tkv.kucuk .tkv-ay{display:none;}
+  .tkv-gun,.tkv-ay{touch-action:pan-y;user-select:none;-webkit-user-select:none;}
+  .tkv-kay-s{animation:tkvKayS .22s ease-out;} .tkv-kay-g{animation:tkvKayG .22s ease-out;}
+  @keyframes tkvKayS{from{transform:translateX(28px);opacity:.35;}to{transform:none;opacity:1;}}
+  @keyframes tkvKayG{from{transform:translateX(-28px);opacity:.35;}to{transform:none;opacity:1;}}
+  @media (prefers-reduced-motion: reduce){.tkv-kay-s,.tkv-kay-g{animation:none;}}
   .it-hat{border-radius:999px;padding:3px 8px;background:color-mix(in srgb,var(--blue) 20%,transparent);} .it-hat.gec{background:#E5484D;color:#fff;}
   .it-kart.gec{border-color:#E5484D;box-shadow:0 0 0 2px rgba(229,72,77,.2);}
   .sw-yeni{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:800;font-size:14px;color:#1a1204;background:linear-gradient(135deg,var(--g1,#FFD84D),var(--g2,#FF8A3D));box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;}
@@ -2159,8 +2164,30 @@ function tkvGunOgeler(n){
   (tkvBx || []).forEach(x => { const d = bxTarih(x.UF_CRM_1783336955); if(d && tkvAyni(d, g)) o.push({tur: 'bx', x, t: d}); });
   return o.sort((a, b) => (!!b.gec - !!a.gec) || (a.t - b.t));
 }
+function tkvKaydir(d){   // ‹ › düğmeleri, kaydırma, tekerlek ve ok tuşları hep buradan
+  if(tkvAy && !tkvKucuk) tkvAyOfs += d; else { tkvHafta += d; const b2 = tkvPzt(0) + tkvHafta * 7; tkvSec = tkvHafta === 0 ? 0 : b2; }
+  tkvCiz(); const g = document.querySelector('#takvim .tkv-gun, #takvim .tkv-ay');
+  if(g){ g.classList.remove('tkv-kay-s', 'tkv-kay-g'); void g.offsetWidth; g.classList.add(d > 0 ? 'tkv-kay-s' : 'tkv-kay-g'); }
+}
+function tkvKaydirmaKur(k){   // bir kez bağlanır; takvim yeniden çizilse de #takvim kutusu aynı kalır
+  if(k._kayKur) return; k._kayKur = true;
+  let x0 = null, y0 = 0, kim = null;
+  k.addEventListener('pointerdown', e => { if(e.button > 0 || !e.target.closest('.tkv-gun, .tkv-ay')) return; x0 = e.clientX; y0 = e.clientY; kim = e.pointerId; });
+  const bit = e => { if(x0 === null || e.pointerId !== kim) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+    if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4){ k._kaydi = Date.now(); tkvKaydir(dx < 0 ? 1 : -1); } };
+  k.addEventListener('pointerup', bit); k.addEventListener('pointercancel', () => { x0 = null; });
+  k.addEventListener('click', e => { if(k._kaydi && Date.now() - k._kaydi < 350 && e.target.closest('.tkv-gun, .tkv-ay')){ e.stopPropagation(); e.preventDefault(); } }, true);   // kaydırma sonrası gün seçilmesin
+  let tek = 0, tekT = 0;
+  k.addEventListener('wheel', e => { if(!e.target.closest('.tkv-gun, .tkv-ay') || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault();
+    tek += e.deltaX; const s = Date.now(); if(Math.abs(tek) > 60 && s - tekT > 450){ tekT = s; tkvKaydir(tek > 0 ? 1 : -1); tek = 0; } }, {passive: false});
+  document.addEventListener('keydown', e => { if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const hv = document.getElementById('homeView'); if((hv && hv.classList.contains('hidden')) || k.classList.contains('hidden') || e.altKey || e.ctrlKey || e.metaKey) return;
+    const a = document.activeElement; if(a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && a.getClientRects().length) return;   // görünür bir yazı alanındaysa oklar ona kalsın
+    const sb = document.getElementById('sheetBg'); if(sb && sb.classList.contains('open')) return;
+    e.preventDefault(); tkvKaydir(e.key === 'ArrowRight' ? 1 : -1); });
+}
 function tkvCiz(){
-  const k = document.getElementById('takvim'); if(!k) return;
+  const k = document.getElementById('takvim'); if(!k) return; tkvKaydirmaKur(k);
   if(!(me && me.id)){ k.classList.add('hidden'); return; } k.classList.remove('hidden');
   const say = n => tkvGunOgeler(n);
   const bas = tkvPzt(0) + tkvHafta * 7, gunler = [...Array(7)].map((_, i) => bas + i);
@@ -2198,7 +2225,7 @@ function tkvCiz(){
   if(k._imz === imz && k._il === itList && k._bx === bv){ const a = k.querySelector('.tkv-alt'), y = tkvH.match(/<div class="sub tkv-alt">([\s\S]*)<\/div>\s*$/); if(a && y) a.innerHTML = y[1]; return; }
   k._imz = imz; k._il = itList; k._bx = bv; k.innerHTML = tkvH;
   k.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { tkvSec = +b.dataset.g; tkvHafta = Math.round((tkvPzt(tkvSec) - tkvPzt(0)) / 7); tkvCiz(); }));
-  const kay = d => { if(tkvAy) tkvAyOfs += d; else { tkvHafta += d; const b2 = tkvPzt(0) + tkvHafta * 7; tkvSec = tkvHafta === 0 ? 0 : b2; } tkvCiz(); };
+  const kay = tkvKaydir;
   document.getElementById('tkv-kucult').addEventListener('click', () => { tkvKucuk = !tkvKucuk; lsSet('tkv:kucuk', tkvKucuk ? '1' : '0'); tkvCiz(); });
   document.getElementById('tkv-geri').addEventListener('click', () => kay(-1));
   document.getElementById('tkv-ileri').addEventListener('click', () => kay(1));

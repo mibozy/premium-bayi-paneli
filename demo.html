@@ -2279,7 +2279,7 @@ function tkvKaydirmaKur(k){   // bir kez bağlanır; takvim yeniden çizilse de 
   k.addEventListener('wheel', e => { if(!e.target.closest('.tkv-gun, .tkv-ay') || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault();
     tek += e.deltaX; const s = Date.now(); if(Math.abs(tek) > 60 && s - tekT > 450){ tekT = s; tkvKaydir(tek > 0 ? 1 : -1); tek = 0; } }, {passive: false});
   document.addEventListener('keydown', e => { if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    if(document.body.dataset.view !== 'home' || k.classList.contains('hidden') || e.altKey || e.ctrlKey || e.metaKey) return;
+    const hv = document.getElementById('homeView'); if((hv && hv.classList.contains('hidden')) || k.classList.contains('hidden') || e.altKey || e.ctrlKey || e.metaKey) return;
     const a = document.activeElement; if(a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && a.getClientRects().length) return;   // görünür bir yazı alanındaysa oklar ona kalsın
     const sb = document.getElementById('sheetBg'); if(sb && sb.classList.contains('open')) return;
     e.preventDefault(); tkvKaydir(e.key === 'ArrowRight' ? 1 : -1); });

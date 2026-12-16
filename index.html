@@ -2855,7 +2855,8 @@ let REASONS = {
   geri: ['Karar verince dönecek','Eşine / yakınına danışacak','Finansman / kredi bekliyor','Kampanya / indirim bekliyor','Başka bayilere bakıyor'],
   satis: ['Peşin','Kredi ile','Kart taksit','Takas ile']
 };
-const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const httpUrl = u => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const lc = t => t.charAt(0).toLocaleLowerCase('tr') + t.slice(1);
 let rDate = new Date();
@@ -2884,8 +2885,8 @@ function rRenderChannels(){
   wrap.innerHTML = CHANNELS.map(c => {
     const n = a => rState.entries.filter(e => e.ch === c.key && e.act === a).length;
     const tot = rState.entries.filter(e => e.ch === c.key).length;
-    return `<div class="channel"><div class="channel-head"><div class="channel-name">${c.name}</div><div class="channel-total">${tot}</div></div>
-      <div class="actions">${ACTIONS.map(a => `<div class="action-btn ${a.cls}" data-ch="${c.key}" data-act="${a.key}"><span class="count">${n(a.key)}</span><span class="label">${a.label}</span></div>`).join('')}</div></div>`;
+    return `<div class="channel"><div class="channel-head"><div class="channel-name">${esc(c.name)}</div><div class="channel-total">${tot}</div></div>
+      <div class="actions">${ACTIONS.map(a => `<div class="action-btn ${a.cls}" data-ch="${c.key}" data-act="${a.key}"><span class="count">${n(a.key)}</span><span class="label">${esc(a.label)}</span></div>`).join('')}</div></div>`;
   }).join('') + cfgBar([['r25kanal', 'Kanalları düzenle'], ['r25sonuc', 'Butonları düzenle']]);
   wrap.querySelectorAll('.action-btn').forEach(b => b.addEventListener('click', () => openSheet(b.dataset.ch, b.dataset.act)));
   cfgBind(wrap);
@@ -2895,7 +2896,7 @@ function rRenderEntries(){
   if(!rState.entries.length){ ul.innerHTML = '<li style="color:var(--steel-dim)">Henüz kayıt yok.</li>'; return; }
   ul.innerHTML = [...rState.entries].reverse().map(e => {
     const c = rCh(e.ch), a = rAct(e.act);
-    return `<li><span><b>${c.name}</b> · ${a.label}${e.reason ? ' · ' + esc(e.reason) : ''}${e.note ? ' — ' + esc(e.note) : ''}${clWho(e) ? ` <span class="by">· ${esc(clWho(e))}</span>` : ''}</span><span class="x" data-id="${e.id}">✕</span></li>`;
+    return `<li><span><b>${esc(c.name)}</b> · ${esc(a.label)}${e.reason ? ' · ' + esc(e.reason) : ''}${e.note ? ' — ' + esc(e.note) : ''}${clWho(e) ? ` <span class="by">· ${esc(clWho(e))}</span>` : ''}</span><span class="x" data-id="${esc(e.id)}">✕</span></li>`;
   }).join('');
   ul.querySelectorAll('.x').forEach(x => x.addEventListener('click', () => {
     rState.entries = rState.entries.filter(e => e.id !== x.dataset.id); rSave(); rRenderAll();
@@ -2917,7 +2918,7 @@ function openSheet(ch, act){
   const c = rCh(ch), a = rAct(act);
   let reason = '';
   const sh = document.getElementById('sheet');
-  sh.innerHTML = `<h3>${c.name} · ${a.label}</h3><div class="hint">İstersen sebep seç, istersen not yaz.</div>
+  sh.innerHTML = `<h3>${esc(c.name)} · ${esc(a.label)}</h3><div class="hint">İstersen sebep seç, istersen not yaz.</div>
     <div class="chips">${(REASONS[act] || []).map(r => `<div class="chip" data-r="${esc(r)}">${esc(r)}</div>`).join('')}<div class="chip adm" id="sh-cfg">✎ Seçenekleri düzenle</div></div>
     <input class="field" id="sh-note" placeholder="Not (isteğe bağlı)">
     <div style="display:flex;gap:8px;"><button class="primary-btn" style="margin:0;flex:2;" id="sh-save">Kaydet</button>
@@ -3027,7 +3028,7 @@ function sRenderCounters(){
     const el = document.createElement('div');
     el.className = 'counter' + (f.cls ? ' '+f.cls : '');
     el.innerHTML = `
-      <div class="counter-name">${f.name}</div>
+      <div class="counter-name">${esc(f.name)}</div>
       <div class="counter-controls">
         <button class="stepper minus" data-key="${f.key}">−</button>
         <div class="count-val">${sState[f.key]}</div>
@@ -3123,7 +3124,7 @@ function kRenderChips(){
     const p = satisProgressOf(c);
     const chip = document.createElement('div');
     chip.className = 'customer-chip' + (c.name===kActive?' active':'') + (p.done===p.total?' done':'');
-    chip.innerHTML = `${c.name} <span class="tag">${c.type==='sirket'?'Şirket':'Şahıs'}</span> <span class="prog">${p.done}/${p.total}</span>`;
+    chip.innerHTML = `${esc(c.name)} <span class="tag">${c.type==='sirket'?'Şirket':'Şahıs'}</span> <span class="prog">${p.done}/${p.total}</span>`;
     chip.addEventListener('click', () => { kActive = c.name; kConfirmDel=false; kRenderAll(); });
     wrap.appendChild(chip);
   });
@@ -3140,7 +3141,7 @@ function kRenderContent(){
   let html = `
     <div class="customer-head">
       <div>
-        <div class="customer-title">${c.name}</div>
+        <div class="customer-title">${esc(c.name)}</div>
         <div class="type-toggle" style="margin-top:8px;">
           <div class="type-btn ${c.type==='sahis'?'active':''}" id="k-editSahis">Şahıs</div>
           <div class="type-btn ${c.type==='sirket'?'active':''}" id="k-editSirket">Şirket</div>
@@ -3492,11 +3493,11 @@ function ntRender(){
   box.innerHTML = list.map(n => {
     const tel = (n.phone || '').replace(/[^\d+]/g, '');
     const d = n.date.split('-').reverse().join('.');
-    return `<div class="nrow ${n.done ? 'done' : ''}"><div class="nchk ${n.done ? 'on' : ''}" data-id="${n.id}">✓</div>
-      <div style="flex:1;min-width:0;"><div><span class="badge">${esc(n.type)}</span> <b>${esc(n.name || '')}</b>${ntTab === 'acik' ? ` <span style="font-size:11px;color:var(--steel-dim);">${d}</span>` : ''}${clWho(n) ? ` <span class="by">· ${esc(clWho(n))}</span>` : ''}</div>
+    return `<div class="nrow ${n.done ? 'done' : ''}"><div class="nchk ${n.done ? 'on' : ''}" data-id="${esc(n.id)}">✓</div>
+      <div style="flex:1;min-width:0;"><div><span class="badge">${esc(n.type)}</span> <b>${esc(n.name || '')}</b>${ntTab === 'acik' ? ` <span style="font-size:11px;color:var(--steel-dim);">${esc(d)}</span>` : ''}${clWho(n) ? ` <span class="by">· ${esc(clWho(n))}</span>` : ''}</div>
       ${tel ? `<a href="tel:${tel}" style="color:var(--blue);font-size:13.5px;font-weight:700;">${esc(n.phone)}</a>` : ''}
       ${n.note ? `<div style="font-size:13.5px;margin-top:4px;white-space:pre-wrap;">${esc(n.note)}</div>` : ''}</div>
-      <span class="x" data-id="${n.id}">✕</span></div>`;
+      <span class="x" data-id="${esc(n.id)}">✕</span></div>`;
   }).join('');
   box.querySelectorAll('.nchk').forEach(x => x.addEventListener('click', () => { const n = nt.find(y => y.id === x.dataset.id); n.done = !n.done; ntSave(); ntRender(); }));
   box.querySelectorAll('.x').forEach(x => x.addEventListener('click', () => { nt = nt.filter(y => y.id !== x.dataset.id); ntSave(); ntRender(); }));
@@ -3579,14 +3580,14 @@ const gLoad = () => loadDayGeneric('r25gd:' + fmtKey(rDate)) || {entries:[], gen
 const gSave = st => localStorage.setItem('r25gd:' + fmtKey(rDate), JSON.stringify(st));
 function gRender(){
   const st = gLoad();
-  document.getElementById('g-grid').innerHTML = GD_RES.map(r => `<div class="gd-btn" data-res="${r.k}"><span class="count">${st.entries.filter(e => e.res === r.k).length}</span><span class="label">${r.l}</span></div>`).join('');
+  document.getElementById('g-grid').innerHTML = GD_RES.map(r => `<div class="gd-btn" data-res="${r.k}"><span class="count">${st.entries.filter(e => e.res === r.k).length}</span><span class="label">${esc(r.l)}</span></div>`).join('');
   document.getElementById('g-grid').insertAdjacentHTML('beforeend', cfgBar([['gdsonuc', 'Sonuçları düzenle']]));
   cfgBind(document.getElementById('g-grid'));
   document.querySelectorAll('#g-grid .gd-btn').forEach(b => b.addEventListener('click', () => gdSheet(GD_RES.find(r => r.k === b.dataset.res))));
   const box = document.getElementById('g-entries');
   box.innerHTML = st.entries.length ? [...st.entries].reverse().map(e => {
     const r = GD_RES_ALL.find(x => x.k === e.res) || {k: e.res, l: e.res, p: e.res};
-    return `<div class="nrow"><div style="flex:1;min-width:0;"><span class="badge">${r.l}</span>${e.note ? ` <span style="font-size:13.5px;">${esc(e.note)}</span>` : ''}${clWho(e) ? ` <span class="by">· ${esc(clWho(e))}</span>` : ''}</div><span class="x" data-id="${e.id}">✕</span></div>`;
+    return `<div class="nrow"><div style="flex:1;min-width:0;"><span class="badge">${esc(r.l)}</span>${e.note ? ` <span style="font-size:13.5px;">${esc(e.note)}</span>` : ''}${clWho(e) ? ` <span class="by">· ${esc(clWho(e))}</span>` : ''}</div><span class="x" data-id="${esc(e.id)}">✕</span></div>`;
   }).join('') : '<div style="color:var(--steel-dim);font-size:13.5px;">Henüz kayıt yok.</div>';
   box.querySelectorAll('.x').forEach(x => x.addEventListener('click', () => { const s2 = gLoad(); s2.entries = s2.entries.filter(e => e.id !== x.dataset.id); gSave(s2); gRender(); }));
   document.getElementById('g-genel').value = st.genel || '';
@@ -3596,7 +3597,7 @@ function gRender(){
 }
 function gdSheet(r){
   const sh = document.getElementById('sheet');
-  sh.innerHTML = `<h3>${r.l}</h3><div class="hint">İstersen kısa not ekle (örn. rakip bayi, fiyat farkı).</div>
+  sh.innerHTML = `<h3>${esc(r.l)}</h3><div class="hint">İstersen kısa not ekle (örn. rakip bayi, fiyat farkı).</div>
     <input class="field" id="sh-note" placeholder="Not (isteğe bağlı)">
     <div style="display:flex;gap:8px;"><button class="primary-btn" style="margin:0;flex:2;" id="sh-save">Kaydet</button>
     <button class="primary-btn" style="margin:0;flex:1;background:var(--asphalt-2);color:var(--steel);" id="sh-cancel">Vazgeç</button></div>`;
@@ -5676,7 +5677,7 @@ function seOnayHtml(r){
   <table>${seOnayMusteri(r).map(([a, b]) => `<tr><td>${a}</td><td>${esc(b || '-')}</td></tr>`).join('')}</table>
   <div class="k">${SE_BILGI.baslik}</div><ol>${SE_BILGI.m.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
   <div class="s"><div><b>☑ ${SE_BILGI.kabul}</b><br><small>Elektronik ortamda onaylanmıştır · ${seOnayZaman(r)}</small></div>
-  <div style="text-align:center"><div class="im"><img src="${r.onay.imza}" alt=""></div><small>Müşteri imzası</small></div></div></body></html>`;
+  <div style="text-align:center"><div class="im"><img src="${/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(String(r.onay.imza || '')) ? r.onay.imza : ''}" alt=""></div><small>Müşteri imzası</small></div></div></body></html>`;
 }
 async function seOnayPdf(r){
   await pvScript(PV_PDFLIB, () => window.PDFLib); await pvScript(PV_FONTKIT, () => window.fontkit);
@@ -5736,7 +5737,7 @@ async function seDetay(id){
     ['cuzdan_seri', 'Cüzdan Seri'], ['cuzdan_no', 'No'], ['tc', 'Kimlik No'], ['dogum', 'Doğum Tarihi', 2]];
   const deger = ([k, , t]) => t === 1 ? seTelFmt(r[k]) : t === 2 ? dg : (r[k] || '');
   const render = () => {
-    const resimler = Object.keys(r.dosyalar || {}).filter(k => /\.jpg$/.test(r.dosyalar[k])), pdfler = Object.keys(r.dosyalar || {}).filter(k => /\.pdf$/.test(r.dosyalar[k]));
+    const dk = Object.keys(r.dosyalar || {}).filter(k => Object.prototype.hasOwnProperty.call(SE_DOSYA, k)), resimler = dk.filter(k => /\.jpg$/.test(r.dosyalar[k])), pdfler = dk.filter(k => /\.pdf$/.test(r.dosyalar[k]));
     sh.innerHTML = `<h3>${esc((r.cari_adi + ' ' + r.cari_devam).trim())}</h3><div class="hint">${SE_TUR[r.tur]} · ${new Date(r.created_at).toLocaleString('tr-TR')}</div>
       <div class="se-tags"><span>${r.ozel_plaka ? '🔖 Özel plaka istiyor (Emniyet\'ten kendisi alacak)' : 'Sıradan plaka'}</span>${r.efatura ? `<span>${r.efatura === 'e-fatura' ? 'E-Fatura mükellefi' : 'E-Arşiv carisi'}</span>` : ''}</div>
       <div class="se-sec">Otosoft cari kayıt bilgileri <small>(kopyalamak için dokun)</small></div>
@@ -6714,7 +6715,7 @@ function aksMDetay(x){
   sh.innerHTML = `<h3>${esc(x.ad)}</h3><div class="hint">${AKS_SITE[x.site]} · ${esc(x.kategori || '')}</div>
     ${x.resim ? `<img src="${esc(x.resim)}" alt="" style="max-width:160px;max-height:140px;display:block;margin:8px 0;background:#fff;border-radius:10px;">` : ''}
     <div class="aks-tot">${ind ? `<s>${aksTL(x.eski_fiyat)}</s> ` : ''}<b>${aksTL(x.fiyat)}</b>${x.kod ? `<br><button type="button" class="aks-cp" data-k="${esc(x.kod)}">⧉ ${esc(x.kod)}</button>` : ''}</div>
-    <div class="pv-acts"><button class="primary-btn" id="aks-ekle">Sete ekle</button>${x.url ? `<a class="primary-btn pv-sec" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">Sitede aç</a>` : ''}</div>
+    <div class="pv-acts"><button class="primary-btn" id="aks-ekle">Sete ekle</button>${httpUrl(x.url) ? `<a class="primary-btn pv-sec" href="${esc(httpUrl(x.url))}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">Sitede aç</a>` : ''}</div>
     <button type="button" class="ht-btn" id="aks-dx" style="width:100%;margin-top:8px;">Kapat</button>`;
   document.getElementById('sheetBg').classList.add('open');
   sh.querySelectorAll('.aks-cp[data-k]').forEach(b => b.onclick = () => kdCopy(b.dataset.k));
@@ -6780,7 +6781,7 @@ async function aksSetFiyat(kalemler){
 const aksKartRenk = (k, i) => k._vs ? `<select class="field aks-vsel" data-ri="${i}" style="margin:6px 0 0;max-width:280px;">${k._vs.map(v => `<option value="${esc(v.kod)}" ${v.kod === k.kod ? 'selected' : ''}>${esc(v.renk || '—')} · ${esc(v.kod)} · ${aksTL(v.fiyat)}</option>`).join('')}</select>` : '';
 function aksKartRenkUygula(k, kod){ const v = (k._vs || []).find(x => x.kod === kod); if(!v) return; k.kod = v.kod; k.renk = v.renk || ''; k.fy = v.fiyat; const pm = aks.prem.get(v.kod) || {}; k.fp = pm.fiyat ?? null; k._up = pm.url || null; }
 const aksYUrl = slug => slug ? 'https://www.yamaha-motor.eu/tr/tr/accessories/accessories-overview/pdp/' + encodeURIComponent(slug) + '/' : null;
-const aksLinkler = k => (k._u ? `<a class="aks-link" href="${esc(k._u)}" target="_blank" rel="noopener">↗ ${k.s === 'yamaha' ? 'Yamaha' : AKS_SITE[k.s]}</a>` : '') + (k._up ? `<a class="aks-link" href="${esc(k._up)}" target="_blank" rel="noopener">↗ Premium</a>` : '');
+const aksLinkler = k => (httpUrl(k._u) ? `<a class="aks-link" href="${esc(httpUrl(k._u))}" target="_blank" rel="noopener">↗ ${k.s === 'yamaha' ? 'Yamaha' : esc(AKS_SITE[k.s] || '')}</a>` : '') + (httpUrl(k._up) ? `<a class="aks-link" href="${esc(httpUrl(k._up))}" target="_blank" rel="noopener">↗ Premium</a>` : '');
 function aksToplam(f){
   const t = {y: 0, p: 0, m: 0, yE: 0, pE: 0, mVar: false};
   f.forEach(k => { const n = k.adet || 1;
@@ -6831,11 +6832,11 @@ async function aksSetAc(id){
         <div class="im">${k._r ? `<img loading="lazy" src="${esc(k._r)}" alt="" onerror="this.parentNode.textContent='—'">` : '—'}</div>
         <div class="bd">
           <div class="n">${esc(k.ad)}</div>
-          <div class="m"><span class="aks-site ${k.s}">${AKS_SITE[k.s]}</span>${k.renk ? `<span>${esc(k.renk)}</span>` : ''}${ana.length ? `<span class="aks-tag" style="background:#E5484D;color:#fff;">GEREKLİ · ${esc(ana.map(x => x.ad).join(', '))} için</span>` : ''}</div>
+          <div class="m"><span class="aks-site ${esc(k.s)}">${esc(AKS_SITE[k.s] || '')}</span>${k.renk ? `<span>${esc(k.renk)}</span>` : ''}${ana.length ? `<span class="aks-tag" style="background:#E5484D;color:#fff;">GEREKLİ · ${esc(ana.map(x => x.ad).join(', '))} için</span>` : ''}</div>
           ${k.kod ? `<button type="button" class="aks-kodbtn" data-k="${esc(k.kod)}"><span>${esc(k.kod)}</span><b>⧉ Kopyala</b></button>` : '<div class="sub">Stok kodu yok</div>'}
           ${yetki ? aksKartRenk(k, i) : ''}
           ${aksLinkler(k) ? `<div class="aks-links">${aksLinkler(k)}</div>` : ''}
-          <div class="ft"><span class="aks-q">${yetki ? `<button data-m="${i}" aria-label="Azalt">−</button>` : ''}<b>${k.adet || 1} adet</b>${yetki ? `<button data-p="${i}" aria-label="Artır">+</button>` : ''}</span>${yetki ? `<button type="button" class="aks-cp" data-x="${i}" style="margin:0;">Çıkar</button>` : ''}</div>
+          <div class="ft"><span class="aks-q">${yetki ? `<button data-m="${i}" aria-label="Azalt">−</button>` : ''}<b>${Number(k.adet) || 1} adet</b>${yetki ? `<button data-p="${i}" aria-label="Artır">+</button>` : ''}</span>${yetki ? `<button type="button" class="aks-cp" data-x="${i}" style="margin:0;">Çıkar</button>` : ''}</div>
         </div>
         <div class="pr">${k.s === 'motoliz' ? `<span><small>Motoliz</small>${aksTL(k.fm)}</span>` : `<span><small>Yamaha</small>${aksTL(k.fy)}</span><span><small>Premium</small>${k.fp != null ? aksTL(k.fp) : '—'}</span>`}</div>
       </div>`; }).join('') || '<div class="empty-state">Set boş. "Ürün ekle" ile ekleyebilirsin.</div>'}
@@ -6961,17 +6962,17 @@ async function spRender(){
 function spSepetCiz(){
   const box = document.getElementById('sp-cart');
   if(!spF.length){ box.innerHTML = '<div class="empty-state">Sepet boş. Aşağıdan ürün ekle ya da "Setten aktar"ı kullan.</div>'; document.getElementById('sp-sum').innerHTML = ''; return; }
-  box.innerHTML = spF.map((k, i) => { const ana = aksGerekliIcin(spF, k), p = spFiyat(k), n = k.adet || 1, net = p == null ? null : p * n * (1 - (k.isk || 0) / 100);
+  box.innerHTML = spF.map((k, i) => { const ana = aksGerekliIcin(spF, k), p = spFiyat(k), n = Number(k.adet) || 1, net = p == null ? null : p * n * (1 - (k.isk || 0) / 100);
     return `<div class="aks-si">
       <div class="im">${k._r ? `<img loading="lazy" src="${esc(k._r)}" alt="" onerror="this.parentNode.textContent='—'">` : '—'}</div>
       <div class="bd">
         <div class="n">${esc(k.ad)}</div>
-        <div class="m"><span class="aks-site ${k.s}">${AKS_SITE[k.s]}</span>${k.renk ? `<span>${esc(k.renk)}</span>` : ''}${ana.length ? `<span class="aks-tag" style="background:#E5484D;color:#fff;">GEREKLİ · ${esc(ana.map(x => x.ad).join(', '))} için</span>` : ''}</div>
+        <div class="m"><span class="aks-site ${esc(k.s)}">${esc(AKS_SITE[k.s] || '')}</span>${k.renk ? `<span>${esc(k.renk)}</span>` : ''}${ana.length ? `<span class="aks-tag" style="background:#E5484D;color:#fff;">GEREKLİ · ${esc(ana.map(x => x.ad).join(', '))} için</span>` : ''}</div>
         ${k.kod ? `<button type="button" class="aks-kodbtn" data-k="${esc(k.kod)}"><span>${esc(k.kod)}</span><b>⧉ Kopyala</b></button>` : '<div class="sub">Stok kodu yok</div>'}
         ${aksKartRenk(k, i)}
         ${aksLinkler(k) ? `<div class="aks-links">${aksLinkler(k)}</div>` : ''}
         <div class="ft"><span class="aks-q"><button data-m="${i}" aria-label="Azalt">−</button><b>${n} adet</b><button data-p="${i}" aria-label="Artır">+</button></span>
-          <label class="sp-isk">İskonto % <input class="field" inputmode="decimal" data-i="${i}" value="${k.isk || ''}" placeholder="0"></label>
+          <label class="sp-isk">İskonto % <input class="field" inputmode="decimal" data-i="${i}" value="${esc(k.isk || '')}" placeholder="0"></label>
           <button type="button" class="aks-cp" data-x="${i}" style="margin:0;">Çıkar</button></div>
       </div>
       <div class="pr"><span><small>${k.s === 'motoliz' ? 'Motoliz' : k.fp != null ? 'Premium' : 'Yamaha'} · birim</small>${aksTL(p)}</span>${k.s === 'yamaha' && k.fp != null ? `<span><small>Yamaha resmi</small>${aksTL(k.fy)}</span>` : ''}<span><small>Tutar</small><b data-net="${i}">${aksTL(net)}</b></span></div>
@@ -7241,12 +7242,12 @@ function pvOpen(title, opt){
   if(pvUrl){ URL.revokeObjectURL(pvUrl); pvUrl = null; }
   if(opt.pdf){
     pvUrl = URL.createObjectURL(opt.pdf);
-    f.removeAttribute('srcdoc'); f.src = pvUrl;
+    f.removeAttribute('sandbox'); f.removeAttribute('srcdoc'); f.src = pvUrl;
     const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
     note.textContent = mobile ? 'Telefonda önizleme görünmeyebilir; yazdırma için bilgisayardan kullan.' : '';
     note.classList.toggle('hidden', !mobile);
   }else{
-    f.removeAttribute('src'); f.srcdoc = opt.html; note.classList.add('hidden');
+    f.setAttribute('sandbox', 'allow-same-origin allow-modals'); f.removeAttribute('src'); f.srcdoc = opt.html; note.classList.add('hidden');
   }
   box.classList.remove('hidden');
 }

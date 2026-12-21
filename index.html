@@ -2453,7 +2453,8 @@ document.getElementById('it-yeni').addEventListener('click', () => itForm(null))
 document.getElementById('it-ara').addEventListener('input', e => { itQ = e.target.value; itCiz(); });
 // ===== Bitrix'e Kaydet =====
 const BXF = {kanal: 'UF_CRM_1784015425', model: 'UF_CRM_1783336030', talep: 'UF_CRM_1783336090', stok: 'UF_CRM_1783337336', temas: 'UF_CRM_1783336955', pot: 'UF_CRM_1783336692', davet: 'UF_CRM_1783337388', test: 'UF_CRM_1783336878', hizmet: 'UF_CRM_1783437695', lok: 'UF_CRM_1785504335'};
-const BX_ASAMA = [['UC_SZXYW4', 'Danışman Atandı'], ['PREPAYMENT_INVOICE', 'Teklif Aşamasında'], ['NEW', 'Lead Havuzu']];
+const BX_ASAMA = [['UC_SZXYW4', 'Danışman Atandı'], ['PREPAYMENT_INVOICE', 'Teklif Aşamasında'], ['NEW', 'Lead Havuzu'], ['WON', 'Satış Tamamlandı'], ['UC_3E8AN3', 'Temas Sağlanamadı'], ['1', 'Dead Lead']];
+const BX_KAPALI = ['WON', '1'];   // yeni kayıtta kapanan aşamalar: sonraki temas sorulmaz
 const BX_KAYNAK = [['UC_XCQ1LX', 'Sahibinden'], ['UC_RJPIF7', 'Bireysel Telefon'], ['WEB', 'WhatsApp'], ['PARTNER', 'Mağaza ziyareti'], ['RC_GENERATOR', 'Referans'], ['ADVERTISING', 'Santral'], ['OTHER', 'Diğer']];
 const BX_KANAL = [['3126', 'Telefon'], ['3128', 'WhatsApp'], ['3130', 'Pazarlama Yönlendirmesi'], ['3132', 'Mevcut Müşteri Geri Dönüşü'], ['3124', 'Web Sitesi Online Randevu']];
 const BX_MODEL = [['3562','NMAX 125'],['3564','NMAX 125 Tech Max'],['3566','NMAX 155 Tech Max'],['3568','XMAX 250'],['3570','XMAX 250 Tech Max'],['3572','XMAX 250 Tech Max +'],['3574','XMAX 300 Tech Max'],['3576','XMAX 300 Tech Max +'],['3578','TMAX (25 Yıl)'],['3580','TMAX Tech Max'],['3560','Tricity 300'],['276',"NEO's"],['316','RayZR'],['3582','R125'],['3584','R125 (70 Yıl)'],['3586','R25'],['3588','R25 (70 Yıl)'],['3590','R3'],['3592','R3 (70 Yıl)'],['3594','R7'],['3596','R7 (70 Yıl)'],['3598','R9'],['3600','MT-125'],['3602','MT-25'],['3604','MT-07'],['3606','MT-07 Y-AMT'],['3608','MT-09'],['3610','MT-09 SP'],['3612','MT-09 Y-AMT'],['3614','Tracer 7'],['3616','Tracer 7 Y-AMT'],['3618','Tracer 9'],['3620','Tracer 9 Y-AMT'],['3622','Tracer 9 GT'],['3624','Tracer 9 GT Y-AMT'],['3626','Tracer 9 GT +'],['3628','XSR 900 GP'],['3630','Tenere 700'],['3632','Tenere 700 (Alçaltılmış)'],['3634','Tenere 700 WR'],['3636','WR125R'],['3638','PW50'],['3640','YFZ-50'],['3642','Kodiak 700'],['3644','RW350'],['3646','RW700']];
@@ -2892,7 +2893,7 @@ function bxGunForm(x, yeniAsama){
   ciz(); document.getElementById('sheetBg').classList.add('open');
 }
 document.getElementById('bx-yenile').addEventListener('click', () => { if(bxSek === 'sira') return bxSiraCiz(true); if(bxSek === 'yeni' || bxSek === 'bag') return; bxYukle(bxSek, false, !!bxVeri[bxSek]); });
-const BX_ASAMA_ALT = {UC_SZXYW4: 'Sende, takipte', PREPAYMENT_INVOICE: 'Temas tarihi zorunlu', NEW: 'Havuza bırak'};
+const BX_ASAMA_ALT = {UC_SZXYW4: 'Sende, takipte', PREPAYMENT_INVOICE: 'Temas tarihi zorunlu', NEW: 'Havuza bırak', WON: 'Kart kapanır', UC_3E8AN3: 'Ulaşılamadı', '1': 'Nedeni seçilir'};
 function bxCiz(){
   const f = bxF, b = document.getElementById('bx-body'), son = JSON.parse(lsGet('bx:son') || '[]'), sonAcik = lsGet('bx:sonAcik') === '1';
   const ekSay = ['stok', 'kanal', 'pot', 'davet', 'test'].filter(k => f[k]).length, ekAcik = !!f.ekAcik || f.stok === '3552', teklif = BX_AKTIF.includes(f.asama);
@@ -2917,7 +2918,8 @@ function bxCiz(){
   <div class="bxy-kart" id="bxy-asama">
     <div class="bxy-baslik"><span class="bxy-no">3</span>Aşama ve sonraki temas</div>
     <div class="bxy-seg">${BX_ASAMA.map(([id, l]) => `<div class="chip${f.asama === id ? ' sel' : ''}" data-bk="asama" data-bv="${id}">${esc(l)}<small>${BX_ASAMA_ALT[id] || ''}</small></div>`).join('')}</div>
-    <div class="fl${teklif ? ' ts-req' : ''}">Sonraki temas${teklif ? '' : ' <small style="font-weight:500;text-transform:none;">isteğe bağlı</small>'}</div>${bxHzBtn()}<input class="field" id="bx-temas" type="datetime-local" value="${esc(f.temas)}" style="margin-bottom:0;">
+    ${f.asama === '1' ? `<div class="fl ts-req">Dead Lead nedeni</div><div class="chips">${BX_DEAD_NEDEN.map(([v, l]) => `<div class="chip${f.dead === v ? ' sel' : ''}" data-bk="dead" data-bv="${v}">${esc(l)}</div>`).join('')}</div>` : ''}
+    ${BX_KAPALI.includes(f.asama) ? `<div class="sub" style="margin:0;">${f.asama === 'WON' ? '✅ Kart "Satış Tamamlandı" olarak kapanır, açık müşterilerinde görünmez.' : '💀 Kart "Dead Lead" olarak kapanır, açık müşterilerinde görünmez.'}</div>` : `<div class="fl${teklif ? ' ts-req' : ''}">Sonraki temas${teklif ? '' : ' <small style="font-weight:500;text-transform:none;">isteğe bağlı</small>'}</div>${bxHzBtn()}<input class="field" id="bx-temas" type="datetime-local" value="${esc(f.temas)}" style="margin-bottom:0;">`}
     ${teklif ? '<div class="sub">Teklif aşamasında ileri bir tarih seç. Boş kalırsa Bitrix hemen "temas tarihi geçti" uyarısı atar.</div>' : ''}
   </div>
   <div class="bxy-kart">
@@ -2955,17 +2957,18 @@ function bxCiz(){
     oku(); const err = document.getElementById('bx-err'), hata = [], tel = f.tel.replace(/\D/g, '').replace(/^90(?=5\d{9}$)/, '').replace(/^0(?=5\d{9}$)/, '');
     if(!f.ad.trim()) hata.push('Müşteri adını yaz'); if(!/^5\d{9}$/.test(tel)) hata.push('Telefon 05xx xxx xx xx olmalı'); if(!f.kaynak) hata.push('Kaynak seç');
     if(f.stok === '3552' && !f.model) hata.push('Stok / renk sırası için "İlgilendiği model"i seç.');
+    if(f.asama === '1' && !f.dead) hata.push('Dead Lead nedenini seç.');
     if(BX_AKTIF.includes(f.asama) && !bxIleri(f.temas)) hata.push('Teklif Aşamasında sonraki temas ileri bir tarih olmalı. Boş kalırsa Bitrix hemen "temas tarihi geçti" bildirimi atar.');
     document.getElementById('bx-ad').classList.toggle('bad', !f.ad.trim()); document.getElementById('bx-tel').classList.toggle('bad', !/^5\d{9}$/.test(tel));
-    document.getElementById('bxy-kaynak').classList.toggle('bxy-eksik', !f.kaynak); document.getElementById('bxy-asama').classList.toggle('bxy-eksik', BX_AKTIF.includes(f.asama) && !bxIleri(f.temas));
+    document.getElementById('bxy-kaynak').classList.toggle('bxy-eksik', !f.kaynak); document.getElementById('bxy-asama').classList.toggle('bxy-eksik', (BX_AKTIF.includes(f.asama) && !bxIleri(f.temas)) || (f.asama === '1' && !f.dead));
     if(hata.length){ err.innerHTML = hata.map(esc).join('<br>'); err.classList.remove('hidden'); if(err.scrollIntoView) err.scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
     const mAd = (BX_MODEL.find(x => x[0] === f.model) || [])[1], baslik = f.ad.trim() + (mAd ? ' - ' + mAd : '');
     const siraNot = f.stok === '3552' ? '📦 Stok/renk sırası: ' + (mAd || '') + ' · ' + bxRenkYaz(f.ss && f.ss.renk) : '';
-    const alan = {TITLE: baslik, STAGE_ID: f.asama, SOURCE_ID: f.kaynak, [BXF.kanal]: f.kanal, [BXF.model]: f.model, [BXF.talep]: (f.not.trim() || siraNot).slice(0, 255), COMMENTS: [f.not.trim(), siraNot].filter(Boolean).join('\n'), [BXF.stok]: f.stok, [BXF.temas]: f.temas ? new Date(f.temas).toISOString() : '', [BXF.pot]: f.pot, [BXF.davet]: f.davet, [BXF.test]: f.test, [BXF.hizmet]: '740', [BXF.lok]: '3310'};
+    const alan = {TITLE: baslik, STAGE_ID: f.asama, SOURCE_ID: f.kaynak, [BXF.kanal]: f.kanal, [BXF.model]: f.model, [BXF.talep]: (f.not.trim() || siraNot).slice(0, 255), COMMENTS: [f.not.trim(), siraNot].filter(Boolean).join('\n'), [BXF.stok]: f.stok, [BXF.temas]: f.temas && !BX_KAPALI.includes(f.asama) ? new Date(f.temas).toISOString() : '', UF_CRM_1783338891: f.asama === '1' ? f.dead : '', [BXF.pot]: f.pot, [BXF.davet]: f.davet, [BXF.test]: f.test, [BXF.hizmet]: '740', [BXF.lok]: '3310'};
     const btn = e.target; btn.disabled = true; btn.textContent = 'Gönderiliyor…';
     try{
       const j = await bxFn({islem: 'olustur', musteri: {ad: f.ad.trim(), tel}, alan}); bxVeri.benim = null;
-      let sUyar = ''; if(f.stok === '3552'){ try{ await bxSiraKaydet({ID: j.deal, TITLE: baslik}, {...f.ss, model: f.model}, f.ad.trim(), '0' + tel); }catch(y){ sUyar = ' · sıra kaydedilemedi: ' + y.message; } }
+      let sUyar = ''; if(f.stok === '3552' && !BX_KAPALI.includes(f.asama)){ try{ await bxSiraKaydet({ID: j.deal, TITLE: baslik}, {...f.ss, model: f.model}, f.ad.trim(), '0' + tel); }catch(y){ sUyar = ' · sıra kaydedilemedi: ' + y.message; } }
       const son = JSON.parse(lsGet('bx:son') || '[]'); son.unshift({deal: j.deal, link: j.link, baslik, t: Date.now()}); lsSet('bx:son', JSON.stringify(son.slice(0, 10)));
       bxF = bxYeni(); bxF.basari = {deal: j.deal, link: j.link, baslik}; bxCiz(); try{ window.scrollTo({top: 0, behavior: 'smooth'}); }catch(_){} showToast(`✅ Bitrix'te açıldı #${j.deal}${j.yeniKisi ? '' : ' (mevcut kişiye bağlandı)'}${f.stok === '3552' && !sUyar ? ' · 📦 sıraya alındı' : sUyar}`, sUyar ? 6000 : 4000);
     }catch(x){ btn.disabled = false; btn.textContent = "Bitrix'te aç"; err.textContent = 'Açılamadı: ' + x.message; err.classList.remove('hidden'); }

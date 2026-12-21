@@ -908,17 +908,8 @@
   body.desktop .tile-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
   body.desktop .tile{min-height:120px;padding:16px;}
   body.desktop .tile .tile-name{font-size:16px;} body.desktop .tile .tile-stat{font-size:13px;}
-  /* AÇIK: liste (Taslak C) */
-  html.light .tile-grid{grid-template-columns:1fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;}
-  html.light .tile{flex-direction:row;align-items:center;min-height:64px;padding:12px 40px 12px 14px;gap:14px;border:0 !important;border-top:1px solid var(--line) !important;border-radius:0;position:relative;}
-  html.light .tile:first-child{border-top:0 !important;}
-  html.light .tile .tile-name{font-size:15.5px;flex:none;min-width:0;}
-  html.light .tile .tile-stat{flex:1;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  html.light .tile::after{content:'›';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--steel-dim);}
+  /* AÇIK: koyudaki kart düzeni (build107); sadece ikon rengi açık zemine göre */
   html.light .tile .tile-icon{color:#8A5B00 !important;}
-  html.light .tile .tile-badge{right:34px;top:50%;transform:translateY(-50%);}
-  html.light body.desktop .tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
-  html.light body.desktop .tile:nth-child(2){border-top:0 !important;}
   /* alt menü (sadece telefon görünümü) */
   .alt-menu{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--asphalt-2);border-top:1px solid var(--line);padding:4px 6px calc(8px + env(safe-area-inset-bottom));}
   html.light .alt-menu{background:#FFFFFF;}

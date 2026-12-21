@@ -1147,6 +1147,7 @@
       <button class="back-btn" data-nav="home">‹</button>
       <div class="view-title">Yönetim</div>
     </div>
+    <button type="button" class="ar-row" id="yn-ku" style="width:100%;margin-bottom:12px;">👥 <b style="flex:1;text-align:left;">Kullanıcılar</b> <span class="sub" id="yn-ku-s"></span> ›</button>
     <div class="section">
       <div class="se-sec" style="margin-top:0;">Bu cihaz</div>
       <div class="sub" id="yn-cihaz">…</div>
@@ -1207,7 +1208,7 @@
 
   <!-- ============ KULLANICILAR (admin) ============ -->
   <div id="kullaniciView" class="hidden">
-    <div class="back-row"><button class="back-btn" data-nav="home">‹</button><div class="view-title">Kullanıcılar</div></div>
+    <div class="back-row"><button class="back-btn" id="ku-geri">‹</button><div class="view-title">Kullanıcılar</div></div>
     <div class="sub" id="ku-info" style="margin-bottom:12px;"></div>
     <div id="ku-list"></div>
     <button class="ht-btn" id="ku-refresh" style="margin-top:6px;">Yenile</button>
@@ -1225,7 +1226,7 @@
       <div class="view-title">Yeni Satış</div>
     </div>
     <div class="sf-steps"><button type="button" data-g="1"><b>1</b>Sözleşme</button><button type="button" data-g="2"><b>2</b>Ödeme formu</button><button type="button" data-g="3"><b>3</b>Servis mesajı</button><button type="button" data-g="4"><b>4</b>Aksesuar</button></div>
-    <label class="sp-yok"><input type="checkbox" id="sp-yok" checked> <span>Müşteri aksesuar istemiyor</span></label>
+    <label class="sp-yok"><input type="checkbox" id="sp-yok"> <span>Müşteri aksesuar istemiyor</span></label>
     <div id="sp-body" class="hidden">
       <button type="button" class="aks-arac" id="sp-arac"></button>
       <div class="section-title"><div class="stripe-dash"></div>Sepet</div>
@@ -1902,7 +1903,7 @@ const TILE_ICONS = {
 
 /* ---- ana ekran sırası (sürükle-bırak) ---- */
 const HOME_ORD_KEY = 'bayi:anaduzen', ARAC_KEY = 'bayi:araclar';
-const ARAC_VARS = ['maliyet', 'iskonto', 'satis', 'rapor', 'kod', 'notlar', 'teknik', 'lead'];
+const ARAC_VARS = ['maliyet', 'iskonto', 'satis', 'rapor', 'kod', 'teknik', 'lead'];
 function aracUyeler(){ try{ const a = JSON.parse(localStorage.getItem(ARAC_KEY) || 'null'); return Array.isArray(a) ? a : ARAC_VARS.slice(); }catch(e){ return ARAC_VARS.slice(); } }
 let HOME_TILES = [];
 let homeEdit = false;
@@ -1993,8 +1994,6 @@ function renderHomeTiles(){
       stat: `Bugün: <b>${rTotal}</b> görüşme`},
     {id:'sayac', cls:'blue', name:'Günlük Sayaç', icon:TILE_ICONS.sayac,
       stat: `Bugün: <b>${sTemas}</b> temas · <b>${sSatis}</b> satış`},
-    {id:'notlar', cls:'teal', name:'Günlük Notlar', icon:TILE_ICONS.notlar,
-      stat: `<b>${ntCount()}</b> açık iş`},
     {id:'bitrix', cls:'sky', name:'Bitrix', icon:TILE_ICONS.bitrix, stat: 'Müşterilerim · havuz · yeni'},
     {id:'takip', cls:'amber', name:'İş Takibi', icon:TILE_ICONS.takip, stat: itStat(), badge: itGecSay()},
     {id:'satis', cls:'green', name:'Satış Checklist', icon:TILE_ICONS.satis,
@@ -2015,8 +2014,7 @@ function renderHomeTiles(){
     {id:'iskonto', cls:'amber', name:'İskonto Hesaplama', icon:TILE_ICONS.iskonto, stat: 'İndirimli · normal fiyat · oran'},
     {id:'kod', cls:'sky', name:'Kod Düzeltici', icon:TILE_ICONS.kod, stat: 'Stok kodundan tireyi kaldır'},
   ];
-  if(clAdmin()) tiles.push({id:'kullanici', cls:'slate', name:'Kullanıcılar', icon:TILE_ICONS.kullanici, stat: kuStat()});
-  if(clAdmin()) tiles.push({id:'yonetim', cls:'rose', name:'Yönetim', icon:TILE_ICONS.klasor.replace('M3 10h18', 'M12 11v4M10 13h4'), stat: 'Hatırlatma · bildirim'});
+  if(clAdmin()) tiles.push({id:'yonetim', cls:'rose', name:'Yönetim', icon:TILE_ICONS.klasor.replace('M3 10h18', 'M12 11v4M10 13h4'), stat: kuStat() + ' · hatırlatma'});
   HOME_TILES = tiles;
   const uye = aracUyeler().filter(id => tiles.some(t => t.id === id));
   const ana = tiles.filter(t => !uye.includes(t.id));
@@ -2088,7 +2086,7 @@ let ynList = [], ynKisi = [];
 async function bxDurum(){ const d = document.getElementById('bx-durum'); try{ const r = await clRest('rpc/bitrix_durum', {method: 'POST', body: {}}); d.innerHTML = r && r.var ? '✅ Bağlı: ' + esc(r.adres) : 'Bağlı değil. Bitrix24 → Geliştirici Kaynakları → Diğer → Gelen webhook adresini yapıştır.'; document.getElementById('bx-sil').classList.toggle('hidden', !(r && r.var)); }catch(e){ d.textContent = 'Durum alınamadı'; } }
 document.getElementById('bx-kaydet').addEventListener('click', async () => { const i = document.getElementById('bx-url'), u = i.value.trim(); if(!u){ showToast('Adresi yapıştır', 2000); return; } try{ await clRest('rpc/bitrix_kaydet', {method: 'POST', body: {p_url: u}}); i.value = ''; showToast('Bitrix bağlantısı kaydedildi', 2500); bxDurum(); }catch(e){ showToast('Kaydedilemedi: adres tanınmadı', 3500); } });
 document.getElementById('bx-sil').addEventListener('click', e => arm(e.target, async () => { await clRest('rpc/bitrix_sil', {method: 'POST', body: {}}); bxDurum(); }, 'Kaldırılsın mı?'));
-async function ynOpen(){ bnDurum(); bxDurum(); ynCiz(); try{ [ynList, ynKisi] = await Promise.all([clRest('hatirlatma?select=*&order=created_at.asc'), clRest('profiles?select=id,full_name,email,active&active=eq.true&order=full_name.asc')]); ynList = ynList || []; ynKisi = ynKisi || []; }catch(e){ showToast('Hatırlatmalar alınamadı', 3000); } ynCiz(); }
+async function ynOpen(){ bnDurum(); bxDurum(); ynCiz(); try{ document.getElementById('yn-ku-s').innerHTML = kuStat(); }catch(e){} try{ [ynList, ynKisi] = await Promise.all([clRest('hatirlatma?select=*&order=created_at.asc'), clRest('profiles?select=id,full_name,email,active&active=eq.true&order=full_name.asc')]); ynList = ynList || []; ynKisi = ynKisi || []; }catch(e){ showToast('Hatırlatmalar alınamadı', 3000); } ynCiz(); }
 const ynKisiAd = id => { const k = ynKisi.find(x => x.id === id); return k ? (k.full_name || k.email) : '?'; };
 function ynZaman(h){
   if(h.tur === 'tek') return '📅 ' + new Date(h.tarih).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}) + ' (tek sefer)';
@@ -2141,6 +2139,8 @@ function ynForm(h){
 document.getElementById('hm-bildirim').addEventListener('click', bnAc);
 document.getElementById('yn-ac').addEventListener('click', bnAc);
 document.getElementById('yn-yeni').addEventListener('click', () => ynForm(null));
+document.getElementById('yn-ku').addEventListener('click', () => homeOpenTile('kullanici'));
+document.getElementById('ku-geri').addEventListener('click', () => homeOpenTile('yonetim'));
 document.getElementById('yn-deneme').addEventListener('click', async () => {
   if(!(bnVar() && Notification.permission === 'granted')){ if(!await bnAc()) return; }
   try{ const r = await bnFn({test: true}); showToast(r.cihaz ? `Deneme gönderildi (${r.ok}/${r.cihaz} cihaz)` : 'Kayıtlı cihaz yok, önce bildirimleri aç', 3500); }catch(e){ showToast('Gönderilemedi: ' + e.message, 4000); }
@@ -2279,7 +2279,21 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 if(location.hash === '#is-takibi') setTimeout(() => { if(me && me.id){ history.replaceState(null, '', location.pathname); homeOpenTile('takip'); } }, 1200);
 function itStat(){ try{ const n = JSON.parse(lsGet('it:sayi') || '0'); return `<b>${n}</b> açık iş`; }catch(e){ return 'Parça · aksesuar · iş'; } }
 async function itOpen(){ showView('takip'); itCiz(); if(Date.now() - tkvItT > 15e3 || !itList.length) await itYukle(); }
+// Günlük Notlar (sadece bu cihazda duran açık notlar) bir kez İş Takibi'ne "Yapılacak iş" olarak taşınır. Eski veri silinmez.
+async function ntTasi(){
+  if(lsGet('nt:tasindi') || !clUid()) return 0;
+  let l = []; try{ l = (JSON.parse(localStorage.getItem('bayi:notlar') || '[]') || []).filter(n => n && !n.done && (!n.bu || n.bu === clUid())); }catch(e){}
+  let n = 0;
+  for(const x of l){
+    const tarih = String(x.date || '').split('-').reverse().join('.'), ozet = String(x.note || '').split('\n')[0].slice(0, 80);
+    const row = {tur: 'is', baslik: ((x.type || 'Not') + (ozet ? ': ' + ozet : (x.name ? ': ' + x.name : ''))).slice(0, 200), musteri: String(x.name || '').slice(0, 120), tel: String(x.phone || '').slice(0, 30), motor: '', stok: false, iscilik: '', notu: (String(x.note || '') + (tarih ? '\n(Günlük Notlar, ' + tarih + ')' : '')).trim().slice(0, 2000), hatirlat: null};
+    try{ await clRest('takip', {method: 'POST', body: row, prefer: 'return=minimal'}); n++; }catch(e){ return n; }   // hata olursa sonra tekrar dener
+  }
+  lsSet('nt:tasindi', '1'); return n;
+}
 async function itYukle(){
+  let tn = 0; try{ tn = await ntTasi(); }catch(e){}
+  if(tn) showToast('📝 Günlük Notlar\'daki ' + tn + ' açık not İş Takibi\'ne taşındı', 4000);
   try{ itList = await clRest('takip?select=*&order=created_at.desc') || []; tkvItT = Date.now();
     if(clAdmin() && !Object.keys(itKisi).length){ const k = await clRest('profiles?select=id,full_name,email'); (k || []).forEach(x => itKisi[x.id] = x.full_name || x.email); }
   }catch(e){ showToast('İş takibi alınamadı', 3000); }
@@ -6937,9 +6951,9 @@ document.getElementById('aks-more').addEventListener('click', () => { aks.lim +=
    ============================================================ */
 const SP_KEY = 'bayi:sepet', SP_TAKSIT = [0, 1, 2, 3, 4, 6];   // 0 = nakit
 var sp = null, spF = null, spL = {tab: 'yamaha', q: '', kat: '', lim: 60, all: null, allKey: null, rows: [], seq: 0, sira: null};
-function spYukle(){ if(!sp) sp = Object.assign({yok: true, arac: null, aracOto: '', items: [], genel: 0, taksit: 1}, cjson(SP_KEY, {})); return sp; }
+function spYukle(){ if(!sp) sp = Object.assign({yok: false, arac: null, aracOto: '', items: [], genel: 0, taksit: 1}, cjson(SP_KEY, {})); return sp; }
 function spKaydet(){ localStorage.setItem(SP_KEY, JSON.stringify({...sp, items: sp.items.map(({fy, fp, fm, _r, _u, _up, _vs, ...k}) => k)})); }
-function spSifirla(){ sp = {yok: true, arac: null, aracOto: '', aracElle: false, items: [], genel: 0, taksit: 1}; spF = null; spKaydet(); }
+function spSifirla(){ sp = {yok: false, arac: null, aracOto: '', aracElle: false, items: [], genel: 0, taksit: 1}; spF = null; spKaydet(); }
 const spSayi = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? Math.min(100, Math.max(0, n)) : 0; };
 const spFiyat = k => k.s === 'motoliz' ? k.fm : (k.fp != null ? k.fp : k.fy);   // Premium Shop fiyatı, yoksa Yamaha resmi
 function spHesap(){

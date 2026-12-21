@@ -2596,7 +2596,7 @@ function bxListeCiz(){
   const q = seUp(bxQ.trim()), qd = bxQ.replace(/\D/g, '').replace(/^0/, ''), mAd = x => (BX_MODEL.find(m => m[0] === String(x.UF_CRM_1783336030 || '')) || [])[1] || '';
   const uy = x => !q || seUp([x.TITLE, x.kisi, x.tel, ...bxSira.filter(y => y.deal_id === String(x.ID)).map(y => y.renk + ' ' + bxRenkTr(y.renk)), bxDuz(x.COMMENTS), bxDuz(x.UF_CRM_1783336090), mAd(x), BX_STOK_KISA[String(x.UF_CRM_1783337336)] || ''].join(' ')).includes(q) || (qd.length >= 3 && bxTelAl(x.tel).includes(qd));
   const gunSonu = bxGunSonu();
-  const kart = x => { const t = bxTelAl(x.tel), tm = bxTarih(x.UF_CRM_1783336955), mod = mAd(x), gec = bxBugun(x), st = String(x.UF_CRM_1783337336 || ''), tal = bxDuz(x.UF_CRM_1783336090) || bxDuz(x.COMMENTS), sr = !havuz && bxSira.find(y => y.deal_id === String(x.ID) && y.durum === 'bekliyor');
+  const kart = x => { const t = bxTelAl(x.tel), tm = bxTarih(x.UF_CRM_1783336955), mod = mAd(x), gec = bxBugun(x), st = String(x.UF_CRM_1783337336 || ''), tal = (bxDuz(x.UF_CRM_1783336090) !== mod && bxDuz(x.UF_CRM_1783336090)) || bxDuz(x.COMMENTS), sr = !havuz && bxSira.find(y => y.deal_id === String(x.ID) && y.durum === 'bekliyor');
     return `<div class="it-kart bx-kart${gec && !havuz ? ' bitti' : ''}" data-id="${x.ID}">
       <div class="it-ust"><span class="it-tur">${esc(BX_ASAMA_AD[x.STAGE_ID] || x.STAGE_ID)}</span>${mod ? `<span class="it-isc">${esc(mod)}</span>` : ''}${BX_STOK_KISA[st] && !havuz ? `<span class="bx-stok s${st}">${BX_STOK_KISA[st]}</span>` : ''}<span class="it-tarih">${havuz ? new Date(x.DATE_CREATE).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '#' + x.ID}</span></div>
       <div class="it-bas">${esc(x.TITLE || '(adsız)')}</div>
@@ -2883,6 +2883,7 @@ function bxGunForm(x, yeniAsama){
       if(siraDeg) not = (not ? not + '\n' : '') + '📦 Stok/renk sırasına alındı: ' + ma + ' · ' + bxRenkYaz(ss.renk) + ' (sıra tarihi ' + new Date(ss.tarih + 'T12:00:00').toLocaleDateString('tr-TR') + ')';
       if((alan.STAGE_ID || alan.UF_CRM_1783336955 !== undefined) && BX_AKTIF.includes(f.asama) && !bxIleri(f.temas)){ er0.textContent = 'Teklif Aşamasında sonraki temas ileri bir tarih olmalı. Boş ya da geçmiş tarih olursa Bitrix hemen "temas tarihi geçti" bildirimi atar.'; er0.classList.remove('hidden'); return; }
       e.target.disabled = true; e.target.textContent = 'Kaydediliyor…';
+      if(alan.UF_CRM_1783336030) alan.UF_CRM_1783336090 = bxAd(BX_MODEL, alan.UF_CRM_1783336030);   // Talep Konusu = model adı
       try{ await bxFn({islem: 'guncelle', id: x.ID, alan, not});
         let uyar = '';
         try{ if(siraDeg) await bxSiraKaydet(x, ss, x.kisi, bxTelAl(x.tel) ? '0' + bxTelAl(x.tel) : ''); else if(siraCik) await bxSiraDurum(sr0.id, 'cikti'); }catch(y){ uyar = ' (sıra kaydedilemedi: ' + y.message + ')'; }
@@ -2909,7 +2910,7 @@ function bxCiz(){
     <div class="bxy-iki"><div><div class="fl ts-req">Ad soyad</div><input class="field" id="bx-ad" maxlength="80" value="${esc(f.ad)}" placeholder="Ad Soyad" autocomplete="off"></div>
       <div><div class="fl ts-req">Telefon</div><input class="field" id="bx-tel" inputmode="tel" maxlength="16" value="${esc(f.tel)}" placeholder="05xx xxx xx xx" autocomplete="off"></div></div>
     <div class="fl">İlgilendiği model</div><select class="field" id="bx-model"><option value="">Seçilmedi</option>${BX_MODEL.map(([id, l]) => `<option value="${id}"${f.model === id ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
-    <div class="fl">Talep / not</div><textarea class="field" id="bx-not" rows="2" maxlength="1500" placeholder="Örn. Mavi NMAX istiyor, kredi kartı taksit soruyor" style="margin-bottom:0;">${esc(f.not)}</textarea>
+    <div class="fl">Not <span style="font-weight:400;opacity:.7">(Bitrix'e yorum olarak gider)</span></div><textarea class="field" id="bx-not" rows="2" maxlength="1500" placeholder="Örn. Mavi NMAX istiyor, kredi kartı taksit soruyor" style="margin-bottom:0;">${esc(f.not)}</textarea>
   </div>
   <div class="bxy-kart" id="bxy-kaynak">
     <div class="bxy-baslik"><span class="bxy-no">2</span><span class="ts-req">Nereden geldi?</span></div>
@@ -2964,10 +2965,10 @@ function bxCiz(){
     if(hata.length){ err.innerHTML = hata.map(esc).join('<br>'); err.classList.remove('hidden'); if(err.scrollIntoView) err.scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
     const mAd = (BX_MODEL.find(x => x[0] === f.model) || [])[1], baslik = f.ad.trim() + (mAd ? ' - ' + mAd : '');
     const siraNot = f.stok === '3552' ? '📦 Stok/renk sırası: ' + (mAd || '') + ' · ' + bxRenkYaz(f.ss && f.ss.renk) : '';
-    const alan = {TITLE: baslik, STAGE_ID: f.asama, SOURCE_ID: f.kaynak, [BXF.kanal]: f.kanal, [BXF.model]: f.model, [BXF.talep]: (f.not.trim() || siraNot).slice(0, 255), COMMENTS: [f.not.trim(), siraNot].filter(Boolean).join('\n'), [BXF.stok]: f.stok, [BXF.temas]: f.temas && !BX_KAPALI.includes(f.asama) ? new Date(f.temas).toISOString() : '', UF_CRM_1783338891: f.asama === '1' ? f.dead : '', [BXF.pot]: f.pot, [BXF.davet]: f.davet, [BXF.test]: f.test, [BXF.hizmet]: '740', [BXF.lok]: '3310'};
+    const alan = {TITLE: baslik, STAGE_ID: f.asama, SOURCE_ID: f.kaynak, [BXF.kanal]: f.kanal, [BXF.model]: f.model, [BXF.talep]: (mAd || '').slice(0, 255), [BXF.stok]: f.stok, [BXF.temas]: f.temas && !BX_KAPALI.includes(f.asama) ? new Date(f.temas).toISOString() : '', UF_CRM_1783338891: f.asama === '1' ? f.dead : '', [BXF.pot]: f.pot, [BXF.davet]: f.davet, [BXF.test]: f.test, [BXF.hizmet]: '740', [BXF.lok]: '3310'};
     const btn = e.target; btn.disabled = true; btn.textContent = 'Gönderiliyor…';
     try{
-      const j = await bxFn({islem: 'olustur', musteri: {ad: f.ad.trim(), tel}, alan}); bxVeri.benim = null;
+      const j = await bxFn({islem: 'olustur', musteri: {ad: f.ad.trim(), tel}, alan, not: [f.not.trim(), siraNot].filter(Boolean).join('\n')}); bxVeri.benim = null;
       let sUyar = ''; if(f.stok === '3552' && !BX_KAPALI.includes(f.asama)){ try{ await bxSiraKaydet({ID: j.deal, TITLE: baslik}, {...f.ss, model: f.model}, f.ad.trim(), '0' + tel); }catch(y){ sUyar = ' · sıra kaydedilemedi: ' + y.message; } }
       const son = JSON.parse(lsGet('bx:son') || '[]'); son.unshift({deal: j.deal, link: j.link, baslik, t: Date.now()}); lsSet('bx:son', JSON.stringify(son.slice(0, 10)));
       bxF = bxYeni(); bxF.basari = {deal: j.deal, link: j.link, baslik}; bxCiz(); try{ window.scrollTo({top: 0, behavior: 'smooth'}); }catch(_){} showToast(`✅ Bitrix'te açıldı #${j.deal}${j.yeniKisi ? '' : ' (mevcut kişiye bağlandı)'}${f.stok === '3552' && !sUyar ? ' · 📦 sıraya alındı' : sUyar}`, sUyar ? 6000 : 4000);

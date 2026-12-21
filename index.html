@@ -871,6 +871,66 @@
   .linkbtn{padding:12px 14px;}
   .tile .tile-icon{width:32px;height:32px;}
 
+
+  /* ================= build102: GÖRÜNÜM v2 (koyu = Taslak A, açık = Taslak C) ================= */
+  :root{--asphalt:#16181B;--asphalt-2:#1C1F23;--card:#22262B;--line:#33383E;--bd:#3A3F46;--bd2:#4A5057;--off-white:#F2F2F0;--steel:#D5D8DC;--steel-dim:#A3A8AE;--stripe:#F5B700;--stripe-dim:#6B520A;--g1:#F5B700;--g2:#F5B700;--sheet:#1C1F23;--ic-bg:#2E3238;}
+  html.light{--asphalt:#FAFAF8;--asphalt-2:#F2F1EE;--card:#FFFFFF;--line:#E6E4DF;--bd:#D9D6CF;--bd2:#B9B5AC;--off-white:#18181B;--steel:#3A3A40;--steel-dim:#62626B;--stripe:#B87A00;--stripe-dim:#F6E2A8;--g1:#B87A00;--g2:#B87A00;--sheet:#FFFFFF;--th:#F2F1EE;--sticky:#F7F6F3;--ic-bg:#FFF3D1;}
+  html,body,html.light,html.light body{background:var(--asphalt) !important;background-image:none !important;}
+  body{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;}
+  .primary-btn{box-shadow:none !important;color:#16181B;}
+  html.light .primary-btn{color:#FFFFFF;}
+  .primary-btn::after{display:none !important;}
+  html.light .channel,html.light .counter,html.light .section,html.light .new-box,html.light .nrow,html.light .item,html.light .date-bar,html.light .tile,html.light .customer-chip,html.light .linkbtn,html.light .gd-btn,html.light .sharebar button,html.light .km-card{box-shadow:none;}
+  /* başlık */
+  .hh2{margin-bottom:14px;}
+  .hh-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+  .hh-sol{min-width:0;} .hh2 .hero-date{font-size:13px;color:var(--steel-dim);margin:0;font-weight:600;}
+  .hh2 h1{font-size:26px;font-weight:800;letter-spacing:-.3px;margin:2px 0 0;color:var(--off-white);}
+  .hh-ikon{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--off-white);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;}
+  .hh-ikon.on{background:var(--stripe);color:#16181B;border-color:var(--stripe);} html.light .hh-ikon.on{color:#fff;}
+  .hh-uyari{display:flex;gap:8px;flex-wrap:wrap;} .hh-uyari .ht-btn:not(.hidden){margin-top:10px;}
+  .hm-ayar{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);}
+  .hm-ayar .cloud-bar{margin:0 0 10px;} .hm-ayar .hdr-btns,body:not(.desktop) .hm-ayar .hdr-btns{display:flex;flex-wrap:wrap;gap:8px;overflow:visible;margin:0;padding:0;}
+  .sf-steps button.on{background:var(--stripe);color:#16181B;} html.light .sf-steps button.on{color:#fff;} .sf-steps button.on b{background:rgba(0,0,0,.15);}
+  .hm-ayar .hdr-btns .tt,.hm-ayar .hdr-btns .vt,.hm-ayar .hdr-btns .ht-btn{padding:9px 12px;font-size:13px;}
+  .hm-yedek{background:transparent !important;border:0 !important;padding:0 !important;}
+  /* takvim kartı */
+  .tkv{border-radius:22px;}
+  /* ana ekran araçları — KOYU: 2 sütun kart (Taslak A) */
+  .tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .tile{min-height:96px;padding:14px;border-radius:18px;gap:10px;border:1px solid var(--line) !important;border-top:1px solid var(--line) !important;background:var(--card) !important;box-shadow:none !important;}
+  .tile .tile-icon{width:40px;height:40px;border-radius:12px;background:var(--ic-bg) !important;color:var(--stripe) !important;}
+  .tile .tile-icon svg{width:22px;height:22px;}
+  .tile .tile-name{font-size:15px;line-height:1.25;flex:none;overflow-wrap:normal;}
+  .tile .tile-stat{font-size:12.5px;line-height:1.35;color:var(--steel-dim);}
+  body.desktop .tile-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+  body.desktop .tile{min-height:120px;padding:16px;}
+  body.desktop .tile .tile-name{font-size:16px;} body.desktop .tile .tile-stat{font-size:13px;}
+  /* AÇIK: liste (Taslak C) */
+  html.light .tile-grid{grid-template-columns:1fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;}
+  html.light .tile{flex-direction:row;align-items:center;min-height:64px;padding:12px 40px 12px 14px;gap:14px;border:0 !important;border-top:1px solid var(--line) !important;border-radius:0;position:relative;}
+  html.light .tile:first-child{border-top:0 !important;}
+  html.light .tile .tile-name{font-size:15.5px;flex:none;min-width:0;}
+  html.light .tile .tile-stat{flex:1;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  html.light .tile::after{content:'›';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--steel-dim);}
+  html.light .tile .tile-icon{color:#8A5B00 !important;}
+  html.light .tile .tile-badge{right:34px;top:50%;transform:translateY(-50%);}
+  html.light body.desktop .tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  html.light body.desktop .tile:nth-child(2){border-top:0 !important;}
+  /* alt menü (sadece telefon görünümü) */
+  .alt-menu{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--asphalt-2);border-top:1px solid var(--line);padding:4px 6px calc(8px + env(safe-area-inset-bottom));}
+  html.light .alt-menu{background:#FFFFFF;}
+  .alt-menu button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;min-height:52px;background:none;border:0;color:var(--steel-dim);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;}
+  .alt-menu button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  .alt-menu button.on{color:var(--stripe);font-weight:800;}
+  body:not(.desktop) .wrap{padding-bottom:96px;}
+  html{scroll-padding-bottom:84px;} body:has(.sheet-bg.open) .alt-menu{display:none;}
+  body:not(.desktop) .bxy-alt{bottom:calc(64px + env(safe-area-inset-bottom));}
+  body:not(.desktop) .sw-yeni{bottom:calc(80px + env(safe-area-inset-bottom));}
+  body:not(.desktop) .toast{bottom:calc(78px + env(safe-area-inset-bottom));} body:has(.sheet-bg.open) .toast{bottom:18px;}
+  body.desktop .alt-menu{display:none;}
+  body.bx-drag .alt-menu,body.yazdir .alt-menu{display:none;}
+  @media print{.alt-menu{display:none !important;}}
 </style>
 </head>
 <body>
@@ -885,17 +945,16 @@
 
   <!-- ============ HOME ============ -->
   <div id="homeView">
-    <div class="home-header">
-      <div class="eyebrow-row"><div class="stripe-dash"></div><div class="sub">Motosiklet Bayi Aracı</div></div>
-      <h1>Bayi <span>Paneli</span></h1>
-      <div class="hero-date" id="heroDate"></div>
-      <div class="cloud-bar"><span class="cl-dot" id="cl-dot"></span><span id="cl-user"></span><span class="cl-st" id="cl-st"></span><button type="button" class="ht-btn" id="cl-out">Çıkış</button></div>
-      <div class="hdr-btns"><button class="tt" type="button"></button><button class="vt" type="button"></button><button type="button" class="ht-btn hidden" id="hm-yukle">📲 Uygulamayı yükle</button><button type="button" class="ht-btn" id="hm-edit">Düzeni değiştir</button><button type="button" class="ht-btn hidden" id="hm-reset">Varsayılan sıra</button><button type="button" class="ht-btn hidden" id="hm-bildirim">🔔 Bildirimleri aç</button></div>
-    </div>
-    <div class="tkv" id="takvim"></div>
-    <div class="tile-grid" id="tileGrid"></div>
-    <div class="linkgrid" id="linkGrid"></div>
-    <div class="section" style="margin-top:12px;">
+    <div class="home-header hh2">
+      <div class="hh-ust">
+        <div class="hh-sol"><div class="hero-date" id="heroDate"></div><h1 id="hm-selam">Bayi <span>Paneli</span></h1></div>
+        <button type="button" class="hh-ikon" id="hm-ayar-btn" aria-label="Ayarlar" aria-expanded="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+      </div>
+      <div class="hh-uyari"><button type="button" class="ht-btn hidden" id="hm-yukle">📲 Uygulamayı yükle</button><button type="button" class="ht-btn hidden" id="hm-bildirim">🔔 Bildirimleri aç</button></div>
+      <div class="hm-ayar hidden" id="hm-ayar">
+        <div class="cloud-bar"><span class="cl-dot" id="cl-dot"></span><span id="cl-user"></span><span class="cl-st" id="cl-st"></span><button type="button" class="ht-btn" id="cl-out">Çıkış</button></div>
+        <div class="hdr-btns"><button class="tt" type="button"></button><button class="vt" type="button"></button><button type="button" class="ht-btn" id="hm-edit">Düzeni değiştir</button><button type="button" class="ht-btn hidden" id="hm-reset">Varsayılan sıra</button></div>
+    <div class="section hm-yedek" style="margin:10px 0 0;">
       <div class="section-title"><div class="stripe-dash"></div>Yedekle ve Geri Yükle</div>
       <div style="display:flex;gap:8px;">
         <button class="primary-btn" id="bk-save" style="margin:0;flex:1;">Yedekle</button>
@@ -905,6 +964,11 @@
       <div class="sub" id="bk-info" style="margin-top:8px;"></div>
       <button class="del-btn hidden" id="bk-cancel" style="padding-left:0;">Vazgeç</button>
     </div>
+      </div>
+    </div>
+    <div class="tkv" id="takvim"></div>
+    <div class="tile-grid" id="tileGrid"></div>
+    <div class="linkgrid" id="linkGrid"></div>
     <div class="signature">Made By : İbrahim Boz</div>
   </div>
 
@@ -1470,6 +1534,13 @@
   <div class="pv-note hidden" id="pv-note"></div>
   <iframe id="pv-f" title="Önizleme"></iframe>
 </div>
+<nav class="alt-menu" id="altMenu" aria-label="Ana menü">
+  <button type="button" data-am="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Ana sayfa</button>
+  <button type="button" data-am="bitrix"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.8 3 2.6 3.5 5.2"/></svg>Bitrix</button>
+  <button type="button" data-am="takvim"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Takvim</button>
+  <button type="button" data-am="yenisatis"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>Satış</button>
+  <button type="button" data-am="tumu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Tümü</button>
+</nav>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1871,6 +1942,7 @@ function showView(name){
   if(name !== 'home' && homeEdit) setHomeEdit(false);
   if(name !== 'kullanici') kuStop();
   if(name === 'home') renderHomeTiles();
+  try{ amSec(name); }catch(e){}
   if(name === 'sozlesme') sblIsit('sozlesme.pdf', 'serif.ttf', 'sans.ttf', 'sozlesme.docx');
   else if(name === 'odeme') sblIsit('odeme.xlsx');
 }
@@ -2841,6 +2913,25 @@ function bxCiz(){
     }catch(x){ btn.disabled = false; btn.textContent = "Bitrix'te aç"; err.textContent = 'Açılamadı: ' + x.message; err.classList.remove('hidden'); }
   });
 }
+// ---- build102: alt menü (telefon) + ⚙ ayarlar ----
+const AM_SATIS = ['yenisatis', 'sozlesme', 'odeme', 'sepet'];
+function amSec(v){ document.querySelectorAll('#altMenu [data-am]').forEach(b => { const k = b.dataset.am; const on = k === 'tumu' ? false : k === 'yenisatis' ? AM_SATIS.includes(v) : k === 'takvim' ? false : k === v; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
+function amTumu(){
+  const sh = document.getElementById('sheet'), uye = aracUyeler();
+  const l = HOME_TILES.slice().sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  sh.innerHTML = `<h3>Tüm araçlar</h3><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">${l.map(t => `<button type="button" class="ar-row ${t.cls}" data-tm="${t.id}"><span class="tile-icon">${t.icon}</span><b style="flex:1;text-align:left;">${esc(t.name)}</b>${uye.includes(t.id) ? '<span class="sub" style="margin:0;">Araçlar</span>' : ''} ›</button>`).join('')}</div>`;
+  sh.querySelectorAll('[data-tm]').forEach(b => b.addEventListener('click', () => { closeSheet(); homeOpenTile(b.dataset.tm); }));
+  document.getElementById('sheetBg').classList.add('open');
+}
+document.querySelectorAll('#altMenu [data-am]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.am; if(document.getElementById('sheetBg').classList.contains('open')) closeSheet();
+  if(k === 'tumu') return amTumu();
+  if(k === 'home') return showView('home');
+  if(k === 'takvim'){ showView('home'); const t = document.getElementById('takvim'); if(t) setTimeout(() => t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}), 30); return; }
+  homeOpenTile(k);
+}));
+amSec(document.body.dataset.view || 'home');
+document.getElementById('hm-ayar-btn').addEventListener('click', e => { const p = document.getElementById('hm-ayar'), ac = p.classList.toggle('hidden') === false; e.currentTarget.setAttribute('aria-expanded', ac); e.currentTarget.classList.toggle('on', ac); });
 function homeOpenTile(id){
       if(id === 'araclar'){ arOpen(); return; }
       if(id === 'yenisatis'){ sfGo(1); return; }
@@ -3787,7 +3878,9 @@ function markSide(name){ if(name === 'sozlesme' || name === 'odeme') name = 'yen
 function heroDate(){
   const el = document.getElementById('heroDate'); if(!el) return;
   const d = new Date(), days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'], mon = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-  el.textContent = days[d.getDay()] + ', ' + d.getDate() + ' ' + mon[d.getMonth()] + ' ' + d.getFullYear() + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  el.textContent = days[d.getDay()] + ', ' + d.getDate() + ' ' + mon[d.getMonth()] + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const h = d.getHours(), ad = String((typeof clName === 'function' && clName()) || '').trim().split(/\s+/)[0] || '', sl = document.getElementById('hm-selam');
+  if(sl) sl.textContent = (h >= 5 && h < 12 ? 'Günaydın' : h < 18 && h >= 12 ? 'İyi günler' : 'İyi akşamlar') + (ad ? ', ' + ad : '');
 }
 function confetti(){
   const cols = ['#FFD84D', '#FF8A3D', '#4CAF6D', '#5B9BD5', '#8B5CF6', '#E05C5C'];

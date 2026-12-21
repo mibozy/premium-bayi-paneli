@@ -2292,7 +2292,7 @@ function tkvCiz(){
   const satir = o => { if(o.tur === 'is'){ const r = o.r, tt = IT_TUR[r.tur] || ['📝', ''];
       return `<div class="tkv-sat${o.gec ? ' gec' : ''}" data-tid="${r.id}"><span class="tkv-saat">${saat(o)}</span><span class="tkv-ic">${o.gec ? '⏰' : tt[0]}</span><div class="tkv-yz"><b>${esc(r.baslik)}</b><div class="sub">${o.gec ? 'Gecikti · ' : ''}${esc(tt[1] || 'İş')}${r.musteri ? ' · ' + esc(r.musteri) : ''}${kim(r)}</div></div><div class="tkv-dg"><button type="button" class="ht-btn" data-ert="1" title="Yarına ertele">+1 gün</button><button type="button" class="ht-btn it-tamam" data-tam title="Tamamlandı">✓</button></div></div>`; }
     const x = o.x, t = bxTelAl(x.tel), mod = (BX_MODEL.find(m => m[0] === String(x.UF_CRM_1783336030 || '')) || [])[1];
-    return `<div class="tkv-sat bx" data-bxid="${esc(String(x.ID))}" title="Ayrıntı ve konuşma geçmişi"><span class="tkv-saat">${saat(o)}</span><span class="tkv-ic">📞</span><div class="tkv-yz"><b>${esc(x.kisi || x.TITLE || 'Bitrix')}</b><div class="sub">Aranacak${mod ? ' · ' + esc(mod) : ''}${x.STAGE_ID && BX_ASAMA_AD[x.STAGE_ID] ? ' · ' + esc(BX_ASAMA_AD[x.STAGE_ID]) : ''}</div></div><div class="tkv-dg">${t ? `<a class="ht-btn" href="tel:+90${t}" title="Ara">📞</a><a class="ht-btn" href="https://wa.me/90${t}" target="_blank" rel="noopener" title="WhatsApp">💬</a>` : ''}${x.link ? `<a class="ht-btn" href="${esc(x.link)}" target="_blank" rel="noopener" title="Bitrix'te aç">↗</a>` : ''}</div></div>`; };
+    return `<div class="tkv-sat bx" data-bxid="${esc(String(x.ID))}" title="Ayrıntı ve konuşma geçmişi"><span class="tkv-saat">${saat(o)}</span><span class="tkv-ic">📞</span><div class="tkv-yz"><b>${esc(x.kisi || x.TITLE || 'Bitrix')}</b><div class="sub">Aranacak${mod ? ' · ' + esc(mod) : ''}${x.STAGE_ID && BX_ASAMA_AD[x.STAGE_ID] ? ' · ' + esc(BX_ASAMA_AD[x.STAGE_ID]) : ''}</div></div><div class="tkv-dg">${t ? `<a class="ht-btn" href="${bxWa(t)}" title="WhatsApp" aria-label="WhatsApp mesajı">💬</a>` : ''}${x.link ? `<a class="ht-btn" href="${esc(x.link)}" target="_blank" rel="noopener" title="Bitrix'te aç">↗</a>` : ''}</div></div>`; };
   const bxL = sec.filter(o => o.tur === 'bx'), isL = sec.filter(o => o.tur === 'is');
   const grup = (bas, l) => l.length ? `<div class="tkv-grup">${bas} <span>${l.length}</span></div>${l.map(satir).join('')}` : '';
   const gunAd = tkvSec === 0 ? 'Bugün' : tkvSec === 1 ? 'Yarın' : tkvSec === -1 ? 'Dün' : gs.toLocaleDateString('tr-TR', {weekday: 'long'});
@@ -2601,7 +2601,7 @@ function bxListeCiz(){
       ${sr ? `<div class="bx-talep" style="font-weight:700;">📦 Sırada: ${esc(sr.model_ad)} · ${esc(bxRenkYaz(sr.renk))} · ${new Date(sr.tarih).toLocaleDateString('tr-TR')}</div>` : ''}
       ${tal ? `<div class="bx-talep">📝 ${esc(tal.slice(0, 160))}</div>` : ''}
       ${tm && !havuz ? `<div class="sub" style="font-weight:700;${gec ? 'color:var(--green);' : tm < bxGunBasi() ? 'color:#E5484D;' : ''}">${tm < bxGunBasi() ? '⏰ Temas geçti' : '📅 Sonraki temas'}: ${tm.toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div>` : ''}
-      <div class="it-alt">${t ? `<a class="ht-btn" href="tel:+90${t}">📞 Ara</a><a class="ht-btn" href="https://wa.me/90${t}" target="_blank" rel="noopener">💬</a>` : ''}<a class="ht-btn" href="${esc(x.link)}" target="_blank" rel="noopener">↗ Bitrix</a>${havuz ? `<button type="button" class="ht-btn it-tamam" data-al="${x.ID}">Bana al</button>` : `<button type="button" class="ht-btn it-tamam" data-gun="${x.ID}">Güncelle</button>`}</div></div>`; };
+      <div class="it-alt">${t ? `<a class="ht-btn" href="${bxWa(t)}" aria-label="WhatsApp mesajı">💬</a>` : ''}${havuz ? `<a class="ht-btn" href="${esc(x.link)}" target="_blank" rel="noopener">↗ Bitrix</a><button type="button" class="ht-btn it-tamam" data-al="${x.ID}">Bana al</button>` : `<button type="button" class="ht-btn${tm && tm <= gunSonu ? ' it-tamam' : ''}" data-tk="${x.ID}">✅ Temas kuruldu</button><button type="button" class="ht-btn${tm && tm <= gunSonu ? '' : ' it-tamam'}" data-gun="${x.ID}">Güncelle</button>`}</div></div>`; };
   let h = `<div class="bx-ust"><input class="field" id="bx-ara" placeholder="${havuz ? 'Ara: ad, telefon…' : 'Ara: ad, tel, model, not (örn. gri)'}" value="${esc(bxQ)}" autocomplete="off">${havuz ? '' : `<div class="bx-gor"><button type="button" data-gor="pano" class="${bxGor === 'pano' ? 'sel' : ''}">▦ Pano</button><button type="button" data-gor="liste" class="${bxGor === 'liste' ? 'sel' : ''}">☰ Liste</button></div>`}</div>`;
   const fil = (BX_FIL.find(f => f[0] === bxFil) || BX_FIL[0])[2];
   if(!havuz) h += `<div class="bx-fil">${BX_FIL.map(([k, ad, fn]) => `<div class="chip${bxFil === k ? ' sel' : ''}" data-fil="${k}">${ad} (${l.filter(fn).length})</div>`).join('')}</div>`;
@@ -2622,6 +2622,7 @@ function bxListeCiz(){
   const dh = document.getElementById('bx-daha'); if(dh) dh.addEventListener('click', () => { dh.disabled = true; dh.textContent = 'Yükleniyor…'; bxYukle(bxSek, true); });
   b.querySelectorAll('[data-al]').forEach(x => x.addEventListener('click', () => arm(x, async () => { x.disabled = true; try{ await bxFn({islem: 'bana_al', id: x.dataset.al}); showToast('✅ Sana atandı, Danışman Atandı\'ya taşındı', 3000); const k = bxVeri.havuz.find(y => String(y.ID) === x.dataset.al); bxVeri.havuz = bxVeri.havuz.filter(y => y !== k); bxVeri.benim = null; bxListeCiz(); }catch(e){ x.disabled = false; showToast(e.message, 4500); } }, 'Alınsın mı?')));
   b.querySelectorAll('[data-gun]').forEach(x => x.addEventListener('click', () => bxGunForm(l.find(y => String(y.ID) === x.dataset.gun))));
+  b.querySelectorAll('[data-tk]').forEach(x => x.addEventListener('click', () => bxTemasForm(l.find(y => String(y.ID) === x.dataset.tk))));
   if(!havuz) b.querySelectorAll('.bx-kart').forEach(k => k.addEventListener('click', e => { if(e.target.closest('a,button') || k.dataset.sur) return; const x = l.find(y => String(y.ID) === k.dataset.id); if(x) bxDetay(x); }));
 }
 const BX_HZ = [['Bugün 17:00', 0, 17], ['Yarın 10:00', 1, 10], ['2 gün sonra', 2, 11], ['1 hafta sonra', 7, 11]];
@@ -2717,7 +2718,7 @@ async function bxSiraCiz(yukle){
       <div class="it-ust">${i != null ? `<span class="it-tur" style="font-size:14px;">#${i + 1}</span>` : ''}<span class="it-isc">${esc(r.model_ad || '-')}</span><span class="bx-stok s3552">${esc(bxRenkYaz(r.renk))}</span></div>
       <div class="it-bas">${esc(r.kisi || r.baslik || '#' + r.deal_id)}</div>
       <div class="sub">📅 Sıra: ${new Date(r.tarih).toLocaleDateString('tr-TR')} · ${gun(r.tarih)} gündür bekliyor${t ? ' · ' + esc(telGoster(t)) : ''}${r.user_id !== clUid() && r.profiles ? ' · 👤 ' + esc(r.profiles.full_name || '') : ''}</div>
-      <div class="it-alt">${t ? `<a class="ht-btn" href="tel:+90${t}">📞 Ara</a><a class="ht-btn" href="https://wa.me/90${t}" target="_blank" rel="noopener">💬</a>` : ''}${ln ? `<a class="ht-btn" href="${esc(ln)}" target="_blank" rel="noopener">↗ Bitrix</a>` : ''}
+      <div class="it-alt">${t ? `<a class="ht-btn" href="${bxWa(t)}" aria-label="WhatsApp mesajı">💬 WhatsApp</a>` : ''}${ln ? `<a class="ht-btn" href="${esc(ln)}" target="_blank" rel="noopener">↗ Bitrix</a>` : ''}
       ${r.durum === 'bekliyor' ? `<button type="button" class="ht-btn it-tamam" data-hb="${r.id}">✅ Haber verdim</button>` : `<button type="button" class="ht-btn" data-gr="${r.id}">↩ Sıraya geri al</button>`}<button type="button" class="ht-btn" data-cx="${r.id}">✖</button></div></div>`; };
   const eksik = (bxVeri.benim || []).filter(x => String(x.UF_CRM_1783337336) === '3552' && !L.some(r => r.deal_id === String(x.ID) && r.user_id === clUid()));
   let h = `<div class="sub" style="margin:6px 0 8px;">Motor gelince modeli ve rengi seç, liste en eski tarihten yeniye sıralanır. #1'den başlayarak ara.</div>`;
@@ -2762,7 +2763,7 @@ async function bxDetay(x){
   sh.innerHTML = `<h3>${esc(d.TITLE || x.TITLE || '')}</h3>
     <div class="it-ust" style="margin:4px 0 6px;"><span class="it-tur">${esc(BX_ASAMA_AD[d.STAGE_ID] || d.STAGE_ID || '')}</span>${BX_STOK_KISA[String(d.UF_CRM_1783337336)] ? `<span class="bx-stok s${d.UF_CRM_1783337336}">${BX_STOK_KISA[String(d.UF_CRM_1783337336)]}</span>` : ''}<span class="it-tarih">#${esc(x.ID)}</span></div>
     <div class="it-bas">${esc((j.kisi && j.kisi.ad) || x.kisi || '')}</div>
-    <div class="it-alt" style="justify-content:flex-start;flex-wrap:wrap;">${tels.map(t => `<a class="ht-btn" href="tel:+90${t}">📞 ${esc(telGoster(t))}</a><a class="ht-btn" href="https://wa.me/90${t}" target="_blank" rel="noopener">💬</a>`).join('')}${(j.kisi && j.kisi.eposta || []).map(m => `<a class="ht-btn" href="mailto:${esc(m)}">✉️</a>`).join('')}</div>
+    <div class="it-alt" style="justify-content:flex-start;flex-wrap:wrap;">${tels.map(t => `<a class="ht-btn" href="${bxWa(t)}" aria-label="WhatsApp mesajı">💬 ${esc(telGoster(t))}</a>`).join('')}${(j.kisi && j.kisi.eposta || []).map(m => `<a class="ht-btn" href="mailto:${esc(m)}">✉️</a>`).join('')}</div>
     <dl class="bxd-g">
       ${sat('İlgilendiği model', bxAd(BX_MODEL, d.UF_CRM_1783336030))}
       ${sat('Talep', bxDuz(d.UF_CRM_1783336090))}
@@ -2778,12 +2779,57 @@ async function bxDetay(x){
       ${sat('Oluşturulma', bxZaman(d.DATE_CREATE))}
       ${sat('Son değişiklik', bxZaman(d.DATE_MODIFY))}
     </dl>
-    <div class="pv-acts"><button type="button" class="primary-btn" id="bxd-g">✏ Güncelle</button><a class="primary-btn pv-sec" href="${esc(j.link || x.link)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">↗ Bitrix'te aç</a></div>
+    ${sat('Son temas', bxZaman(d.UF_CRM_1783336329))}
+    <div class="pv-acts"><button type="button" class="primary-btn" id="bxd-tk">✅ Temas kuruldu</button><button type="button" class="primary-btn pv-sec" id="bxd-g">✏ Güncelle</button></div>
+    <div class="pv-acts" style="margin-top:8px;"><a class="primary-btn pv-sec" href="${esc(j.link || x.link)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">↗ Bitrix'te aç</a></div>
     <div class="se-sec">Geçmiş (${akis.length})</div>
     ${akis.map(a => `<div class="bxd-ak">${a.h}<div class="sub">${esc(bxZaman(a.t))}</div>${a.m ? `<div style="white-space:pre-wrap;margin-top:2px;">${esc(a.m.slice(0, 600))}</div>` : ''}</div>`).join('') || '<div class="sub">Konuşma kaydı yok. Bitrix bazı kayıtları okumaya izin vermiyor olabilir; tamamı için Bitrix\'te aç.</div>'}`;
   document.getElementById('bxd-g').addEventListener('click', () => bxGunForm(x));
+  document.getElementById('bxd-tk').addEventListener('click', () => bxTemasForm(x));
   if(bxSek === 'benim' && document.getElementById('bx-body') && document.getElementById('bx-body').offsetParent) bxListeCiz();
 }
+// WhatsApp: tarayıcı sayfası açmadan doğrudan uygulama (telefonda WhatsApp, bilgisayarda WhatsApp masaüstü) ve kişinin sohbeti
+const bxWa = t => 'whatsapp://send?phone=90' + bxTelAl(t);
+// ✅ Temas kuruldu: Bitrix'te "Temas Kurulan Zaman" = şimdi, sonraki temas tarihi, yorum akışa "Temas kuruldu: …" olarak düşer
+function bxTemasForm(x){
+  if(!x) return;
+  const sh = document.getElementById('sheet'), eski = bxTarih(x.UF_CRM_1783336955), teklif = BX_AKTIF.includes(x.STAGE_ID);
+  const f = {yorum: '', temas: '', yok: false};
+  const ciz = () => {
+    sh.innerHTML = `<h3>✅ Temas kuruldu</h3><div class="sub">${esc(x.TITLE || '')}${x.kisi ? ' · ' + esc(x.kisi) : ''}</div>
+      ${eski ? `<div class="sub" style="font-weight:700;margin-top:6px;${eski < new Date() ? 'color:#E5484D;' : ''}">${eski < new Date() ? '⏰ Temas tarihi geçti' : '📅 Planlanan temas'}: ${esc(bxZaman(x.UF_CRM_1783336955))}</div>` : ''}
+      <div class="fl ts-req">Yorum (ne konuşuldu?)</div><textarea class="field" id="tk-y" rows="3" maxlength="1800" placeholder="Örn. Fiyat verildi, cumartesi test sürüşüne gelecek">${esc(f.yorum)}</textarea>
+      <div class="fl${teklif ? ' ts-req' : ''}">Sonraki temas</div>${bxHzBtn()}
+      <input class="field" id="tk-t" type="datetime-local" value="${esc(f.temas)}"${f.yok ? ' disabled' : ''}>
+      ${teklif ? '' : `<label class="sub" style="display:flex;gap:8px;align-items:center;margin-top:8px;"><input type="checkbox" id="tk-yok"${f.yok ? ' checked' : ''}> Sonraki temas yok (tarihi temizle)</label>`}
+      <div id="tk-err" class="ts-err hidden"></div>
+      <div class="pv-acts" style="margin-top:12px;"><button type="button" class="primary-btn" id="tk-k">Bitrix'e kaydet</button><button type="button" class="primary-btn pv-sec" id="tk-v">Vazgeç</button></div>`;
+    const oku = () => { f.yorum = document.getElementById('tk-y').value; f.temas = document.getElementById('tk-t').value; const y = document.getElementById('tk-yok'); f.yok = !!(y && y.checked); };
+    sh.querySelectorAll('[data-hz]').forEach(c => c.addEventListener('click', () => { oku(); f.yok = false; f.temas = bxHzDeger(c.dataset.hz); ciz(); }));
+    const yk = document.getElementById('tk-yok'); if(yk) yk.addEventListener('change', () => { oku(); if(f.yok) f.temas = ''; ciz(); });
+    document.getElementById('tk-v').addEventListener('click', closeSheet);
+    document.getElementById('tk-k').addEventListener('click', async e => {
+      oku(); const er = document.getElementById('tk-err'), hata = m => { er.textContent = m; er.classList.remove('hidden'); };
+      if(!f.yorum.trim()) return hata('Kısa bir yorum yaz: ne konuşuldu?');
+      if(!f.yok && !bxIleri(f.temas)) return hata(teklif ? 'Teklif Aşamasında sonraki temas ileri bir tarih olmalı.' : 'Sonraki temas için ileri bir tarih seç ya da "Sonraki temas yok"u işaretle. Eski tarih kalırsa Bitrix "temas tarihi geçti" demeye devam eder.');
+      const simdi = new Date().toISOString(), yeni = f.yok ? '' : new Date(f.temas).toISOString();
+      e.target.disabled = true; e.target.textContent = 'Kaydediliyor…';
+      try{
+        await bxFn({islem: 'guncelle', id: x.ID, alan: {UF_CRM_1783336329: simdi, UF_CRM_1783336955: yeni}, not: 'Temas kuruldu: ' + f.yorum.trim()});
+        x.UF_CRM_1783336329 = simdi; x.UF_CRM_1783336955 = yeni;
+        closeSheet(); showToast('✅ Temas kaydedildi' + (yeni ? ' · sonraki: ' + bxZaman(yeni) : ''), 3000);
+        if(document.getElementById('bx-body') && document.getElementById('bx-body').offsetParent){ bxListeCiz(); bxYukle('benim', false, true); }
+        try{ if(typeof tkvCiz === 'function') tkvCiz(); }catch(_){}
+      }catch(y){ e.target.disabled = false; e.target.textContent = "Bitrix'e kaydet"; hata(y.message); }
+    });
+  };
+  ciz(); document.getElementById('sheetBg').classList.add('open');
+  setTimeout(() => { const y = document.getElementById('tk-y'); if(y) y.focus(); }, 60);
+}
+// Bitrix ekranı açıkken: uygulamaya dönünce ve 2 dakikada bir arkada tazele (Bitrix'te yapılan değişiklikler de gelir)
+function bxArkaTazele(){ const v = document.getElementById('bitrixView'); if(!v || v.classList.contains('hidden') || document.visibilityState !== 'visible' || !bxBag) return; if(document.getElementById('sheetBg').classList.contains('open') || document.body.classList.contains('bx-drag')) return; if(bxSek === 'benim' || bxSek === 'havuz') bxYukle(bxSek, false, true); }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && Date.now() - (bxVeriT[bxSek] || 0) > 30e3) bxArkaTazele(); });
+setInterval(bxArkaTazele, 120e3);
 function bxGunForm(x, yeniAsama){
   const sr0 = bxSira.find(y => y.deal_id === String(x.ID) && y.durum === 'bekliyor');
   const ss = sr0 ? {model: sr0.model, renk: sr0.renk, tarih: new Date(new Date(sr0.tarih).getTime() - new Date(sr0.tarih).getTimezoneOffset() * 6e4).toISOString().slice(0, 10)} : {model: String(x.UF_CRM_1783336030 || ''), renk: '', tarih: bxBugunTarih()}, ss0 = {...ss};

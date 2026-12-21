@@ -47,6 +47,8 @@
   .bx-ust{display:flex;gap:8px;align-items:center;margin:6px 0 8px;} .bx-ust .field{flex:1;margin:0;}
   .bx-gor{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none;} .bx-gor button{background:none;border:0;color:inherit;font:inherit;font-size:13px;font-weight:700;padding:9px 11px;cursor:pointer;} .bx-gor button.sel{background:var(--stripe);color:#111;}
   .bx-fil{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px;} .bx-fil .chip{flex:none;padding:7px 11px;font-size:12.5px;white-space:nowrap;}
+  .bx-ustkay{position:sticky;top:0;z-index:6;overflow-x:auto;overflow-y:hidden;height:16px;margin:0 0 6px;background:var(--asphalt);scrollbar-width:auto;scrollbar-color:var(--bd2) transparent;} .bx-ustkay>div{height:1px;}
+  .bx-ustkay::-webkit-scrollbar{height:12px;} .bx-ustkay::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:6px;} .bx-ustkay::-webkit-scrollbar-track{background:var(--asphalt-2);border-radius:6px;}
   .bx-pano{display:flex;gap:10px;overflow-x:auto;padding:0 0 12px;scroll-snap-type:x proximity;align-items:flex-start;}
   .bx-kol{flex:0 0 80%;min-width:240px;max-width:300px;background:var(--asphalt-2);border:1px solid var(--line);border-radius:14px;padding:8px;scroll-snap-align:start;min-height:160px;transition:outline-color .1s;outline:2px dashed transparent;outline-offset:-2px;}
   .bx-kol.ustu,.bx-kapat div.ustu{outline-color:var(--stripe);background:color-mix(in srgb,var(--stripe) 12%,transparent);}
@@ -2608,13 +2610,23 @@ function bxListeCiz(){
   const g = l.filter(uy).filter(x => havuz || fil(x));
   const sira = (a, b) => { const ta = bxTarih(a.UF_CRM_1783336955), tb = bxTarih(b.UF_CRM_1783336955); if(ta && tb) return ta - tb; if(ta) return -1; if(tb) return 1; return String(b.DATE_MODIFY || '').localeCompare(String(a.DATE_MODIFY || '')); };
   const eskiPano = b.querySelector('.bx-pano'), sol = eskiPano ? eskiPano.scrollLeft : 0;
-  if(!havuz && bxGor === 'pano') h += `<div class="bx-pano">${BX_KOLON.filter(k => k !== 'NEW' || l.some(x => x.STAGE_ID === 'NEW')).map(k => { const c = g.filter(x => x.STAGE_ID === k).sort(sira); return `<div class="bx-kol" data-kol="${k}"><div class="bx-kol-bas" style="border-color:${BX_KOL_RENK[k]}"><b>${esc(BX_ASAMA_AD[k])}</b><span>${c.length}</span></div>${c.map(kart).join('') || '<div class="bx-bos">Kart yok · buraya sürükle</div>'}</div>`; }).join('')}</div><div class="sub">Kartı basılı tutup başka sütuna sürükle. Satış bitti / kaybedildi için aşağıdaki kutulara bırak.</div>`;
+  if(!havuz && bxGor === 'pano') h += `<div class="bx-ustkay" aria-hidden="true"><div></div></div><div class="bx-pano">${BX_KOLON.filter(k => k !== 'NEW' || l.some(x => x.STAGE_ID === 'NEW')).map(k => { const c = g.filter(x => x.STAGE_ID === k).sort(sira); return `<div class="bx-kol" data-kol="${k}"><div class="bx-kol-bas" style="border-color:${BX_KOL_RENK[k]}"><b>${esc(BX_ASAMA_AD[k])}</b><span>${c.length}</span></div>${c.map(kart).join('') || '<div class="bx-bos">Kart yok · buraya sürükle</div>'}</div>`; }).join('')}</div><div class="sub">Kartı basılı tutup başka sütuna sürükle. Satış bitti / kaybedildi için aşağıdaki kutulara bırak.</div>`;
   else if(havuz) h += `<div class="sub" style="margin-bottom:8px;">Havuzda ${bxVeri.havuzTop || l.length} kart · en yeniler üstte</div>` + (g.map(kart).join('') || '<div class="sub">Kart yok.</div>');
   else { const bugun = g.filter(bxBugun).sort((a, b) => bxTarih(a.UF_CRM_1783336955) - bxTarih(b.UF_CRM_1783336955)), diger = g.filter(x => !bugun.includes(x));
     h += (bugun.length ? `<div class="se-sec">📞 Bugün aranacaklar (${bugun.length})</div>` + bugun.map(kart).join('') : '') + `<div class="se-sec">Tüm açık müşterilerim (${diger.length})</div>` + (diger.map(kart).join('') || '<div class="sub">Kart yok.</div>'); }
   if(bxNext[bxSek]) h += `<button type="button" class="ht-btn" id="bx-daha" style="width:100%;margin-top:8px;">Daha fazla yükle</button>`;
   b.innerHTML = h;
   const yp = b.querySelector('.bx-pano'); if(yp) yp.scrollLeft = sol;
+  const uk = b.querySelector('.bx-ustkay');
+  if(yp && uk){
+    const br = document.querySelector('#bitrixView .back-row'), ic = uk.firstElementChild;
+    const olc = () => { ic.style.width = yp.scrollWidth + 'px'; uk.style.top = (br ? br.offsetHeight : 0) + 'px'; uk.classList.toggle('hidden', yp.scrollWidth <= yp.clientWidth + 2); uk.scrollLeft = yp.scrollLeft; };
+    let kilit = '';
+    uk.addEventListener('scroll', () => { if(kilit === 'p') return; kilit = 'u'; yp.scrollLeft = uk.scrollLeft; requestAnimationFrame(() => { kilit = ''; }); }, {passive: true});
+    yp.addEventListener('scroll', () => { if(kilit === 'u') return; kilit = 'p'; uk.scrollLeft = yp.scrollLeft; requestAnimationFrame(() => { kilit = ''; }); }, {passive: true});
+    olc(); requestAnimationFrame(olc);
+    if(window.ResizeObserver){ if(bxListeCiz.ro) bxListeCiz.ro.disconnect(); bxListeCiz.ro = new ResizeObserver(olc); bxListeCiz.ro.observe(yp); }
+  }
   b.querySelectorAll('[data-gor]').forEach(c => c.addEventListener('click', () => { bxGor = c.dataset.gor; lsSet('bx:gor', bxGor); bxListeCiz(); }));
   b.querySelectorAll('[data-fil]').forEach(c => c.addEventListener('click', () => { bxFil = bxFil === c.dataset.fil ? 'hepsi' : c.dataset.fil; bxListeCiz(); }));
   if(yp) bxSurukle(yp, l);

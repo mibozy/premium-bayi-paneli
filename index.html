@@ -2427,7 +2427,8 @@ function bxSiraAlan(o, modelSec){
   </div>`;
 }
 function bxSiraOku(o){ const m = document.getElementById('ss-model'), r = document.getElementById('ss-renk'), t = document.getElementById('ss-tarih'); if(m) o.model = m.value; if(r) o.renk = r.value.trim(); if(t) o.tarih = t.value; }
-async function bxSiraYukle(){ try{ bxSira = await clRest('stok_sira?select=*&user_id=eq.' + clUid() + '&order=tarih.asc') || []; }catch(e){ bxSira = bxSira || []; } }
+let bxSiraT = 0;
+async function bxSiraYukle(){ try{ bxSiraT = Date.now(); bxSira = await clRest('stok_sira?select=*&user_id=eq.' + clUid() + '&order=tarih.asc') || []; }catch(e){ bxSira = bxSira || []; } }
 async function bxSiraKaydet(x, o, ad, tel){
   const ma = (BX_MODEL.find(m => m[0] === o.model) || [])[1] || '', t = o.tarih ? new Date(o.tarih + 'T12:00:00') : new Date();
   const row = {deal_id: String(x.ID), baslik: String(x.TITLE || '').slice(0, 200), kisi: String(ad || '').slice(0, 120), tel: String(tel || '').replace(/[^0-9+ ]/g, '').slice(0, 16), model: o.model, model_ad: ma, renk: (o.renk || '').slice(0, 60), tarih: t.toISOString(), durum: 'bekliyor', updated_at: new Date().toISOString()};
@@ -2476,6 +2477,7 @@ async function bxOpen(){
     let d = null; try{ d = await clRest('rpc/bitrix_durum', {method: 'POST', body: {}}); }catch(e){}
     bxBag = d && d.var ? d : null; bxBagT = bxBag ? Date.now() : 0; }
   if(!bxBag){ document.getElementById('bx-sek').innerHTML = ''; bxBagCiz(); return; }
+  if(Date.now() - bxSiraT > 5 * 60e3) bxSiraYukle().then(() => { if(bxSek === 'benim' && bxVeri.benim) bxListeCiz(); });
   bxSekCiz(true);
 }
 function bxSekCiz(yukle){

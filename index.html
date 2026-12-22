@@ -797,6 +797,9 @@
   .se-prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:16px 0 6px;} .se-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));transition:width .35s;}
   .se-step{font-size:12px;font-weight:800;color:var(--steel-dim);letter-spacing:.4px;}
   .se-pane{animation:viewIn .12s ease-out;margin-top:6px;}
+  .se-kvkk{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:12.5px;line-height:1.5;color:var(--steel-dim);}
+  .se-kvkk b{display:block;color:var(--off-white);font-size:13.5px;margin-bottom:4px;}
+  .se-kvkk span{display:block;margin-top:6px;font-weight:600;color:var(--off-white);}
   .se-q{font-size:19px;font-weight:800;letter-spacing:-.3px;margin:4px 0 12px;}
   .se-opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px;margin:0 0 10px;border-radius:16px;border:1.5px solid var(--line);background:var(--asphalt-2);color:inherit;font:inherit;cursor:pointer;}
   .se-opt .i{font-size:28px;} .se-opt b{display:block;font-size:16px;} .se-opt small{color:var(--steel-dim);font-size:12.5px;}
@@ -5647,7 +5650,10 @@ function seRender(){
   let h = '';
   if(a === 'tur') h = `<div class="se-q">Satın alma kimin adına olacak?</div>
     ${[['sahis', '👤', 'Şahıs', 'Kendi adıma alıyorum'], ['sahis_sirket', '🏪', 'Şahıs şirketi', 'Şahıs şirketim adına (vergi levhası gerekir)'], ['sirket', '🏢', 'Ltd. / A.Ş.', 'Limited veya anonim şirket adına']].map(([k, i, t, s]) =>
-      `<button type="button" class="se-opt ${f.tur === k ? 'sel' : ''}" data-tur="${k}"><span class="i">${i}</span><span><b>${t}</b><small>${s}</small></span></button>`).join('')}`;
+      `<button type="button" class="se-opt ${f.tur === k ? 'sel' : ''}" data-tur="${k}"><span class="i">${i}</span><span><b>${t}</b><small>${s}</small></span></button>`).join('')}
+    <div class="se-kvkk" id="se-kvkk-bilgi"><b>🔒 KVKK Bilgilendirmesi</b>
+      Bu formda girdiğiniz bilgiler ve yüklediğiniz evraklar yalnızca araç satış işlemleriniz için kullanılır. Bilgileriniz işlem süresince güvenli sunucumuzda, sadece yetkili satış ekibimizin erişebileceği şekilde tutulur ve araç alım satım işlemleri bittikten sonra silinir. Formu yarıda bırakırsanız, kaldığınız yerden devam edebilmeniz için taslak en fazla 14 gün bu cihazda saklanır. Verileriniz üçüncü şahıslarla izniniz olmadan paylaşılmaz.
+      <span>Sorularınız için satış temsilciniz ile iletişime geçiniz.</span></div>`;
   if(a === 'kisi'){
     if(sirket){ const [c1, c2] = seBol(f.unvan, SE_CARI);
       h = `<div class="se-q">Şirket ve yetkili bilgileri</div>

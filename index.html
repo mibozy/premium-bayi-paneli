@@ -642,6 +642,7 @@
   .aks-si .m{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:4px 0 6px;font-size:11.5px;color:var(--steel-dim);}
   .aks-si .m .aks-tag{margin:0;}
   .aks-site{padding:1px 7px;border-radius:8px;font-weight:800;font-size:10.5px;background:var(--asphalt-2);color:inherit;}
+  .aks-uy{margin-top:6px;color:#E0762B;font-weight:600;}
   .aks-site.yamaha{background:#1f4fd1;color:#fff;} .aks-site.premium{background:#E8A23B;color:#111;} .aks-site.motoliz{background:#2e9d5b;color:#fff;}
   .aks-kodbtn{display:flex;width:100%;max-width:280px;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--asphalt-2);color:inherit;font:inherit;cursor:pointer;}
   .aks-kodbtn span{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:14px;letter-spacing:.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -751,6 +752,9 @@
   .kmar-k li::before{content:'•';position:absolute;left:3px;color:var(--stripe);}
   .kmar-k li.warn{color:var(--off-white);font-weight:700;}
   .kmar-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;margin-bottom:12px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(255,200,61,.18),rgba(240,98,122,.14));color:inherit;font:inherit;font-size:13px;font-weight:800;cursor:pointer;}
+  .kmar-btn.kapali{background:none;color:var(--steel-dim);}
+  .k10-g{margin:14px 0;} .k10-g>.field{font-weight:700;margin-bottom:8px;} .k10-g .km-in{min-width:84px;} .k10-x{background:none;border:0;color:var(--steel-dim);font:inherit;min-width:36px;min-height:36px;cursor:pointer;}
+  tr.k10-u .km-in{border-color:#e5484d;} .k10-uy{color:#e5484d;font-size:13px;font-weight:600;margin:4px 0 8px;} .k10-y{margin:6px 0 12px;} .k10-y summary{cursor:pointer;font-weight:600;padding:8px 0;}
   .kmar-btn span{font-size:10.5px;padding:2px 8px;border-radius:9px;background:rgba(240,98,122,.18);color:#F0627A;}
   .kmar-alt{font-size:12px;color:var(--steel);margin-top:8px;line-height:1.5;}
   .km-cell.hl{box-shadow:inset 0 0 0 1px var(--stripe);}
@@ -798,6 +802,8 @@
   .se-step{font-size:12px;font-weight:800;color:var(--steel-dim);letter-spacing:.4px;}
   .se-pane{animation:viewIn .12s ease-out;margin-top:6px;}
   .se-kvkk{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:12.5px;line-height:1.5;color:var(--steel-dim);}
+  .se-kvkk ul{margin:8px 0 0;padding-left:18px;} .se-kvkk li{margin:4px 0;}
+  .se-sil{color:#E0762B;font-weight:600;} .se-silk{margin:14px 0 4px;padding:11px 13px;border-radius:12px;border:1px solid #E0762B66;font-size:13px;line-height:1.45;}
   .se-kvkk b{display:block;color:var(--off-white);font-size:13.5px;margin-bottom:4px;}
   .se-kvkk span{display:block;margin-top:6px;font-weight:600;color:var(--off-white);}
   .se-q{font-size:19px;font-weight:800;letter-spacing:-.3px;margin:4px 0 12px;}
@@ -1547,7 +1553,7 @@
    yapılsa bile hiçbir kayıt diğerinin üzerine yazılmaz.
    ============================================================ */
 const SB_URL = 'https://rzjuaggaxsashrmnuiyw.supabase.co', SB_KEY = 'sb_publishable_0nOUb0y9Ry11Uh7RXGDfiA_RzXaqWyh';
-const SHARED_KEYS = ['bayi:kampanya', 'bayi:teknik2'], PREF_KEYS = ['bayi:anaduzen', 'bayi:mesajson', 'bayi:leadkuyruk', 'bayi:sepet', 'bayi:araclar', 'bayi:yanmenu'];
+const SHARED_KEYS = ['bayi:kampanya', 'bayi:kampanya10', 'bayi:teknik2'], PREF_KEYS = ['bayi:anaduzen', 'bayi:mesajson', 'bayi:leadkuyruk', 'bayi:sepet', 'bayi:araclar', 'bayi:yanmenu'];
 function clGroupOfKey(k){
   if(!k) return null;
   if(/^(r25v2|r25gd|r25sayac):\d{4}-\d{2}-\d{2}$/.test(k)) return k;
@@ -1574,6 +1580,7 @@ const lsSet = (k, v) => { try{ _ls.set.call(localStorage, k, v); }catch(e){} };
 const lsDel = k => { try{ _ls.del.call(localStorage, k); }catch(e){} };
 const cjson = (k, d) => { try{ const v = lsGet(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } };
 let sbSess = cjson('sync:session', null), me = cjson('sync:me', null);
+if(!lsGet('sync2:g109')){ lsDel('sync2:cursor'); lsSet('sync2:g109', '1'); }   // build109: yeni ortak veri (kampanya10) her cihaza insin diye bir kez baştan okunur
 let clPushTimer = null, clRefreshing = null, clLastErr = '', clApplying = false, clRtOk = false;
 
 function clDirtyAdd(g){
@@ -2136,7 +2143,11 @@ async function bnAc(){
 async function bnYenile(){   // izin önceden verildiyse aboneliği sessizce tazele (kullanıcı değiştiyse sahibi güncellenir)
   bnDurum();
   if(!bnVar() || Notification.permission !== 'granted' || !(sbSess && me && me.active)) return;
-  try{ const reg = await navigator.serviceWorker.ready; await bnKaydet(await bnAbone(reg)); }catch(e){}
+  try{
+    const reg = await navigator.serviceWorker.ready, sub = await bnAbone(reg), iz = [sbSess.user.id, sub.endpoint, todayISO()].join('|');
+    if(lsGet('bn:son') === iz) return;
+    await bnKaydet(sub); lsSet('bn:son', iz);
+  }catch(e){}
 }
 function bnDurum(){
   const ac = bnVar() && Notification.permission === 'granted', b = document.getElementById('hm-bildirim');
@@ -4156,57 +4167,23 @@ function kmPlanSheet(bi, ri){
   if(p.text.includes('___')) showToast('Bazı bilgiler tablodan okunamadı, ___ yazan yerleri doldur', 3500);
 }
 
-/* ---- Aralık kampanyası (1-15 Aralık 2026): koda gömülü; 15 Aralık gece yarısı kendiliğinden kalkar. Yönetim güncellerse bu bölüm değişir ---- */
-const KM_AR = {
-  ad: 'Kredi Kartı 10 Taksit Kampanyası',   // süre sınırı yok, stoklar ile sınırlı (17.12.2026 tablosu)
-  kos: [
-    ['Faizsiz, vade farksız: tüm kredi kartlarına 10 taksit. Peşinat modele göre tabloda.'],
-    ['Kampanya stoklar ile sınırlıdır.', 1],
-    ['Opsiyon: sözlü 2 saat, kaparo ile en fazla 2 gün. Süreyi aşan opsiyon iptal edilir.'],
-    ['Katılım firmalarına opsiyon süresi en fazla 5 gün tanınabilir.'],
-    ['Kampanyalı fiyatın en az 20.000 TL üzerinde fiyat ver.'],
-    ['Çekimi tablodaki Çekim paneli numarasından yap (R25 / MT25: 788071, diğerleri: 470589). Çekimde doğru ekranda olduğunu kontrol et: hatalı çekimden işlemi yapan sorumludur.', 1],
-    ['MT25 kampanya kotası: iki şube toplamı 14 araç.'],
-    ['Satış hedefi dolunca, kota bitince ya da Yamaha koşulları değişince yönetim kampanyayı model bazında günceller veya kapatır.']
-  ],
-  // [model, liste, peşinat, çekilen tutar, 10 taksit aylık, POS çekim, peşin fiyat, çekim paneli] — görseldeki gibi birebir
-  g: [
-    ['R25 · MT25', [
-      ['R 25', 441000, 41000, 400000, 40000, 331800, 385000, '788071'],
-      ['R 25 70 yıl', 441000, 41000, 400000, 40000, 331800, 385000, '788071'],
-      ['MT 25', 439000, 39000, 400000, 40000, 331800, 385000, '788071']]],
-    ['125 CC VE ALTI', [
-      ['MT-125', 390000, 0, 390000, 39000, 311688, 315000, '470589'],
-      ['R 125', 410500, 0, 410500, 41050, 328072, 330000, '470589'],
-      ['R 125 70. Yıl', 422500, 0, 422500, 42250, 337662, 338000, '470589'],
-      ['WR125', 329500, 0, 329500, 32950, 263336, 265000, '470589'],
-      ['YFZ 50', 152500, 12500, 140000, 14000, 111888, 125000, '470589'],
-      ['PW50', 149500, 0, 149500, 14950, 119480, 115000, '470589']]],
-    ['SCOOTER', [
-      ['Nmax 155', 365000, 200000, 165000, 16500, 131868, 335000, '470589'],
-      ['TECHMAX 250', 455000, 355000, 100000, 10000, 79920, 435000, '470589'],
-      ['TECHMAX 250+', 483000, 383000, 100000, 10000, 79920, 450000, '470589']]],
-    ['BÜYÜK MOTORLAR', [
-      ['MT9 Y-AMT', 1150000, 0, 1150000, 115000, 919080, 920000, '470589'],
-      ['MT9', 1071000, 171000, 900000, 90000, 719280, 895000, '470589'],
-      ['R7', 981500, 181500, 800000, 80000, 639360, 825000, '470589'],
-      ['R7 70 Th', 987000, 187000, 800000, 80000, 639360, 829000, '470589'],
-      ['XSR 900', 1113000, 0, 1113000, 111300, 889510, 910000, '470589'],
-      ['XSR 900', 989000, 0, 989000, 98900, 790409, 825000, '470589'],
-      ['MT 7', 812000, 212000, 600000, 60000, 479520, 699000, '470589'],
-      ['KODIAK 700', 761000, 261000, 500000, 50000, 399600, 660000, '470589']]]
-  ]
-};
+/* ---- Taksit kampanyası. Fiyat ve koşullar bu dosyada TUTULMAZ (dosya herkese açık): items 'bayi:kampanya10', sadece giriş yapan ekip okur, yönetici düzenler.
+   Satır: [model, liste, peşinat, çekilen tutar, aylık, POS çekim, peşin fiyat, çekim paneli] ---- */
+const KM10 = 'bayi:kampanya10';
+function kmAr(){
+  const o = cjson(KM10, null); if(!o || !Array.isArray(o.g)) return null;
+  return {ad: String(o.ad || 'Taksit kampanyası'), tak: +o.tak || 10, aktif: o.aktif !== false, kos: Array.isArray(o.kos) ? o.kos : [], g: o.g.filter(x => Array.isArray(x) && Array.isArray(x[1]))};
+}
 let kmArKos = false;
-const kmArNz = n => kmNz(kmClean(n)), kmArT = n => '₺' + kmFmt(n);
-function kmArAktif(){ return true; }   // süre sınırı yok (stoklar ile sınırlı); kampanya bitince KM_AR bölümü kaldırılır
-const kmArSat = () => KM_AR.g.flatMap(x => x[1]);
+const kmArT = n => '₺' + kmFmt(n);
+const kmArSat = () => { const k = kmAr(); return k ? k.g.flatMap(x => x[1]) : []; };
+const kmArAktif = () => { const k = kmAr(); return !!(k && k.aktif && kmArSat().length); };
 function kmArMesaj(i){
-  const r = kmArSat()[i]; if(!r) return null;
+  const r = kmArSat()[i], tk = (kmAr() || {}).tak; if(!r) return null;
   const full = /^yamaha\b/i.test(r[0]) ? r[0] : 'Yamaha ' + r[0];
-  const L = [`*${full} modelimiz için 10 taksit kampanyası ödeme planımız aşağıdadır.*`, '',
+  const L = [`*${full} modelimiz için ${tk} taksit kampanyası ödeme planımız aşağıdadır.*`, '',
     `Nakit peşin fiyatımız ${kmFmt(r[6])} TL’dir (yalnızca havale ile yapılan ödemelerde geçerlidir).`,
-    `Kredi kartı: ` + (r[2] > 0 ? `${kmFmt(r[2])} TL peşinat + ${kmFmt(r[3])} TL tutarında` : `${kmFmt(r[3])} TL tutarında`) + ` 10 taksit: Aylık ${kmFmt(r[4])} TL`, '',
+    `Kredi kartı: ` + (r[2] > 0 ? `${kmFmt(r[2])} TL peşinat + ${kmFmt(r[3])} TL tutarında` : `${kmFmt(r[3])} TL tutarında`) + ` ${tk} taksit: Aylık ${kmFmt(r[4])} TL`, '',
     'Taksitler faizsiz ve vade farksızdır. Kampanya stoklar ile sınırlıdır.'];
   return {name: r[0], text: L.join('\n')};
 }
@@ -4216,40 +4193,101 @@ function kmArSheet(i){
   sh.innerHTML = `<h3>${esc(p.name)}</h3><div class="hint">Mesajı göndermeden önce değiştirebilirsin.</div><textarea class="field" id="km-msg" style="min-height:330px;"></textarea><div class="sharebar" id="km-share"></div><button class="ht-btn" id="kmar-back" style="margin-top:8px;">‹ Kampanya tablosuna dön</button>`;
   document.getElementById('kmar-back').addEventListener('click', kmArOpen);
   const ta = document.getElementById('km-msg'); ta.value = p.text;
-  const upd = () => renderShare('km-share', ta.value, '10 taksit kampanyası: ' + p.name, [['Kopyala', async () => { await copyText(ta.value); showToast('Mesaj kopyalandı'); }]], ta.value);
+  const upd = () => renderShare('km-share', ta.value, 'Taksit kampanyası: ' + p.name, [['Kopyala', async () => { await copyText(ta.value); showToast('Mesaj kopyalandı'); }]], ta.value);
   ta.addEventListener('input', upd); upd();
   document.getElementById('sheetBg').classList.add('open');
 }
 function kmArRender(){
   const box = document.getElementById('km-aralik'); if(!box) return;
-  if(kmImport || kmEdit || kmOnly || !kmArAktif()){ box.innerHTML = ''; return; }
-  box.innerHTML = `<button class="kmar-btn" id="kmar-open">🔥 10 taksit kampanyası <span>Stoklarla sınırlı</span></button>`;
-  document.getElementById('kmar-open').addEventListener('click', kmArOpen);
+  if(kmImport || kmEdit || kmOnly || (!kmArAktif() && !clAdmin())){ box.innerHTML = ''; return; }
+  const k = kmAr();
+  box.innerHTML = kmArAktif() ? `<button class="kmar-btn" id="kmar-open">🔥 ${k.tak} taksit kampanyası <span>Stoklarla sınırlı</span></button>`
+    : `<button class="kmar-btn kapali" id="kmar-open">Taksit kampanyası ${k ? 'kapalı' : 'yok'} <span>Düzenle</span></button>`;
+  document.getElementById('kmar-open').addEventListener('click', kmArAktif() ? kmArOpen : kmArDuzenle);
 }
 function kmArOpen(){
-  const box = document.getElementById('sheet'), q = '';
-  const f = r => !q || r[0].toLocaleLowerCase('tr').includes(q);
+  const box = document.getElementById('sheet'), K = kmAr(); if(!K) return;
   const tab = kmMode === 'tablo';
   const cell = (h, v, hl) => `<div class="km-cell${hl ? ' hl' : ''}"><span class="km-h">${h}</span><span class="km-v">${v}</span></div>`;
   const tbl = (cols, rows) => `<div class="km-scroll"><table class="km-table"><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
-  let h = `<div class="kmar"><div class="kmar-top"><div><div class="kmar-t">🔥 ${esc(KM_AR.ad)}</div><div class="kmar-d">10 taksit, faizsiz, vade farksız · stoklar ile sınırlı</div></div><span class="km-badge">Stoklarla sınırlı</span></div>`
-    + `<div class="kmar-tog">${kmArKos ? '▲ Koşulları gizle' : '▼ Koşulları göster (' + KM_AR.kos.length + ')'}</div>`
-    + (kmArKos ? '<ul class="kmar-k">' + KM_AR.kos.map(k => `<li${k[1] ? ' class="warn"' : ''}>${esc(k[0])}</li>`).join('') + '</ul>' : '') + '</div>';
+  let h = `<div class="kmar"><div class="kmar-top"><div><div class="kmar-t">🔥 ${esc(K.ad)}</div><div class="kmar-d">${K.tak} taksit, faizsiz, vade farksız · stoklar ile sınırlı</div></div><span class="km-badge">Stoklarla sınırlı</span></div>`
+    + `<div class="kmar-tog">${kmArKos ? '▲ Koşulları gizle' : '▼ Koşulları göster (' + K.kos.length + ')'}</div>`
+    + (kmArKos ? '<ul class="kmar-k">' + K.kos.map(k => `<li${k[1] ? ' class="warn"' : ''}>${esc(k[0])}</li>`).join('') + '</ul>' : '') + '</div>';
   const blok = (baslik, not, rows, ofs) => {
     if(!rows.length) return '';
     let o = `<div class="section-header">${baslik}</div>` + (not ? `<div class="sub" style="margin:-4px 0 10px;">${not}</div>` : '');
-    o += tab ? tbl(['Model', 'Liste fiyatı', 'Peşinat', 'Çekilen tutar', '10 taksit aylık', 'POS çekim', 'Peşin fiyat', 'Çekim paneli'],
+    o += tab ? tbl(['Model', 'Liste fiyatı', 'Peşinat', 'Çekilen tutar', K.tak + ' taksit aylık', 'POS çekim', 'Peşin fiyat', 'Çekim paneli'],
         rows.map(x => `<tr><td class="km-first" data-ar="${x.i}">${esc(x.r[0])}</td><td>${kmArT(x.r[1])}</td><td>${kmArT(x.r[2])}</td><td>${kmArT(x.r[3])}</td><td><b>${kmArT(x.r[4])}</b></td><td>${kmArT(x.r[5])}</td><td><b>${kmArT(x.r[6])}</b></td><td>${esc(x.r[7])}</td></tr>`).join(''))
       : rows.map(x => `<div class="km-card" data-ar="${x.i}"><div class="km-top"><div class="km-model">${esc(x.r[0])}</div></div><div class="km-cells">`
-        + cell('Liste fiyatı', kmArT(x.r[1])) + cell('Peşinat', kmArT(x.r[2])) + cell('Çekilen tutar', kmArT(x.r[3])) + cell('10 taksit aylık', kmArT(x.r[4]), 1) + cell('POS çekim', kmArT(x.r[5])) + cell('Peşin fiyat', kmArT(x.r[6]), 1) + cell('Çekim paneli', esc(x.r[7])) + '</div></div>').join('');
+        + cell('Liste fiyatı', kmArT(x.r[1])) + cell('Peşinat', kmArT(x.r[2])) + cell('Çekilen tutar', kmArT(x.r[3])) + cell(K.tak + ' taksit aylık', kmArT(x.r[4]), 1) + cell('POS çekim', kmArT(x.r[5])) + cell('Peşin fiyat', kmArT(x.r[6]), 1) + cell('Çekim paneli', esc(x.r[7])) + '</div></div>').join('');
     return o;
   };
   let i0 = 0;
-  KM_AR.g.forEach(([baslik, rows], gi) => { h += blok('KAMPANYA FİYATLARI | ' + baslik, gi === 0 ? '<b>Çekimde doğru panel numarasında olduğunu kontrol et.</b>' : '', rows.map((r, j) => ({r, i: i0 + j})).filter(x => f(x.r))); i0 += rows.length; });
+  K.g.forEach(([baslik, rows], gi) => { h += blok('KAMPANYA FİYATLARI | ' + esc(baslik), gi === 0 ? '<b>Çekimde doğru panel numarasında olduğunu kontrol et.</b>' : '', rows.map((r, j) => ({r, i: i0 + j})));  i0 += rows.length; });
+  if(clAdmin()) h += '<button class="ht-btn" id="kmar-duz" style="width:100%;margin-top:6px;">✎ Kampanyayı düzenle</button>';
   box.innerHTML = h;
+  const dz = document.getElementById('kmar-duz'); if(dz) dz.addEventListener('click', kmArDuzenle);
   box.querySelector('.kmar-tog').addEventListener('click', () => { kmArKos = !kmArKos; kmArOpen(); });
   box.querySelectorAll('[data-ar]').forEach(el => el.addEventListener('click', () => kmArSheet(el.dataset.ar)));
   document.getElementById('sheetBg').classList.add('open');
+}
+
+/* Yönetici: kampanyayı panelden düzenle (yeni sürüm gerekmez). Tablo hücreden ya da Excel / Google tablosundan yapıştırarak. */
+const KM10_KOL = ['Model', 'Liste', 'Peşinat', 'Çekilen', 'Aylık', 'POS çekim', 'Peşin', 'Çekim paneli'];
+const kmArSayi = t => { const n = String(t == null ? '' : t).replace(/,\d{1,2}\s*(₺|TL)?\s*$/i, '').replace(/\D/g, ''); return n ? +n : 0; };
+// yapıştırılan metin → [[grup, satırlar]]: tek hücreli satır grup başlığıdır, sayısız satır (sütun adları) atlanır
+function kmArYapistir(t){
+  const g = []; let atla = 0;
+  String(t || '').split(/\r?\n/).forEach(l => {
+    const h = l.split('\t').map(x => x.trim()), dolu = h.filter(Boolean); if(!dolu.length) return;
+    if(dolu.length === 1){ g.push([dolu[0].slice(0, 60), []]); return; }
+    if(h.length < 7 || !h[0] || !kmArSayi(h[1])){ atla++; return; }
+    if(!g.length) g.push(['Kampanya', []]);
+    g[g.length - 1][1].push([h[0].slice(0, 60), ...h.slice(1, 7).map(kmArSayi), (h[7] || '').slice(0, 20)]);
+  });
+  return {g: g.filter(x => x[1].length), atla};
+}
+// tutarsız satır: çekilen ≠ liste − peşinat ya da aylık ≠ çekilen / taksit (1 ₺ yuvarlama payı)
+const kmArHata = (r, tak) => Math.abs(r[1] - r[2] - r[3]) > 1 ? 'Liste − peşinat, çekilen tutarı vermiyor' : Math.abs(r[3] / tak - r[4]) > 1 ? 'Çekilen tutar / taksit, aylık tutarı vermiyor' : '';
+function kmArDuzenle(){
+  if(!clAdmin()) return;
+  const D = kmAr() || {ad: 'Taksit Kampanyası', tak: 10, aktif: false, kos: [], g: []}, sh = document.getElementById('sheet');
+  D.g = D.g.map(x => [x[0], x[1].map(r => r.slice())]);
+  let yp = '';
+  const ciz = () => {
+    sh.innerHTML = `<h3>Taksit kampanyası</h3><div class="hint">Kaydedince herkeste güncellenir. Bu bilgileri sadece giriş yapan ekip görür.</div>
+      <label class="ts-kvkk"><input type="checkbox" id="k10-ak" ${D.aktif ? 'checked' : ''}><span><b>Kampanya açık</b></span></label>
+      <div class="sz-two"><div><div class="fl">Kampanya adı</div><input class="field" id="k10-ad" maxlength="80" value="${esc(D.ad)}"></div><div><div class="fl">Taksit sayısı</div><input class="field" id="k10-tak" inputmode="numeric" maxlength="2" value="${D.tak}"></div></div>
+      <div class="fl">Koşullar (her satır bir madde, önemli olanın başına ! koy)</div><textarea class="field" id="k10-kos" rows="5">${esc(D.kos.map(k => (k[1] ? '! ' : '') + k[0]).join('\n'))}</textarea>
+      ${D.g.map((x, gi) => `<div class="k10-g"><input class="field" data-gb="${gi}" value="${esc(x[0])}" aria-label="Grup adı"><div class="km-scroll"><table class="km-table"><thead><tr>${KM10_KOL.map(c => `<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${x[1].map((r, ri) => { return `<tr>${r.map((c, ci) => `<td class="km-ed"><input class="km-in" data-c="${gi},${ri},${ci}" ${ci && ci < 7 ? 'inputmode="numeric"' : ''} value="${ci && ci < 7 ? kmFmt(c) : esc(c)}"></td>`).join('')}<td><button type="button" class="k10-x" data-x="${gi},${ri}" aria-label="Satırı sil">✕</button></td></tr>`; }).join('')}</tbody></table></div>
+        <button type="button" class="ht-btn" data-ek="${gi}">+ Model ekle</button></div>`).join('')}
+      <div class="k10-uy hidden" id="k10-uy">Kırmızı satırlarda hesap tutmuyor, kontrol et.</div>
+      <details class="k10-y"${yp ? ' open' : ''}><summary>Tablodan yapıştır (hepsini değiştirir)</summary><div class="sub" style="margin:6px 0;">Sütun sırası: ${KM10_KOL.join(', ')}. Grup adını tek başına bir satıra yaz.</div><textarea class="field" id="k10-yp" rows="4">${esc(yp)}</textarea><button type="button" class="ht-btn" id="k10-oku">Yapıştırılanı oku</button></details>
+      <div class="sz-acts"><button type="button" class="primary-btn" id="k10-kaydet">Kaydet</button><button type="button" class="ht-btn" id="k10-vaz">Vazgeç</button></div>`;
+    const E = id => document.getElementById('k10-' + id);
+    E('ak').addEventListener('change', e => D.aktif = e.target.checked);
+    E('ad').addEventListener('input', e => D.ad = e.target.value);
+    const isaret = () => { let v = false; D.g.forEach((x, gi) => x[1].forEach((r, ri) => { const u = kmArHata(r, D.tak), n = sh.querySelector(`[data-c="${gi},${ri},0"]`); v = v || !!u; if(n){ const tr = n.closest('tr'); tr.classList.toggle('k10-u', !!u); tr.title = u; } })); E('uy').classList.toggle('hidden', !v); };
+    E('tak').addEventListener('input', () => { D.tak = Math.min(36, Math.max(1, kmArSayi(E('tak').value) || 10)); isaret(); });
+    sh.querySelectorAll('.km-in').forEach(n => n.addEventListener('change', () => { al(); const c = +n.dataset.c.split(',')[2]; if(c && c < 7) n.value = kmFmt(kmArSayi(n.value)); isaret(); }));
+    sh.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => arm(b, () => { al(); const [g, r] = b.dataset.x.split(',').map(Number); D.g[g][1].splice(r, 1); if(!D.g[g][1].length) D.g.splice(g, 1); ciz(); }, 'Sil?')));
+    sh.querySelectorAll('[data-ek]').forEach(b => b.addEventListener('click', () => { al(); D.g[+b.dataset.ek][1].push(['Yeni model', 0, 0, 0, 0, 0, 0, '']); ciz(); }));
+    isaret();
+    E('oku').addEventListener('click', () => { al(); const y = kmArYapistir(E('yp').value); if(!y.g.length) return showToast('Okunamadı: en az 7 sütun gerekli', 3000); D.g = y.g; yp = ''; ciz(); showToast(`${y.g.flatMap(x => x[1]).length} model okundu${y.atla ? ', ' + y.atla + ' satır atlandı' : ''}. Kontrol edip kaydet.`, 3500); });
+    E('vaz').addEventListener('click', () => { closeSheet(); kmRender(); });
+    E('kaydet').addEventListener('click', () => {
+      al(); if(D.aktif && !D.g.length) return showToast('Açık kampanyada en az bir model olmalı', 3000);
+      localStorage.setItem(KM10, JSON.stringify(D)); closeSheet(); kmRender(); showToast('Kampanya kaydedildi, herkeste güncellenir', 2500);
+    });
+  };
+  const al = () => {   // ekrandaki değerleri oku
+    const E = id => document.getElementById('k10-' + id);
+    yp = E('yp').value; D.ad = E('ad').value.trim(); D.tak = Math.min(36, Math.max(1, kmArSayi(E('tak').value) || 10));
+    D.kos = E('kos').value.split('\n').map(x => x.trim()).filter(Boolean).map(x => x[0] === '!' ? [x.slice(1).trim(), 1] : [x, 0]);
+    sh.querySelectorAll('[data-gb]').forEach(n => D.g[+n.dataset.gb][0] = n.value.trim() || 'Kampanya');
+    sh.querySelectorAll('.km-in').forEach(n => { const [g, r, c] = n.dataset.c.split(',').map(Number); D.g[g][1][r][c] = c && c < 7 ? kmArSayi(n.value) : n.value.trim(); });
+  };
+  ciz(); document.getElementById('sheetBg').classList.add('open');
 }
 
 function kmRender(){
@@ -5355,7 +5393,8 @@ function tsFormRender(){
     <div class="section-title" style="margin-top:10px;"><div class="stripe-dash"></div>Test sürüşü</div>
     <div class="fl ts-req">Denemek istediğiniz motor</div>
     <select class="field" id="tsf-motor" data-k="motor"><option value="">${tsMotors === null ? 'Yükleniyor…' : tsMotors.length ? 'Seçin' : 'Şu an test motoru yok'}</option>${(tsMotors || []).map(m => `<option value="${m.id}" ${f.motor === m.id ? 'selected' : ''}>${esc(m.model)} (${m.sinif} ehliyet)</option>`).join('')}</select>
-    <label class="ts-kvkk"><input type="checkbox" id="tsf-kvkk" ${f.kvkk ? 'checked' : ''}><span>Kimlik, iletişim ve ehliyet bilgilerimin test sürüşü sözleşmesinin hazırlanması amacıyla Premium Motorlu Araçlar Ltd. Şti. tarafından 6698 sayılı KVKK kapsamında işlenmesini ve saklanmasını kabul ediyorum.</span></label>
+    <div class="se-kvkk"><b>🔒 KVKK Aydınlatma Metni</b>Veri sorumlusu Premium Motorlu Araçlar Ltd. Şti.’dir. Kimlik, iletişim ve ehliyet bilgileriniz yalnızca test sürüşü sözleşmenizin hazırlanması için alınır, bulut sunucusunda tutulur ve sadece yetkili ekibimiz görebilir. Üçüncü şahıslarla izinsiz paylaşılmaz. KVKK’nın 11. maddesi uyarınca verilerinizi öğrenme, düzeltilmesini ve silinmesini isteme hakkınız vardır. <span>Sorularınız için satış temsilciniz ile iletişime geçiniz.</span></div>
+    <label class="ts-kvkk"><input type="checkbox" id="tsf-kvkk" ${f.kvkk ? 'checked' : ''}><span>KVKK Aydınlatma Metni’ni okudum ve anladım.</span></label>
     <div class="au-err hidden" id="tsf-err"></div>
     <button class="primary-btn" id="tsf-go" style="margin-top:6px;">Başvuruyu gönder</button>`;
   b.querySelectorAll('[data-k]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
@@ -5392,7 +5431,7 @@ function tsValidate(){
   if(!f.ilce){ bad.push('ilçe'); mark('[data-k="ilce"]'); }
   ['on', 'arka'].forEach(k => { if(!f[k]){ bad.push('ehliyet ' + (k === 'on' ? 'ön' : 'arka') + ' yüz fotoğrafı'); mark(`.slot[data-ph="${k}"]`); } });
   if(!f.motor){ bad.push('denemek istediğiniz motor'); mark('#tsf-motor'); }
-  if(!f.kvkk) bad.push('KVKK onayı');
+  if(!f.kvkk) bad.push('KVKK metnini okudum işareti');
   return bad;
 }
 async function tsSubmit(){
@@ -5635,7 +5674,7 @@ function seKontrol(a){
   }
   if(a === 'tebligat') q(!f.d.tebligat, 'tebligat', 'E-Tebligat ekran görüntüsünü yükleyin');
   if(a === 'onay'){ q(!f.bilgi, 'bilgi', 'Maddeleri okuyup "Okudum, kabul ediyorum" kutusunu işaretleyin'); q(!f.imza, 'imza', 'Lütfen kutunun içine parmağınızla imza atın'); }
-  if(a === 'son'){ q(f.plaka === null, 'plaka', 'Özel plaka sorusunu cevaplayın'); q(!f.kvkk, 'kvkk', 'KVKK onayını işaretleyin'); }
+  if(a === 'son'){ q(f.plaka === null, 'plaka', 'Özel plaka sorusunu cevaplayın'); q(!f.kvkk, 'kvkk', 'KVKK metnini okuduğunuzu işaretleyin'); }
   return e;
 }
 function seRender(){
@@ -5651,8 +5690,13 @@ function seRender(){
   if(a === 'tur') h = `<div class="se-q">Satın alma kimin adına olacak?</div>
     ${[['sahis', '👤', 'Şahıs', 'Kendi adıma alıyorum'], ['sahis_sirket', '🏪', 'Şahıs şirketi', 'Şahıs şirketim adına (vergi levhası gerekir)'], ['sirket', '🏢', 'Ltd. / A.Ş.', 'Limited veya anonim şirket adına']].map(([k, i, t, s]) =>
       `<button type="button" class="se-opt ${f.tur === k ? 'sel' : ''}" data-tur="${k}"><span class="i">${i}</span><span><b>${t}</b><small>${s}</small></span></button>`).join('')}
-    <div class="se-kvkk" id="se-kvkk-bilgi"><b>🔒 KVKK Bilgilendirmesi</b>
-      Bu formda girdiğiniz bilgiler ve yüklediğiniz evraklar yalnızca araç satış işlemleriniz için kullanılır. Bilgileriniz işlem süresince güvenli sunucumuzda, sadece yetkili satış ekibimizin erişebileceği şekilde tutulur ve araç alım satım işlemleri bittikten sonra silinir. Formu yarıda bırakırsanız, kaldığınız yerden devam edebilmeniz için taslak en fazla 14 gün bu cihazda saklanır. Verileriniz üçüncü şahıslarla izniniz olmadan paylaşılmaz.
+    <div class="se-kvkk" id="se-kvkk-bilgi"><b>🔒 KVKK Aydınlatma Metni</b>
+      Veri sorumlusu Premium Motorlu Araçlar Ltd. Şti.’dir. Bu formda verdiğiniz kimlik, iletişim ve şirket bilgileri ile evraklar, yalnızca araç satışınızın ve buna bağlı fatura, ruhsat gibi yasal işlemlerin yapılması için alınır.
+      <ul><li>Bilgileriniz şifreli bağlantıyla bulut sunucusuna iletilir, sadece yetkili satış ekibimiz görebilir.</li>
+      <li>Araç alım satım işlemleriniz tamamlandıktan sonra bu sistemden otomatik olarak silinir. Mevzuat gereği saklanması zorunlu satış belgeleri bunun dışındadır.</li>
+      <li>Verileriniz üçüncü şahıslarla izinsiz paylaşılmaz, yalnızca satışın gerektirdiği resmi işlemler için yetkili kurumlara (noter, vergi dairesi gibi) iletilir.</li>
+      <li>Formu yarıda bırakırsanız taslak en fazla 14 gün, sadece bu cihazda saklanır.</li>
+      <li>KVKK’nın 11. maddesi uyarınca verilerinizi öğrenme, düzeltilmesini ve silinmesini isteme hakkınız vardır.</li></ul>
       <span>Sorularınız için satış temsilciniz ile iletişime geçiniz.</span></div>`;
   if(a === 'kisi'){
     if(sirket){ const [c1, c2] = seBol(f.unvan, SE_CARI);
@@ -5700,7 +5744,7 @@ function seRender(){
       <div class="fl ts-req">Özel plaka istiyor musunuz?</div>
       <div class="se-chips">${[[false, 'Hayır, sıradan plaka yeterli'], [true, 'Evet, özel plaka istiyorum']].map(([k, l]) => `<button type="button" class="chip ${f.plaka === k ? 'sel' : ''}" data-pl="${k}">${l}</button>`).join('')}</div>
       ${f.plaka === true ? '<div class="se-alt" style="margin-top:6px;">Not: Özel plakayı Emniyet\'ten kendiniz almalısınız; aldığınızda satış temsilcinize bildirin.</div>' : ''}
-      <label class="ts-kvkk"><input type="checkbox" id="se-kvkk" ${f.kvkk ? 'checked' : ''}><span>Kimlik, iletişim ve şirket bilgilerimin araç satış işlemlerinin yapılması amacıyla Premium Motorlu Araçlar Ltd. Şti. tarafından 6698 sayılı KVKK kapsamında işlenmesini ve saklanmasını kabul ediyorum.</span></label>`;
+      <label class="ts-kvkk"><input type="checkbox" id="se-kvkk" ${f.kvkk ? 'checked' : ''}><span>İlk adımdaki KVKK Aydınlatma Metni’ni okudum ve anladım.</span></label>`;
   b.innerHTML = `<div class="se-prog"><i style="width:${Math.round((seAdim + 1) / ad.length * 100)}%"></i></div><div class="se-step">Adım ${seAdim + 1} / ${ad.length}</div>
     <div class="se-pane">${h}</div><div class="au-err hidden" id="se-err"></div>
     <div class="se-nav">${seAdim ? '<button type="button" class="ht-btn" id="se-geri">‹ Geri</button>' : '<span></span>'}<button type="button" class="primary-btn" id="se-ileri">${a === 'onay' ? 'Gönder' : 'Devam ›'}</button></div>
@@ -5831,12 +5875,16 @@ async function seOpenList(){
 }
 let seArsivAcik = false, seArsivQ = '';
 const seAd = r => (r.cari_adi + ' ' + r.cari_devam).trim();
+// "Tamamlandı"dan 7 gün sonra kayıt ve evraklar sunucudan otomatik silinir (Edge Function: temizlik, her gece)
+const seSilGun = r => r.durum === 'tamam' && r.tamam_zaman ? new Date(+new Date(r.tamam_zaman) + 7 * 864e5) : null;
+const seSilYazi = r => { const d = seSilGun(r); if(!d) return ''; const g = Math.ceil((d - Date.now()) / 864e5); return g > 0 ? `${g} gün sonra silinir` : 'bu gece silinir'; };
+const seEski = r => r.durum !== 'tamam' && Date.now() - new Date(r.created_at) > 30 * 864e5;
 function seListeCiz(){
   const info = document.getElementById('se-info'), box = document.getElementById('se-list');
   const aktif = seList.filter(r => r.durum !== 'tamam'), arsiv = seList.filter(r => r.durum === 'tamam').sort((a, b) => seAd(a).localeCompare(seAd(b), 'tr'));
   info.textContent = seList.length ? `${aktif.length} açık başvuru${seYeni ? ' · ' + seYeni + ' yeni' : ''}${arsiv.length ? ' · ' + arsiv.length + ' arşivde' : ''}` : 'Henüz başvuru yok. Müşteriye linki gönder ya da formu burada aç.';
   const satir = r => `<div class="ts-row" data-id="${r.id}"><div class="t"><span>${esc((r.cari_adi + ' ' + r.cari_devam).trim())}</span><span class="ts-badge ${r.durum}">${{yeni: 'Yeni', goruldu: 'Açıldı', tamam: 'Tamamlandı'}[r.durum]}</span></div>
-    <div class="s">${SE_TUR[r.tur]} · ${esc(r.il)} / ${esc(r.ilce)}${r.ozel_plaka ? ' · özel plaka istiyor' : ''} · ${new Date(r.created_at).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div></div>`;
+    <div class="s">${SE_TUR[r.tur]} · ${esc(r.il)} / ${esc(r.ilce)}${r.ozel_plaka ? ' · özel plaka istiyor' : ''} · ${new Date(r.created_at).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}${seSilYazi(r) ? ` · <span class="se-sil">${seSilYazi(r)}</span>` : ''}</div>${seEski(r) ? '<div class="s se-sil">30 günden uzun süredir açık. İş bittiyse tamamla, iptalse sil.</div>' : ''}</div>`;
   const q = seUp(seArsivQ.trim()), arsivG = q ? arsiv.filter(r => seUp(seAd(r)).includes(q)) : arsiv;
   box.innerHTML = (aktif.length ? aktif.map(satir).join('') : (seList.length ? '<div class="sub" style="padding:8px 2px;">Açık başvuru yok.</div>' : ''))
     + (arsiv.length ? `<button type="button" class="ht-btn" id="se-arsiv-tog" style="width:100%;margin-top:12px;">🗂 Arşiv · Tamamlananlar (${arsiv.length}) ${seArsivAcik ? '▲' : '▼'}</button>`
@@ -5956,6 +6004,7 @@ async function seDetay(id){
       <div class="se-imgs">${resimler.map(k => `<div class="se-im"><img id="sei-${k}" alt=""><div class="n">${SE_DOSYA[k]}${((r.ayar || {})[k] || {}).kirp ? ' · kırpıldı' : ''}</div><div class="b"><button type="button" class="ht-btn" data-rot="${k}">↻</button><button type="button" class="ht-btn" data-kirp="${k}">✂ Kırp</button>${k.startsWith('kimlik') ? '' : `<button type="button" class="ht-btn" data-yaz="${k}">🖨</button>`}</div></div>`).join('')}</div>
       <div class="pv-acts"><button class="primary-btn" id="sed-kimlik">🖨 Kimlik ön + arka (tek A4)</button>${r.dosyalar.tebligat ? '<button class="primary-btn pv-sec" id="sed-teb">🖨 E-Tebligat</button>' : ''}${r.onay ? '<button class="primary-btn pv-sec" id="sed-onay">📝 Bilgilendirme onayı</button>' : ''}</div>
       ${pdfler.length ? `<div class="se-sec">Belgeler (PDF)</div><div class="se-docs">${pdfler.map(k => `<button type="button" class="ht-btn" data-pdf="${k}">📄 ${SE_DOSYA[k]}</button>`).join('')}</div>` : ''}
+      ${seSilGun(r) ? `<div class="se-silk">Bu başvuru ve evrakları <b>${seSilGun(r).toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'})}</b> gecesi otomatik silinir. Gerekli belgeleri önce yazdır ya da indir. Saklamak için tamamlandı işaretini kaldır.</div>` : ''}
       <div class="sz-acts"><button type="button" class="ht-btn" id="sed-done">${r.durum === 'tamam' ? 'Tamamlandı ✓' : 'Tamamlandı olarak işaretle'}</button><button type="button" class="ht-btn warn" id="sed-del">Başvuruyu ve evrakları sil</button><button type="button" class="ht-btn" id="sed-close">Kapat</button></div>`;
     sh.querySelectorAll('.se-cp').forEach(btn => btn.addEventListener('click', () => kdCopy(btn.dataset.v)));
     sh.querySelectorAll('input[data-f]').forEach(i => i.addEventListener('input', () => {
@@ -5970,7 +6019,7 @@ async function seDetay(id){
     document.getElementById('sed-kimlik').addEventListener('click', () => seYazdir(r, ['kimlik_on', 'kimlik_arka'], 'Kimlik', TS_EHL_W));
     const on = document.getElementById('sed-onay'); if(on) on.addEventListener('click', () => pvOpen('Bilgilendirme Onayı · ' + r.cari_adi, {html: seOnayHtml(r), dlLabel: 'PDF indir', download: async () => { try{ seIndir(await seOnayPdf(r), 'Bilgilendirme Onayi - ' + r.cari_adi, 'pdf'); }catch(e){ showToast(e.message || 'PDF oluşturulamadı', 3500); } }}));
     const tb = document.getElementById('sed-teb'); if(tb) tb.addEventListener('click', () => seYazdir(r, ['tebligat'], 'E-Tebligat', 186));
-    document.getElementById('sed-done').addEventListener('click', () => { seKaydet(r, {durum: r.durum === 'tamam' ? 'goruldu' : 'tamam'}); render(); });
+    document.getElementById('sed-done').addEventListener('click', () => { const t = r.durum !== 'tamam'; r.tamam_zaman = t ? new Date().toISOString() : null; seKaydet(r, {durum: t ? 'tamam' : 'goruldu'}); render(); showToast(t ? 'Tamamlandı. 7 gün sonra otomatik silinir.' : 'Yeniden açıldı, silinmeyecek.', 3000); });
     document.getElementById('sed-del').addEventListener('click', e => arm(e.currentTarget, async () => {
       try{
         await clFetch(SB_URL + '/storage/v1/object/evrak', {method: 'DELETE', headers: {apikey: SB_KEY, Authorization: 'Bearer ' + await clToken(), 'Content-Type': 'application/json'}, body: JSON.stringify({prefixes: Object.values(r.dosyalar || {})})});
@@ -6535,6 +6584,8 @@ document.getElementById('ld-save').addEventListener('click', async () => {
    Premium Shop ve Motoliz ürünleri; ekipçe ortak ürün setleri (kodları kopyala, WhatsApp mesajı).
    Veriler GitHub'daki günlük taramadan (tarayici/) Supabase'e gelir.
    ============================================================ */
+// Motoliz otomatik fiyat güncellemesi Bozy'nin isteğiyle durdu; fiyatlar 22.12.2026'da kaldı. Yeniden açılırsa MTZ_* ve iş akışındaki MOTOLIZ değişir.
+const MTZ_TARIH = '22.12', MTZ_NOT = 'Motoliz fiyatları 22.12.2026 tarihlidir, otomatik güncellenmiyor. Fiyat vermeden önce siteden kontrol et.';
 const AKS_SITE = {yamaha: 'Yamaha resmi', premium: 'Premium Shop', motoliz: 'Motoliz'};
 let aks = {tab: 'yamaha', q: '', kat: '', lim: 60, rows: [], all: null, allKey: null, seq: 0, araclar: null, setler: null, prem: new Map()};
 const aksN = t => String(t || '').toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -6735,6 +6786,7 @@ async function aksMagazaListe(seq, site){
   if(seq !== aks.seq) return;
   aks.rows = rows.slice(0, aks.lim);
   aksInfo(`${rows.length > aks.lim ? aks.lim + '+' : rows.length} ${indTab ? 'indirimli Premium Shop ürünü' + (aks.sira ? '' : ' · en yüksek indirim üstte') : 'ürün'}${aksModelBilgi(model)}${aks.sira ? ' · ' + aksSiraAd[aks.sira] + ' sıralı' : ''}` + (a ? ` · <button type="button" class="aks-cp" id="aks-mf">${modelFiltre ? '✓ Sadece adında "' + esc(mw.join(' ').toUpperCase()) + '" geçenler' : 'Motor adına göre süz: kapalı'}</button>` : ''));
+  if(site === 'motoliz') aksEl('info').insertAdjacentHTML('beforeend', `<div class="aks-uy">${MTZ_NOT}</div>`);
   const mf = document.getElementById('aks-mf'); if(mf) mf.onclick = () => { lsSet('aks:modelsuz', modelFiltre ? '1' : '0'); aksRender(); };
   aksEl('list').innerHTML = aks.rows.map(x => { const ind = x.eski_fiyat > x.fiyat;
     return `<div class="aks-row" data-m="${esc(x.id)}">${x.resim ? `<img loading="lazy" src="${esc(x.resim)}" alt="" onerror="this.style.visibility='hidden'">` : ''}<div class="t"><div class="n">${esc(x.ad)}</div>
@@ -7048,7 +7100,7 @@ async function aksSetAc(id){
           ${aksLinkler(k) ? `<div class="aks-links">${aksLinkler(k)}</div>` : ''}
           <div class="ft"><span class="aks-q">${yetki ? `<button data-m="${i}" aria-label="Azalt">−</button>` : ''}<b>${Number(k.adet) || 1} adet</b>${yetki ? `<button data-p="${i}" aria-label="Artır">+</button>` : ''}</span>${yetki ? `<button type="button" class="aks-cp" data-x="${i}" style="margin:0;">Çıkar</button>` : ''}</div>
         </div>
-        <div class="pr">${k.s === 'motoliz' ? `<span><small>Motoliz</small>${aksTL(k.fm)}</span>` : `<span><small>Yamaha</small>${aksTL(k.fy)}</span><span><small>Premium</small>${k.fp != null ? aksTL(k.fp) : '—'}</span>`}</div>
+        <div class="pr">${k.s === 'motoliz' ? `<span><small>Motoliz (${MTZ_TARIH})</small>${aksTL(k.fm)}</span>` : `<span><small>Yamaha</small>${aksTL(k.fy)}</span><span><small>Premium</small>${k.fp != null ? aksTL(k.fp) : '—'}</span>`}</div>
       </div>`; }).join('') || '<div class="empty-state">Set boş. "Ürün ekle" ile ekleyebilirsin.</div>'}
       <div class="aks-tot">Yamaha resmi toplam: <b>${aksTL(t.y)}</b>${t.yE ? ` <span class="sub">(${t.yE} üründe fiyat yok)</span>` : ''}<br>Premium Shop toplam: <b>${aksTL(t.p)}</b>${t.pE ? ` <span class="sub">(${t.pE} ürün Premium'da yok)</span>` : ''}${t.mVar ? `<br>Motoliz toplam: <b>${aksTL(t.m)}</b>` : ''}</div>
       <div class="pv-acts"><button class="primary-btn" id="aks-wa">WhatsApp mesajı</button></div>
@@ -7185,7 +7237,7 @@ function spSepetCiz(){
           <label class="sp-isk">İskonto % <input class="field" inputmode="decimal" data-i="${i}" value="${esc(k.isk || '')}" placeholder="0"></label>
           <button type="button" class="aks-cp" data-x="${i}" style="margin:0;">Çıkar</button></div>
       </div>
-      <div class="pr"><span><small>${k.s === 'motoliz' ? 'Motoliz' : k.fp != null ? 'Premium' : 'Yamaha'} · birim</small>${aksTL(p)}</span>${k.s === 'yamaha' && k.fp != null ? `<span><small>Yamaha resmi</small>${aksTL(k.fy)}</span>` : ''}<span><small>Tutar</small><b data-net="${i}">${aksTL(net)}</b></span></div>
+      <div class="pr"><span><small>${k.s === 'motoliz' ? 'Motoliz (' + MTZ_TARIH + ')' : k.fp != null ? 'Premium' : 'Yamaha'} · birim</small>${aksTL(p)}</span>${k.s === 'yamaha' && k.fp != null ? `<span><small>Yamaha resmi</small>${aksTL(k.fy)}</span>` : ''}<span><small>Tutar</small><b data-net="${i}">${aksTL(net)}</b></span></div>
     </div>`; }).join('');
   box.querySelectorAll('.aks-kodbtn').forEach(b => b.onclick = () => { kdCopy(b.dataset.k); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200); });
   box.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const k = spF[+b.dataset.m]; if((k.adet || 1) > 1){ k.adet--; sp.items[+b.dataset.m].adet = k.adet; spKaydet(); spSepetCiz(); } });

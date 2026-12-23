@@ -649,8 +649,8 @@
   .aks-si .pr{text-align:right;font-weight:800;font-size:13.5px;white-space:nowrap;line-height:1.3;display:flex;flex-direction:column;gap:6px;} .aks-si .pr small{display:block;font-size:11px;font-weight:700;color:var(--steel-dim);}
   @media (max-width:420px){ .aks-si{grid-template-columns:52px 1fr;} .aks-si .im{width:52px;height:52px;} .aks-si .pr{grid-column:1 / -1;flex-direction:row;justify-content:space-between;text-align:left;padding-top:8px;border-top:1px solid var(--line);} .aks-si .pr span{flex:1;} }
   .aks-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
-  .aks-link{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:9px;border:1px solid var(--line);font-size:12px;font-weight:800;color:#1f4fd1;text-decoration:none;background:var(--card);}
-  html.dark .aks-link{color:#8fb0ff;}
+  .aks-link{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:9px;border:1px solid var(--line);font-size:12px;font-weight:800;color:#8fb0ff;text-decoration:none;background:var(--card);}
+  html.light .aks-link{color:#1f4fd1;}
   .sp-yok{display:flex;align-items:center;gap:10px;padding:14px;margin:0 0 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:15px;cursor:pointer;}
   .sp-yok input{width:22px;height:22px;}
   .sp-isk{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--steel-dim);white-space:nowrap;}
@@ -6708,8 +6708,9 @@ const aksHarita = l => new Map(l.map(x => [x.key, x]));
    Tam model yazılmadıysa bütün sürümleri alınır ("xmax 250" → XMAX 250, Tech MAX, Tech MAX+). */
 const AKS_GENEL = /^(yamaha|yzf|abs)$/, AKS_KISA = /^(MT|R|YZ|RW|WR|TT|PW)$/, AKS_SAYI = ['125', '155', '300', '400', '500', '530', '700', '900'];
 const aksMv = ad => spKelimeler(String(ad || '').replace(/\b\d+th\b/i, ' '));   // "25th Anniversary" model numarası değil
-const aksQ = q => String(q || '').replace(/y-?\s?amt\b/gi, 'yamt').replace(/\b([xnt])[\s-]max\b/gi, '$1max');
+const aksQ = q => String(q || '').replace(/y-?\s?amt\b/gi, 'yamt').replace(/\b([xnt])[\s-]max\b/gi, '$1max').replace(/\b(\d{2})\s*(l|lt|litre)\b/gi, '$1l');
 async function aksModelAyir(q){
+  if(aksKodMu(q)) return {words: [aksN(q).replace(/ /g, '')], model: null};   // stok kodu: tiresiz, tek parça
   q = aksQ(q);
   const words = aksN(q).split(' ').filter(Boolean), qt = new Set(spKelimeler(q));
   if(!words.length || !qt.size) return {words, model: null};
@@ -6741,7 +6742,10 @@ function aksDesen(v){
 }
 const aksMotorModel = a => { const v = aksMv(a.ad); return {ad: /^\d+$/.test(v[1] || '') || v[0] === 'TT' ? a.ad.match(/^\D*\d+/)[0] : a.ad.split(' ')[0], desen: aksDesen(v)}; };
 const aksAdUyar = (ad, a) => { const t = aksN(ad); return aksMotorModel(a).desen.every(d => new RegExp(d).test(t)); };
-const aksAnd = (words, model) => { const l = words.map(w => `ara.ilike.*${w}*`).concat(model ? model.desen.map(d => `ara.imatch."${d}"`) : []); return l.length ? '&and=(' + encodeURIComponent(l.join(',')) + ')' : ''; };
+// Kısa kelime ürün adının ya da kodunun ortasında aranmaz ("10", "l"); "34l" hem "34L" hem "34 L" yazımını bulur
+const aksKel = w => /^\d{2}l$/.test(w) ? `(^| )${w.slice(0, 2)} ?l( |$)` : w.length < 3 ? `(^| )${w}` : '';
+const aksVarMi = (t, w) => aksKel(w) ? new RegExp(aksKel(w)).test(t) : t.includes(w);
+const aksAnd = (words, model) => { const l = words.map(w => aksKel(w) ? `ara.imatch."${aksKel(w)}"` : `ara.ilike.*${w}*`).concat(model ? model.desen.map(d => `ara.imatch."${d}"`) : []); return l.length ? '&and=(' + encodeURIComponent(l.join(',')) + ')' : ''; };
 const aksModelYamaha = m => `uyumlu=ov.{${m.keys.join(',')}}`;
 const aksModelBilgi = m => m ? ` · <b>${esc(m.ad)}</b> modeline uyanlar` : '';
 const aksKodMu = q => { const k = aksKod(q); return !/\s/.test(String(q || '').trim()) && /^[A-Z0-9.]{8,}$/.test(k) && k.replace(/\D/g, '').length >= 4; };   // stok kodu yazıldı
@@ -6777,7 +6781,7 @@ function aksMRow(x, attr, o){
 const aksYilSirala = (l, a) => a ? l.sort((x, y) => (aksYilUyar(x.ad, a.yil) === false) - (aksYilUyar(y.ad, a.yil) === false)) : l;   // yılı tutmayanlar sona
 // Motor seçiliyken süzme ve kategori listesi (Aksesuar ekranı + sepet)
 function aksSuz(l, kat, w){
-  return l.filter(r => (!kat || (kat === '__paket' ? r.paket : (r.kategori || 'Diğer') === kat)) && (!w.length || (t => w.every(x => t.includes(x)))(aksN([r.ad, aksTur(r.tur), r.kategori, ...r.varyant.map(v => v.kod)].join(' ')))));
+  return l.filter(r => (!kat || (kat === '__paket' ? r.paket : (r.kategori || 'Diğer') === kat)) && (!w.length || (t => w.every(x => aksVarMi(t, x)))(aksN([r.ad, aksTur(r.tur), r.kategori, ...r.varyant.map(v => v.kod)].join(' ')))));
 }
 function aksKatSec(el, l, kat){
   const kats = [...new Set(l.map(r => r.kategori || 'Diğer'))].sort((x, y) => x.localeCompare(y, 'tr')), pk = l.some(r => r.paket);
@@ -6883,8 +6887,8 @@ async function aksHediyeListe(seq){
   const genelOr = `or=(${HD_GENEL.map(k => `ara.ilike.*${encodeURIComponent(k)}*`).join(',')})`;
   const [yam, magOzel, genel] = await Promise.all([
     model ? clRest(`yamaha_urun?select=${aksYSel}&${AKS_YQ}&${aksModelYamaha(model)}${and}${fy}`).catch(() => []) : [],
-    model ? clRest(`${ms}${aksAnd(words, model)}${fy}`).catch(() => []) : [],
-    clRest(`${ms}&nesil=eq.genel&${genelOr}${and}${fy}`).catch(() => [])]);
+    model ? clRest(`${ms}&kategori=not.ilike.Yedek*${aksAnd(words, model)}${fy}`).catch(() => []) : [],
+    clRest(`${ms}&kategori=not.ilike.Yedek*&nesil=eq.genel&${genelOr}${and}${fy}`).catch(() => [])]);
   await aksKeyYukle();
   const ys = yam.filter(r => !aksGerekliVar(r)).slice(0, L);   // gerekli parça isteyenler hediyeye uygun değil
   const ozel = a ? magOzel.filter(x => aksYilUyar(x.ad, a.yil) !== false) : magOzel, ozelId = new Set(magOzel.map(x => x.site + x.id));

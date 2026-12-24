@@ -800,6 +800,8 @@
   .se-prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:16px 0 6px;} .se-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));transition:width .35s;}
   .se-step{font-size:12px;font-weight:800;color:var(--steel-dim);letter-spacing:.4px;}
   .se-pane{animation:viewIn .12s ease-out;margin-top:6px;}
+  .mf-k{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 16px;} .mf-k .sub{margin:2px 0 6px;} .mf-f{border-left:3px solid #e8a23b;padding:4px 0 4px 10px;margin:10px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere;} .mf-f .ht-btn{margin-top:6px;} .mf-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+  .st-l{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin:8px 0 4px;} .st-l span{color:var(--steel);} .st-l b{overflow-wrap:anywhere;} .st-ac{background:#2e9d5b !important;color:#fff !important;margin-top:12px;}
   .se-kvkk{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:12.5px;line-height:1.5;color:var(--steel-dim);}
   .se-kvkk ul{margin:8px 0 0;padding-left:18px;} .se-kvkk li{margin:4px 0;}
   .se-sil{color:var(--uyari);font-weight:600;} .se-silk{margin:14px 0 4px;padding:11px 13px;border-radius:12px;border:1px solid #E0762B66;font-size:13px;line-height:1.45;}
@@ -1325,7 +1327,8 @@
       <div id="sp-list"></div>
       <button type="button" class="ht-btn hidden" id="sp-more" style="width:100%;">Daha fazla göster</button>
     </div>
-    <div class="sf-nav"><button type="button" class="ht-btn" data-g="3">‹ Servis mesajı</button><button type="button" class="ht-btn" id="sf-reset">Satışı bitir · hepsini temizle</button></div>
+    <div class="sf-nav"><button type="button" class="ht-btn" data-g="3">‹ Servis mesajı</button><button type="button" class="ht-btn" id="sf-reset">Hepsini temizle · yeni satış</button></div>
+    <button type="button" class="primary-btn st-ac" data-st-ac>🏁 Satış tamamlandı · Bitrix'e işle</button>
   </div>
 
   <!-- ============ ÖDEME DETAY FORMU ============ -->
@@ -1378,6 +1381,7 @@
         <label class="sz-ok" id="sz-vinOkWrap"><input type="checkbox" id="sz-vinOk"> Şasi numarasını ekran görüntüsüyle karşılaştırdım, doğru.</label>
       </div>
       <div class="section" data-st="3">
+        <div id="sz-form2"></div>
         <div class="section-title"><div class="stripe-dash"></div>Alıcı</div>
         <div class="fl">Ad Soyad / Unvan</div><input class="field" id="sz-ad"><img class="sz-crop sm" id="sz-crop-ad" alt="">
         <div class="fl">Adres</div><input class="field" id="sz-adres"><img class="sz-crop sm" id="sz-crop-adres" alt="">
@@ -1443,8 +1447,7 @@
       <div class="reset-row"><button id="ys-clear">Yeni satış için temizle</button></div>
     </div>
     <div class="sf-nav"><button type="button" class="ht-btn" data-g="2">‹ Ödeme formu</button><button type="button" class="primary-btn" data-g="4">Aksesuar ›</button></div>
-    <div>
-    </div>
+    <button type="button" class="primary-btn st-ac" data-st-ac>🏁 Satış tamamlandı · Bitrix'e işle</button>
   </div>
 
   <!-- ============ MALİYET ============ -->
@@ -1960,6 +1963,7 @@ async function copyText(text){
    ============================================================ */
 const VIEWS = ['homeView','raporView','sayacView','satisView','maliyetView','teknikView','notlarView','kampanyaView','yenisatisView','kullaniciView','sozlesmeView','odemeView','iskontoView','kodView','testView','evrakView','hizliView','leadView','aksesuarView','sepetView','yonetimView','takipView','bitrixView'];
 function showView(name){
+  if(ARSIV.includes(name)) name = 'home';
   VIEWS.forEach(v => document.getElementById(v).classList.toggle('hidden', v !== name + 'View'));
   document.body.dataset.view = name; markSide(name);
   window.scrollTo({top:0});
@@ -2001,6 +2005,8 @@ const TILE_ICONS = {
 const HOME_ORD_KEY = 'bayi:anaduzen', ARAC_KEY = 'bayi:araclar';
 const ARAC_VARS = ['maliyet', 'iskonto', 'satis', 'rapor', 'kod', 'teknik', 'lead'];
 function aracUyeler(){ try{ const a = JSON.parse(localStorage.getItem(ARAC_KEY) || 'null'); return Array.isArray(a) ? a : ARAC_VARS.slice(); }catch(e){ return ARAC_VARS.slice(); } }
+// build117: arşivdeki araçlar. Kodları ve kayıtları duruyor, ekranda hiçbir yerde görünmez. Geri getirmek: adı bu listeden çıkar.
+const ARSIV = ['rapor', 'satis', 'lead'];   // R25 Talep Raporu, Satış Checklist, Lead Ekle
 let HOME_TILES = [];
 let homeEdit = false;
 function homeOrder(){ try{ const a = JSON.parse(localStorage.getItem(HOME_ORD_KEY) || 'null'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
@@ -2063,7 +2069,7 @@ function initHomeDrag(){
     showToast(pwaIos ? 'Safari\'de alttaki Paylaş (□↑) düğmesine dokun → "Ana Ekrana Ekle"' : 'Tarayıcı menüsünden (⋮) "Uygulamayı yükle" ya da "Ana ekrana ekle"yi seç', 6000);
   });
   if('serviceWorker' in navigator && location.protocol === 'https:'){ navigator.serviceWorker.register('sw.js').catch(() => {});
-    navigator.serviceWorker.addEventListener('message', e => { if(e.data && e.data.tip === 'yeni-surum' && !document.getElementById('sw-yeni')){ const d = document.createElement('button'); d.id = 'sw-yeni'; d.type = 'button'; d.className = 'sw-yeni'; d.textContent = '✨ Yeni sürüm hazır · Yenile'; d.addEventListener('click', () => location.reload()); document.body.appendChild(d); } }); }
+    navigator.serviceWorker.addEventListener('message', e => { if(e.data && e.data.tip === 'ac') derinAc((String(e.data.url).match(/#.*$/) || [''])[0]); if(e.data && e.data.tip === 'bildirim'){ if(/^evrak-/.test(e.data.tag)) seCount(); if(/^test-/.test(e.data.tag)) tsCount(); } if(e.data && e.data.tip === 'yeni-surum' && !document.getElementById('sw-yeni')){ const d = document.createElement('button'); d.id = 'sw-yeni'; d.type = 'button'; d.className = 'sw-yeni'; d.textContent = '✨ Yeni sürüm hazır · Yenile'; d.addEventListener('click', () => location.reload()); document.body.appendChild(d); } }); }
   document.getElementById('hm-reset').addEventListener('click', () => { localStorage.removeItem(HOME_ORD_KEY); renderHomeTiles(); renderSide(); showToast('Varsayılan sıraya dönüldü'); });
 }
 
@@ -2111,6 +2117,7 @@ function renderHomeTiles(){
     {id:'kod', cls:'sky', name:'Kod Düzeltici', icon:TILE_ICONS.kod, stat: 'Stok kodundan tireyi kaldır'},
   ];
   if(clAdmin()) tiles.push({id:'yonetim', cls:'rose', name:'Yönetim', icon:TILE_ICONS.klasor.replace('M3 10h18', 'M12 11v4M10 13h4'), stat: kuStat() + ' · hatırlatma'});
+  ARSIV.forEach(id => { const i = tiles.findIndex(t => t.id === id); if(i >= 0) tiles.splice(i, 1); });
   HOME_TILES = tiles;
   const uye = aracUyeler().filter(id => tiles.some(t => t.id === id));
   const ana = tiles.filter(t => !uye.includes(t.id));
@@ -2376,7 +2383,9 @@ async function tkvYukle(zorla){
 // otomatik eşitleme: ana ekrandayken 2 dakikada bir kontrol, uygulamaya geri dönünce hemen
 setInterval(() => { if(document.body.dataset.view !== 'home' && document.body.dataset.view) return; if(document.visibilityState === 'visible') tkvYukle(); }, 120e3);
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && (!document.body.dataset.view || document.body.dataset.view === 'home')) tkvYukle(); });
-if(location.hash === '#is-takibi') setTimeout(() => { if(me && me.id){ history.replaceState(null, '', location.pathname); homeOpenTile('takip'); } }, 1200);
+// bildirime dokununca ilgili ekran açılır (panel kapalıysa adresle, açıksa sw.js mesajıyla)
+const DERIN = {'#is-takibi': 'takip', '#gelen-evrak': 'evrak', '#gelen-test': 'test'};
+function derinAc(h){ const id = DERIN[h]; if(!id || !(sbSess && me && me.active)) return; if(location.hash === h) history.replaceState(null, '', location.pathname); if(document.getElementById('sheetBg').classList.contains('open')) closeSheet(); homeOpenTile(id); }
 function itStat(){ try{ const n = JSON.parse(lsGet('it:sayi') || '0'); return `<b>${n}</b> açık iş`; }catch(e){ return 'Parça · aksesuar · iş'; } }
 async function itOpen(){ showView('takip'); itCiz(); if(Date.now() - tkvItT > 15e3 || !itList.length) await itYukle(); }
 // Günlük Notlar (sadece bu cihazda duran açık notlar) bir kez İş Takibi'ne "Yapılacak iş" olarak taşınır. Eski veri silinmez.
@@ -3021,6 +3030,7 @@ document.querySelectorAll('#altMenu [data-am]').forEach(b => b.addEventListener(
 amSec(document.body.dataset.view || 'home');
 document.getElementById('hm-ayar-btn').addEventListener('click', e => { const p = document.getElementById('hm-ayar'), ac = p.classList.toggle('hidden') === false; e.currentTarget.setAttribute('aria-expanded', ac); e.currentTarget.classList.toggle('on', ac); });
 function homeOpenTile(id){
+      if(ARSIV.includes(id)) return;
       if(id === 'araclar'){ arOpen(); return; }
       if(id === 'yenisatis'){ sfGo(1); return; }
       showView(id);
@@ -3919,7 +3929,7 @@ function yanAyar(){ try{ const a = JSON.parse(localStorage.getItem(YAN_KEY) || '
 function yanKaydet(a){ localStorage.setItem(YAN_KEY, JSON.stringify(a)); }
 function yanListe(){
   const yedek = [['rapor', 'R25 Talep Raporu', TILE_ICONS.rapor], ['sayac', 'Günlük Sayaç', TILE_ICONS.sayac], ['notlar', 'Günlük Notlar', TILE_ICONS.notlar], ['satis', 'Satış Checklist', TILE_ICONS.satis], ['yenisatis', 'Yeni Satış', TILE_ICONS.yenisatis], ['maliyet', 'Maliyet Hesaplama', TILE_ICONS.maliyet], ['kampanya', 'Kampanyalar', TILE_ICONS.kampanya], ['teknik', 'Teknik Bilgiler', TILE_ICONS.teknik], ['aksesuar', 'Aksesuar & Setler', TILE_ICONS.aksesuar], ['lead', 'Lead Ekle', TILE_ICONS.lead], ['test', 'Test Sürüşleri', TILE_ICONS.test], ['evrak', 'Satış Evrakları', TILE_ICONS.sozlesme], ['hizli', 'Hızlı Yazdır', TILE_ICONS.yazdir], ['iskonto', 'İskonto Hesaplama', TILE_ICONS.iskonto], ['kod', 'Kod Düzeltici', TILE_ICONS.kod]];
-  let l = HOME_TILES.length ? HOME_TILES.map(t => [t.id, t.name, t.icon]) : yedek;
+  let l = HOME_TILES.length ? HOME_TILES.map(t => [t.id, t.name, t.icon]) : yedek.filter(x => !ARSIV.includes(x[0]));
   const o = homeOrder(), uye = aracUyeler(), rank = id => { const i = o.indexOf(id); if(i >= 0) return i; const j = uye.indexOf(id); return j >= 0 ? 980 + j : id === 'yonetim' ? 960 : 950; };
   l = l.map((x, i) => [x, i]).sort((a, b) => (rank(a[0][0]) - rank(b[0][0])) || (a[1] - b[1])).map(p => p[0]);   // varsayılan: ana ekran sırası, klasördekiler klasörün yerinde
   const ay = yanAyar(); if(ay.sira.length){ const r2 = id => { const i = ay.sira.indexOf(id); return i < 0 ? 999 : i; }; l = l.map((x, i) => [x, i]).sort((a, b) => (r2(a[0][0]) - r2(b[0][0])) || (a[1] - b[1])).map(p => p[0]); }
@@ -4149,7 +4159,7 @@ function kmStat(){ try{ kmStaleCheck(); }catch(e){} const n = kmCount(); return 
 const kmNz = t => String(t).toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
 const kmFmt = n => (n === null || isNaN(n)) ? '___' : String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 function kmClean(n){
-  return String(n).replace(/\(\s*EU\s*\d\s*\+?\s*\)/gi, '').replace(/\(\s*(?:19|20)\d{2}\s*\)/g, '')
+  return String(n).replace(/\(\s*EU\s*\d\s*\+?\s*\)?/gi, '').replace(/\(\s*(?:19|20)\d{2}\s*\)/g, '')
     .replace(/(^|\s)(?:İSTANBUL|ISTANBUL|ANKARA)(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim();
 }
 function kmPlan(b, r){
@@ -4944,6 +4954,7 @@ function szCheckAll(){
   ch('ad', /\d|(^|\s)\S(\s|$)/.test(szUp(f.ad)), 'Ad soyadda rakam ya da tek harf var; kontrol et.');
   ch('il', f.il && !SZ_ILCE[szUp(f.il)], 'İl, Türkiye illeri listesinde yok; kontrol et.');
   ch('semt', f.semt && SZ_ILCE[szUp(f.il)] && !SZ_ILCE[szUp(f.il)].includes(szUp(f.semt)), `İlçe, ${esc(szUp(f.il))} ilçeleri arasında yok; kontrol et.`);
+  mfCiz();
   szEl('kontrol').innerHTML = kon.map(t => `<div class="sz-warn y">⚠ ${t}</div>`).join('');
   szEl('need').classList.toggle('hidden', !need.length);
   szEl('need').textContent = need.length ? 'Eksik: ' + need.join(', ') + '.' : '';
@@ -4960,7 +4971,7 @@ function szCheckAll(){
   if(!sz) return;
   let v = e.target.value;
   if(k === 'sase'){ const p = e.target.selectionStart; v = v.toUpperCase().replace(/[^A-Z0-9]/g, ''); e.target.value = v; try{ e.target.setSelectionRange(p, p); }catch(_){} sz.fixed = []; szEl('vinOk').checked = false; }
-  sz.f[k] = v;
+  sz.f[k] = v; (sz.elle = sz.elle || {})[k] = 1;
   if(['adres', 'semt', 'il'].includes(k)) szEl('adresFull').textContent = 'Sözleşmede: ' + (szAddress() || '—');
   szCheckAll();
 }));
@@ -5003,6 +5014,62 @@ szDropEl.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTra
 szEl('pick').addEventListener('click', e => { e.stopPropagation(); szEl('file').click(); });
 szEl('file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(f) szImageFrom(f); });
 
+/* ---- Müşterinin doldurduğu Satış Evrakı formu ↔ Otosoft'tan okunan bilgiler ----
+   Telefon, e-posta ya da ad ile eşleşen form bulunur. Boş ya da net okunamayan alan formdan tamamlanır; ikisi de netse fark gösterilir, seçim danışmanda. */
+const MF_KOL = 'id,tur,cari_adi,cari_devam,yetkili_ad,yetkili_soyad,adres1,adres2,il,ilce,gsm1,gsm2,email,durum,created_at';
+const MF_AD = {ad: 'Ad / unvan', tel: 'Telefon', email: 'E-posta', adres: 'Adres', semt: 'İlçe', il: 'İl'}, mfTel = t => String(t || '').replace(/\D/g, '').slice(-10);
+const mfDeger = r => ({ad: szUp(r.cari_adi + ' ' + (r.cari_devam || '')), tel: seTelFmt(mfTel(r.gsm1)), email: String(r.email || '').trim().toLowerCase(), adres: szUp((r.adres1 || '') + ' ' + (r.adres2 || '')), semt: szUp(r.ilce), il: szUp(r.il)});
+// adres yazım farkları aynı sayılır: MAHALLESİ = MH, SOKAK = SK, NO:5 = NO 5
+const MF_KIS = [[/^MAH(ALLE(SI)?)?$|^MH$/, 'MH'], [/^CAD(DE(SI)?)?$|^CD$/, 'CD'], [/^SOK(AK|AGI)?$|^SK$/, 'SK'], [/^BUL(VAR(I)?)?$|^BLV$/, 'BLV'], [/^AP(T|ARTMAN(I)?)?$/, 'AP'], [/^(NUMARA|N)$/, 'NO'], [/^(DAIRE|DA)$/, 'D'], [/^KAT$/, 'K'], [/^BLOK$/, 'BL'], [/^SITE(SI)?$/, 'SIT']];
+function mfNorm(k, v){
+  if(k === 'tel') return mfTel(v);
+  if(k !== 'adres') return k === 'email' ? String(v || '').trim().toLowerCase() : szNorm(v);
+  return mdRenk(v).replace(/ı/g, 'I').replace(/([A-Z])(\d)|(\d)([A-Z])/g, '$1$3 $2$4').split(/[^A-Z0-9]+/).filter(Boolean).map(w => (MF_KIS.find(([re]) => re.test(w)) || [0, w])[1]).join('');
+}
+function mfBul(l, f){
+  const tel = mfTel(f.tel), ad = szNorm(f.ad), ep = String(f.email || '').toLowerCase(); let iyi = null;
+  l.forEach(r => { const d = mfDeger(r), t = tel.length === 10 && [r.gsm1, r.gsm2].some(x => mfTel(x) === tel), n = ad.length > 4 && szNorm(d.ad) === ad, e = ep.length > 5 && d.email === ep, p = (t ? 3 : 0) + (n ? 2 : 0) + (e ? 2 : 0);
+    if(p && (!iyi || p > iyi.p || (p === iyi.p && r.durum !== 'tamam' && iyi.r.durum === 'tamam'))) iyi = {r, p, neden: [t && 'telefon', n && 'ad', e && 'e-posta'].filter(Boolean).join(' + ')}; });
+  return iyi;
+}
+function mfNet(k){ return (sz.elle || {})[k] ? true : k === 'adres' ? sz.adresNet !== false && !(sz.kesik && (sz.kesik.adres || sz.kesik.adres2)) : k === 'semt' || k === 'il' ? !!SZ_ILCE[szUp(sz.f.il)] : !!(sz.kesin || {})[k === 'tel' ? 'gsm' : k]; }
+function mfBagla(r, neden){
+  mfGeri(); const d = mfDeger(r); sz.mf = {r, d, neden, alinan: [], once: {}};
+  for(const k in MF_AD){
+    if(!d[k]) continue; const a = mfNorm(k, sz.f[k]), b = mfNorm(k, d[k]);
+    if(a === b){ if(k === 'email') (sz.kesin = sz.kesin || {}).email = sz.f.email; if(k === 'adres'){ sz.adresNet = true; sz.kesik = null; } continue; }   // form da aynısını söylüyor: okuma doğrulandı
+    if((!a && !(sz.elle || {})[k]) || (!mfNet(k) && (b.startsWith(a) || szLev(a, b) <= Math.max(2, b.length * 0.35)))){ sz.mf.once[k] = sz.f[k]; sz.f[k] = d[k]; sz.mf.alinan.push(k); }
+  }
+}
+// yanlış form bağlandıysa: formdan gelen ve sonra değiştirilmemiş alanlar eski haline döner
+function mfGeri(){ const m = sz.mf; if(m) for(const k in m.once) if(sz.f[k] === m.d[k]) sz.f[k] = m.once[k]; sz.mf = null; }
+async function mfAra(istek){
+  const s0 = sz; let l; try{ l = await istek; }catch(e){ return; } if(sz !== s0 || !sz) return;
+  sz.mfL = l || []; const b = mfBul(sz.mfL, sz.f); if(b) mfBagla(b.r, b.neden); szRender();
+}
+const mfZaman = r => new Date(r.created_at).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+function mfCiz(){
+  const el = szEl('form2'); if(!el) return; if(!sz || !sz.mfL){ el.innerHTML = ''; return; }
+  const m = sz.mf;
+  if(!m){ el.innerHTML = `<div class="mf-k"><b>📋 Müşteri formu</b><div class="sub">${sz.mfL.length ? 'Bu müşteriyle eşleşen form bulunamadı.' : 'Gelen form yok.'}</div>${sz.mfL.length ? '<button type="button" class="ht-btn" data-mf="sec">Listeden seç</button>' : ''}</div>`; }
+  else {
+    const ks = Object.keys(MF_AD).filter(k => m.d[k]), fark = ks.filter(k => mfNorm(k, sz.f[k]) !== mfNorm(k, m.d[k])), ayni = ks.filter(k => !fark.includes(k) && !m.alinan.includes(k)), al = m.alinan.filter(k => !fark.includes(k));
+    el.innerHTML = `<div class="mf-k"><b>📋 Müşteri formu bulundu</b><div class="sub">${esc(m.d.ad)} · ${mfZaman(m.r)}${m.neden ? ' · eşleşen: ' + esc(m.neden) : ''}</div>
+      ${ayni.length ? `<div class="sz-warn g">✓ Formla aynı: ${ayni.map(k => MF_AD[k].toLocaleLowerCase('tr')).join(', ')}</div>` : ''}
+      ${al.length ? `<div class="sz-warn g">Formdan dolduruldu: ${al.map(k => MF_AD[k].toLocaleLowerCase('tr')).join(', ')}</div>` : ''}
+      ${fark.map(k => `<div class="mf-f"><b>${MF_AD[k]} farklı</b><div>Sözleşmede: ${esc(sz.f[k] || '—')}</div><div>Formda: ${esc(m.d[k])}</div><button type="button" class="ht-btn" data-mfal="${k}">Formdakini kullan</button></div>`).join('')}
+      <div class="mf-b"><button type="button" class="ht-btn" data-mf="sec">Başka form seç</button><button type="button" class="ht-btn" data-mf="cik">Bu form değil</button></div></div>`;
+  }
+  el.querySelectorAll('[data-mfal]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.mfal; if(!(k in m.once)) m.once[k] = sz.f[k]; sz.f[k] = m.d[k]; if(!m.alinan.includes(k)) m.alinan.push(k); szRender(); }));
+  el.querySelectorAll('[data-mf]').forEach(b => b.addEventListener('click', () => { if(b.dataset.mf === 'cik'){ mfGeri(); szRender(); return; } mfSec(); }));
+}
+function mfSec(){
+  const sh = document.getElementById('sheet'), l = sz.mfL.slice().sort((a, b) => (a.durum === 'tamam') - (b.durum === 'tamam') || String(b.created_at).localeCompare(String(a.created_at)));
+  sh.innerHTML = `<h3>Müşteri formu seç</h3><div class="hint">Seçilen form sözleşmedeki bilgilerle karşılaştırılır.</div>${l.map(r => `<div class="ts-row" data-id="${esc(r.id)}"><div class="t"><span>${esc(mfDeger(r).ad)}</span>${r.durum === 'tamam' ? '<span class="ts-badge tamam">Tamamlandı</span>' : ''}</div><div class="s">${esc(r.il)} / ${esc(r.ilce)} · ${mfZaman(r)}</div></div>`).join('')}<div class="sz-acts"><button type="button" class="ht-btn" id="mf-kapat">Kapat</button></div>`;
+  sh.querySelectorAll('[data-id]').forEach(e => e.addEventListener('click', () => { closeSheet(); mfBagla(l.find(r => r.id === e.dataset.id), ''); szRender(); }));
+  document.getElementById('mf-kapat').addEventListener('click', closeSheet); document.getElementById('sheetBg').classList.add('open');
+}
+
 let szBusy = false;
 async function szStart(im, url){
   if(szBusy) return;
@@ -5011,6 +5078,7 @@ async function szStart(im, url){
   szEl('err').classList.add('hidden'); pr.classList.remove('hidden'); bar.style.width = '3%';
   tx.textContent = 'Okuma aracı hazırlanıyor… (ilk seferde birkaç saniye sürer)';
   const tarih = new Date(); tarih.setHours(0, 0, 0, 0);
+  const formlar = clRest('satis_basvuru?select=' + MF_KOL + '&order=created_at.desc'); formlar.catch(() => {});   // görüntü okunurken formlar da gelsin
   try{
     const r = await szRead(im, (st, p) => {
       if(st === 'alanlar'){ bar.style.width = (40 + p * 60) + '%'; tx.textContent = 'Alanlar okunuyor…'; }
@@ -5028,12 +5096,12 @@ async function szStart(im, url){
       out.sase = a.join('');
     }
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    sz = {f: out, crops: r.crops, tarih, teslim: today.getDay() === 0 ? null : today, fixed, url, ocrSase: out.sase, kesin: r.kesin, okunan: szUp(f.model), model0: szUp(out.model), nasil: mb.nasil, email0: out.email, adres0: szUp(out.adres), adresNet: r.adresNet, kesik: r.kesik};
+    sz = {f: out, no: Date.now(), crops: r.crops, tarih, teslim: today.getDay() === 0 ? null : today, fixed, url, ocrSase: out.sase, kesin: r.kesin, okunan: szUp(f.model), model0: szUp(out.model), nasil: mb.nasil, email0: out.email, adres0: szUp(out.adres), adresNet: r.adresNet, kesik: r.kesik};
     szEl('vinOk').checked = false; szEl('sasePaste').value = '';
     if(!out.ad && !out.sase) throw new Error('Ekranda Otosoft sipariş formu bulunamadı. "Alınan Araç Siparişi Formu" penceresinin tamamını içeren bir görüntü yapıştır.');
     pr.classList.add('hidden');
-    szStep = 2; szRender();
-    const missing = ['ad', 'adres', 'il', 'tel', 'model', 'renk', 'sase'].filter(k => !out[k]);
+    szStep = 2; szRender(); await Promise.race([mfAra(formlar), new Promise(r => setTimeout(r, 2500))]);   // ağ yavaşsa bekletmez, form gelince ekran yenilenir
+    const missing = ['ad', 'adres', 'il', 'tel', 'model', 'renk', 'sase'].filter(k => !sz.f[k]);
     if(missing.length) showToast('Bazı alanlar okunamadı, elle doldur', 3000);
     setTimeout(() => { try{ szEl('vinShow').scrollIntoView({behavior: 'smooth', block: 'center'}); }catch(e){} }, 80);
   }catch(e){
@@ -5106,15 +5174,56 @@ function odModels(){
   const out = [], seen = new Set();
   (km.blocks || []).forEach(b => {
     const cols = b.cols || [];
+    const yi = cols.findIndex(h => kmNz(h).includes('modelyili') || kmNz(h) === 'yil');
     let pi = cols.findIndex(h => kmNz(h) === 'perakende'); if(pi < 0) pi = cols.findIndex(h => kmNz(h).includes('perakende') || kmNz(h).includes('listefiyat'));
     (b.rows || []).forEach(r => {
       const name = kmClean(r[0] || ''); if(!name) return;
-      const price = pi >= 0 ? kmNum(r[pi]) : NaN, key = name + '|' + price;
+      const ham = String(r[0] || ''), price = pi >= 0 ? kmNum(r[pi]) : NaN, key = name + '|' + price;
       if(seen.has(key)) return; seen.add(key);
-      out.push({name, price: isNaN(price) ? 0 : price});
+      out.push({name, price: isNaN(price) ? 0 : price, yil: +((ham.match(/\((20\d{2})\)/) || String((yi >= 0 && r[yi]) || '').match(/(20\d{2})/) || [])[1] || 0), ist: /İSTANBUL|ISTANBUL/i.test(ham)});
     });
   });
-  return out.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  // aynı motorun İstanbul fiyatı ayrı satırsa bayimiz Ankara: İstanbul satırı kullanılmaz
+  return out.filter(m => !(m.ist && out.some(x => x !== m && x.name === m.name && !x.ist))).sort((a, b) => a.name.localeCompare(b.name, 'tr') || b.yil - a.yil);
+}
+/* Aynı motor üç yerde üç türlü yazılır: Otosoft "YZF-R250 70TH ANN WM6 BEYAZ", kampanya tablosu "R25 70.Yıl (EU5+)", Bitrix "R25 (70 Yıl)".
+   mdKimlik hepsini aynı kimliğe çevirir: a = aile (R25, MT07, XMAX250…), k = sürüm (70. yıl, Tech MAX, GT, Y-AMT…). emin=false: Otosoft adı sürümü söylemiyor. */
+const MD_NO = {R: {25: 25, 250: 25, 3: 3, 300: 3, 320: 3, 321: 3, 7: 7, 690: 7, 700: 7, 9: 9, 890: 9, 900: 9}, MT: {25: 25, 250: 25, 3: 3, 300: 3, 320: 3, 7: 7, 690: 7, 700: 7, 9: 9, 890: 9, 900: 9}, TR: {7: 7, 690: 7, 700: 7, 9: 9, 890: 9, 900: 9}};
+function mdKimlik(ad, renk){
+  const s = String(ad || '').toLocaleUpperCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'I').replace(/\(?\s*EU\s*5\s*\+?\s*\)?/g, ' ').replace(/['’`]/g, '').replace(/\s+/g, ' ').trim();
+  const v = r => r.test(s) ? 1 : 0, no = (t, n) => { n = +n; return (MD_NO[t] || {})[n] || n; }; let a = '', m, emin = true;
+  const y70 = v(/\b70 ?\.? ?(TH|YIL)/), plus = v(/TECH ?MAX ?(\+|PLUS)|\bSVH\b/); let tech = plus || v(/TECH ?MAX/);
+  if(/\bX[- ]?MAX|\bYP ?\d{3}|\bCZD/.test(s)){ m = s.match(/(125|250|300|400)/); a = 'XMAX' + (m ? m[1] : '');
+    if(!tech && /\bYP ?\d|\bCZD/.test(s)){ if(/GRI/.test(mdRenk(renk) || s)) tech = 1; emin = false; } }   // "SV XMAX": düz sürümün gri rengi yok → Tech MAX
+  else if(/\bN[- ]?MAX|\bGPD/.test(s)){ m = s.match(/(125|15[05])/); a = 'NMAX' + (m ? (m[1] === '150' ? '155' : m[1]) : ''); if(a === 'NMAX155') tech = 1; else if(!tech && /\bNMAX\d|\bGPD/.test(s)) emin = false; }
+  else if(/\bT[- ]?MAX|\bXP ?5\d\d/.test(s)) a = 'TMAX';
+  else if((m = s.match(/\bTRACER ?(\d{1,3})/) || s.match(/\bMTT ?(\d{3})/))) a = 'TRACER' + no('TR', m[1]);
+  else if(/\bTENERE|\bXTZ ?\d/.test(s)) a = 'T7';
+  else if((m = s.match(/\bXSR ?(\d{3})/))) a = 'XSR' + m[1];
+  else if(/\bWR ?125/.test(s)) a = 'WR125';
+  else if(/\bPW ?50/.test(s)) a = 'PW50';
+  else if(/\bYFZ[- ]?50/.test(s)) a = 'YFZ50';
+  else if(/KODIAK|\bYFM ?700/.test(s)) a = 'KODIAK';
+  else if((m = s.match(/\bRW ?(\d{3})/))) a = 'RW' + m[1];
+  else if((m = s.match(/\bTRICITY ?(\d{3})?/))) a = 'TRICITY' + (m[1] || '');
+  else if(/\bNEOS\b/.test(s)) a = 'NEOS';
+  else if(/\bRAY ?ZR/.test(s)) a = 'RAYZR';
+  else if((m = s.match(/\bMTN? ?-? ?0?(\d{1,3})/))) a = 'MT' + no('MT', m[1]);
+  else if((m = s.match(/\bYZF ?-? ?R? ?(\d{1,3})/) || s.match(/\bR ?(\d{1,3})(?!\d)/))) a = 'R' + no('R', m[1]);
+  const amt = v(/Y-? ?AMT/);
+  if(/^(MT7|MT9|TRACER7|TRACER9)$/.test(a) && !amt && /[A-Z]\d?[A-Z]{2,}\d? [A-ZÇĞİÖŞÜ ]+$/.test(s) && s === String(ad).toLocaleUpperCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) emin = false;   // Otosoft adında Y-AMT yazmayabilir
+  const gtp = v(/\bGT ?(\+|PLUS)/), wr = a === 'T7' ? v(/WORLD|RAID|\bWR\b|\bXTZ ?\d+D\b/) : 0;
+  return {a, k: [y70, tech, plus, v(/\bGT\b/), gtp, amt, v(/\bSP\b/), wr, v(/\bGP\b/), v(/ALCALT/)].join(''), emin};
+}
+const mdRenk = r => String(r || '').toLocaleUpperCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// Listeden (kampanya / Bitrix) sözleşmedeki motoru bul. ogren: kullanıcının bu model için daha önce seçtiği ad
+function mdBul(liste, adi, ad, renk, kisa, ogren){
+  const o = ogren && liste.filter(m => adi(m) === ogren); if(o && o.length) return {l: o, nasil: 'ogren', aile: []};
+  const K = [kisa, ad].filter(Boolean).map(x => mdKimlik(x, renk)).filter(k => k.a); if(!K.length) return {l: [], nasil: 'yok', aile: []};
+  const aile = liste.filter(m => mdKimlik(adi(m)).a === K[0].a), tam = K.map(k => aile.filter(m => mdKimlik(adi(m)).k === k.k)).find(l => l.length) || [];
+  const cesit = new Set(aile.map(m => mdKimlik(adi(m)).k)).size;
+  if(tam.length) return {l: tam, nasil: K[0].emin || cesit === 1 ? 'kesin' : 'kontrol', aile};
+  return cesit === 1 ? {l: aile, nasil: 'kontrol', aile} : {l: [], nasil: aile.length ? 'sec' : 'yok', aile};
 }
 function odCalc(sec){
   const S = od[sec], H = S.pays.filter(p => p.t === 'h'), K = S.pays.filter(p => p.t === 'k');
@@ -5147,7 +5256,7 @@ function odRender(){
   const box = odEl('panel');
   const MS = odTab === 'm' ? odModels() : [];
   box.innerHTML = `<div class="section">${odTab === 'm' ? `<div class="fl">Model (Kampanyalar tablosundan)</div>
-    <select class="field" id="od-model"><option value="">${MS.length ? 'Model seç…' : 'Kampanyalar ekranına tablo yüklenince modeller burada çıkar'}</option>${MS.map((m, i) => `<option value="${i}" ${od.model === m.name ? 'selected' : ''}>${esc(m.name)}${m.price ? ' — ' + esc(odIn(m.price)) + ' ₺' : ''}</option>`).join('')}</select>` : ''}
+    <select class="field" id="od-model"><option value="">${MS.length ? 'Model seç…' : 'Kampanyalar ekranına tablo yüklenince modeller burada çıkar'}</option>${MS.map((m, i) => `<option value="${i}" ${i === odSecI(MS) ? 'selected' : ''}>${esc(m.name)}${m.yil && MS.some(x => x !== m && x.name === m.name) ? ' (' + m.yil + ')' : ''}${m.price ? ' — ' + esc(odIn(m.price)) + ' ₺' : ''}</option>`).join('')}</select>${odModelNot(MS)}` : ''}
     <div class="fl">${odTab === 'm' ? 'Motosiklet liste fiyatı (₺)' : 'Aksesuar toplam tutarı (₺)'}</div>
     <input class="field" inputmode="decimal" id="od-fiyat" value="${odIn(S.fiyat)}" placeholder="${odTab === 'm' ? 'modeli seçince gelir, değiştirebilirsin' : 'aksesuar yoksa boş bırak'}"></div>
     <div class="section-title" style="margin:6px 0 10px;"><div class="stripe-dash"></div>${odTab === 'm' ? 'Motosiklet ödemeleri' : 'Aksesuar ödemeleri'}</div>
@@ -5158,7 +5267,8 @@ function odRender(){
   const fi = odEl('fiyat');
   fi.addEventListener('input', () => { liveMoney(fi); S.fiyat = parseTL(fi.value); odSum(); });
   const ms = odEl('model');
-  if(ms) ms.addEventListener('change', () => { const m = MS[+ms.value]; if(ms.value === '' || !m){ od.model = ''; return; } od.model = m.name; if(m.price){ S.fiyat = m.price; fi.value = odIn(m.price); } odSum(); showToast(m.price ? 'Liste fiyatı geldi: ' + odIn(m.price) + ' ₺' : 'Bu modelin tabloda liste fiyatı yok, elle yaz', 2500); });
+  box.querySelectorAll('[data-odm]').forEach(c => c.addEventListener('click', () => { odModelSec(MS[+c.dataset.odm], true); odRender(); }));
+  if(ms) ms.addEventListener('change', () => { const m = MS[+ms.value]; if(ms.value === '' || !m){ od.model = ''; od.yil = 0; od.oto = ''; return; } odModelSec(m, true); fi.value = odIn(S.fiyat); odSum(); const n = document.getElementById('od-mnot'); if(n) n.remove(); showToast(m.price ? 'Liste fiyatı geldi: ' + odIn(m.price) + ' ₺' : 'Bu modelin tabloda liste fiyatı yok, elle yaz', 2500); });
   box.querySelectorAll('.od-pay').forEach(el => {
     const p = S.pays[+el.dataset.i];
     el.querySelectorAll('input[data-f]').forEach(inp => inp.addEventListener('input', () => {
@@ -5823,6 +5933,7 @@ const sePlakaYazi = p => p ? 'ÖZEL PLAKA: İSTİYORUM (EMNİYET\'TEN KENDİM AL
 const SE_KVKK = `
       Veri sorumlusu Premium Motorlu Araçlar Ltd. Şti.’dir. Bu formda verdiğiniz kimlik, iletişim ve şirket bilgileri ile evraklar, yalnızca araç satışınızın ve buna bağlı fatura, ruhsat gibi yasal işlemlerin yapılması için alınır.
       <ul><li>Bilgileriniz şifreli bağlantıyla bulut sunucusuna iletilir, sadece yetkili satış ekibimiz görebilir.</li>
+      <li>Ad, iletişim, adres ve araç bilgileriniz satış kaydınız için şirketimizin müşteri takip sistemine işlenir. Kimlik numaranız ve evraklarınız oraya aktarılmaz.</li>
       <li>Araç alım satım işlemleriniz tamamlandıktan sonra bu sistemden otomatik olarak silinir. Mevzuat gereği saklanması zorunlu satış belgeleri bunun dışındadır.</li>
       <li>Verileriniz üçüncü şahıslarla izinsiz paylaşılmaz, yalnızca satışın gerektirdiği resmi işlemler için yetkili kurumlara (noter, vergi dairesi gibi) iletilir.</li>
       <li>Formu yarıda bırakırsanız taslak en fazla 14 gün, sadece bu cihazda saklanır.</li>
@@ -6256,6 +6367,7 @@ async function seDetay(id){
       <div class="pv-acts"><button class="primary-btn" id="sed-kimlik">🖨 Kimlik ön + arka (tek A4)</button>${r.dosyalar.tebligat ? '<button class="primary-btn pv-sec" id="sed-teb">🖨 E-Tebligat</button>' : ''}${r.onay ? '<button class="primary-btn pv-sec" id="sed-onay">📝 Bilgilendirme onayı</button>' : ''}</div>
       ${pdfler.length ? `<div class="se-sec">Belgeler (PDF)</div><div class="se-docs">${pdfler.map(k => `<button type="button" class="ht-btn" data-pdf="${k}">📄 ${SE_DOSYA[k]}</button>`).join('')}</div>` : ''}
       ${seSilGun(r) ? `<div class="se-silk">Bu başvuru ve evrakları <b>${seSilGun(r).toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'})}</b> gecesi otomatik silinir. Gerekli belgeleri önce yazdır ya da indir. Saklamak için tamamlandı işaretini kaldır.</div>` : ''}
+      <button type="button" class="primary-btn st-ac" id="sed-satis">🏁 Satış tamamlandı · Bitrix'e işle</button>
       <div class="sz-acts"><button type="button" class="ht-btn" id="sed-done">${r.durum === 'tamam' ? 'Tamamlandı ✓' : 'Tamamlandı olarak işaretle'}</button><button type="button" class="ht-btn warn" id="sed-del">Başvuruyu ve evrakları sil</button><button type="button" class="ht-btn" id="sed-close">Kapat</button></div>`;
     sh.querySelectorAll('.se-cp').forEach(btn => btn.addEventListener('click', () => kdCopy(btn.dataset.v)));
     sh.querySelectorAll('input[data-f]').forEach(i => i.addEventListener('input', () => {
@@ -6270,6 +6382,7 @@ async function seDetay(id){
     document.getElementById('sed-kimlik').addEventListener('click', () => seYazdir(r, ['kimlik_on', 'kimlik_arka'], 'Kimlik', TS_EHL_W));
     const on = document.getElementById('sed-onay'); if(on) on.addEventListener('click', () => pvOpen('Bilgilendirme Onayı · ' + r.cari_adi, {html: seOnayHtml(r), dlLabel: 'PDF indir', download: async () => { try{ seIndir(await seOnayPdf(r), 'Bilgilendirme Onayi - ' + r.cari_adi, 'pdf'); }catch(e){ showToast(e.message || 'PDF oluşturulamadı', 3500); } }}));
     const tb = document.getElementById('sed-teb'); if(tb) tb.addEventListener('click', () => seYazdir(r, ['tebligat'], 'E-Tebligat', 186));
+    document.getElementById('sed-satis').addEventListener('click', () => stAc(r));
     document.getElementById('sed-done').addEventListener('click', () => { const t = r.durum !== 'tamam'; r.tamam_zaman = t ? new Date().toISOString() : null; seKaydet(r, {durum: t ? 'tamam' : 'goruldu'}); render(); showToast(t ? 'Tamamlandı. 7 gün sonra otomatik silinir.' : 'Yeniden açıldı, silinmeyecek.', 3000); });
     document.getElementById('sed-del').addEventListener('click', e => arm(e.currentTarget, async () => {
       try{
@@ -7736,13 +7849,32 @@ document.getElementById('sp-setten').addEventListener('click', async () => {
 });
 function sfToOd(){
   if(!sz) return;
-  odEnsure(); if(!od.musteri) od.musteri = szUp(sz.f.ad);
-  if(!od.model){   // sözleşmedeki modeli kampanya tablosundaki modelle eşleştir
-    const n = x => String(x || '').toLocaleUpperCase('tr').replace(/YZF-?|\(.*?\)|[^A-Z0-9]/g, '');
-    const L = szLearnGet(szUp(sz.f.model)) || {}, keys = [n(sz.f.model), n(L.kisa)].filter(Boolean);
-    const hit = odModels().filter(m => { const k = n(m.name); return k && keys.some(x => x === k); });
-    if(hit.length === 1){ od.model = hit[0].name; if(hit[0].price) od.m.fiyat = hit[0].price; showToast('Model: ' + hit[0].name + (hit[0].price ? ' · liste fiyatı ' + odIn(hit[0].price) + ' ₺' : ''), 2800); }
-  }
+  // yeni şasi = yeni satış: önceki müşterinin adı, modeli ve ödemeleri bu forma taşınmasın
+  const vin = szUp(sz.f.sase); if(od && od.sz && od.sn !== sz.no && od.sz !== vin) od = null;   // aynı yapıştırmada şasi düzeltmek formu silmez
+  odEnsure(); od.sz = vin; od.sn = sz.no; const ad = szUp(sz.f.ad);
+  if(od.musteri && od.mOto !== od.musteri && szNorm(od.musteri) !== szNorm(ad)) showToast('Ödeme formunda "' + od.musteri + '" yazıyor, sözleşme ' + ad + ' adına. Kontrol et.', 5000); if(!od.musteri || od.mOto === od.musteri) od.musteri = od.mOto = ad;
+  const md = szUp(sz.f.model); if(od.model && !(od.oto && od.oto !== md)) return;   // elle seçilene dokunma; sözleşmede model düzeltildiyse yeniden bul
+  const L = szLearnGet(md) || {}, r = mdBul(odModels(), m => m.name, md, sz.f.renk, L.kisa, L.kamp); od.oto = md; od.nasil = r.nasil; od.model = ''; od.yil = 0;
+  if(!r.l.length) return;
+  const y = SP_VIN_YIL[vin[9]], m = r.l.find(x => x.yil === y) || r.l[0];   // aynı ad iki yıl listelenmişse şasinin yılı
+  odModelSec(m); showToast('Model: ' + m.name + (m.price ? ' · liste fiyatı ' + odIn(m.price) + ' ₺' : ''), 2800);
+}
+function odModelSec(m, elle){
+  if(!m) return; const eski = od.fOto;
+  od.model = m.name; od.yil = m.yil;
+  if(m.price && (elle || !od.m.fiyat || od.m.fiyat === eski)) od.m.fiyat = od.fOto = m.price;   // elle yazılmış fiyatı otomatik seçim ezmez
+  if(!elle) return;
+  od.nasil = ''; od.oto = '';
+  const md = sz && od.sz === szUp(sz.f.sase) ? szUp(sz.f.model) : ''; if(!md) return;   // seçimi hatırla: aynı Otosoft adı bir dahakine kendiliğinden gelir
+  const a = mdKimlik(md).a; if(!a || a === mdKimlik(m.name).a) szLearnPut(md, {kamp: m.name});
+}
+const odSecI = MS => { const i = MS.findIndex(m => m.name === od.model && m.yil === (od.yil || 0)); return i >= 0 ? i : MS.findIndex(m => m.name === od.model); };
+function odModelNot(MS){
+  if(!sz || !od.oto || !od.nasil || !MS.length || od.nasil === 'kesin' || od.nasil === 'ogren') return '';
+  const a = mdKimlik(szUp((szLearnGet(od.oto) || {}).kisa || od.oto), sz.f.renk).a, l = MS.map((m, i) => [m, i]).filter(([m]) => a && mdKimlik(m.name).a === a && m.name !== od.model);
+  const t = od.nasil === 'kontrol' ? `Otosoft'ta "${esc(od.oto)}" yazıyor, sürümü tam belli değil. Yanlışsa doğrusuna dokun, panel hatırlar.`
+    : od.nasil === 'sec' ? `Otosoft'ta "${esc(od.oto)}" yazıyor. Hangisi? Bir kez seç, panel hatırlar.` : `"${esc(od.oto)}" kampanya tablosunda yok. Listeden seç ya da fiyatı elle yaz.`;
+  return `<div class="aks-uyar" id="od-mnot">${t}${l.length ? `<div class="chips" style="margin:8px 0 0;">${l.map(([m, i]) => `<div class="chip" data-odm="${i}">${esc(m.name)}</div>`).join('')}</div>` : ''}</div>`;
 }
 var szStep = 1, sfStepNo = 1;
 function szStepOk(st){
@@ -7780,12 +7912,86 @@ function sfGo(n){
   document.querySelectorAll('.sf-steps').forEach(b => b.querySelectorAll('button').forEach(x => { const g = +x.dataset.g; x.classList.toggle('on', g === n); x.classList.toggle('done', g < n); }));
 }
 document.querySelectorAll('.sf-steps button, .sf-nav [data-g]').forEach(b => b.addEventListener('click', () => sfGo(+b.dataset.g)));
-document.getElementById('sf-reset').addEventListener('click', e => arm(e.currentTarget, () => {
+document.getElementById('sf-reset').addEventListener('click', e => arm(e.currentTarget, sfSifirla, 'Hepsi temizlensin mi? Tekrar dokun'));
+function sfSifirla(){
   sz = null; szEl('sasePaste').value = ''; od = null; try{ odEnsure(); }catch(_){}
   ysLoad(); Object.assign(ys, {musteri: '', _m: '', model: '', sasi: '', renk: '', aks: '', tes: '', pdi: false, _md: '', _ms: '', _rk: ''}); ysSave();
   spSifirla();
   sfGo(1); showToast('Yeni satışa hazır', 2000);
-}, 'Hepsi temizlensin mi? Tekrar dokun'));
+}
+
+/* ---- 🏁 Satış tamamlandı: müşteri bilgisi Bitrix'e gider, kart "Satış Tamamlandı" olur, müşteri formu kapanır ----
+   Kaynak: Yeni Satış akışındaki sözleşme ya da Satış Evrakları'ndaki form. Kimlik no ve evrak görselleri Bitrix'e gönderilmez. */
+const ST_KEY = 'st:biten';   // {şasi ya da form: {deal, link, t}} bu cihazda; ikinci kez gönderimi önler
+const stBiten = () => { try{ return JSON.parse(lsGet(ST_KEY) || '{}') || {}; }catch(e){ return {}; } };
+function stVeri(r){   // r: Satış Evrakları kaydı; yoksa açık sözleşme
+  if(r){ const d = mfDeger(r); return {ad: d.ad, tel: mfTel(r.gsm1), email: d.email, adres: d.adres, ilce: d.semt, il: d.il, form: r, model: '', renk: '', sase: '', anahtar: r.id, yetkili: r.tur === 'sirket' ? szUp(r.yetkili_ad + ' ' + r.yetkili_soyad) : ''}; }
+  if(!sz) return null; const f = sz.f, m = sz.mf && sz.mf.r;
+  return {ad: szUp(f.ad), tel: mfTel(f.tel), email: String(f.email || '').trim().toLowerCase(), adres: szUp(f.adres), ilce: szUp(f.semt), il: szUp(f.il), form: m || null, model: szUp(f.model), renk: szUp(f.renk), sase: szUp(f.sase).replace(/\s/g, ''), anahtar: szUp(f.sase).replace(/\s/g, ''), yetkili: m && m.tur === 'sirket' ? szUp(m.yetkili_ad + ' ' + m.yetkili_soyad) : ''};
+}
+function stModel(v){   // Bitrix model listesindeki karşılığı: öğrenilen → ödeme formunda seçilen → Otosoft adı
+  if(!v.model) return ''; const L = szLearnGet(v.model) || {}; if(L.bx && BX_MODEL.some(m => m[0] === L.bx)) return L.bx;
+  for(const x of [od && od.sz === v.sase && od.model, L.kamp, L.kisa, v.model]){ if(!x) continue; const r = mdBul(BX_MODEL, m => m[1], x, v.renk, '', ''); if(r.l.length === 1) return r.l[0][0]; }
+  return '';
+}
+async function stAc(r){
+  const v = stVeri(r), sh = document.getElementById('sheet');
+  if(!v){ showToast('Önce 1. adımda sözleşmeyi hazırla ya da Satış Evrakları\'ndan müşteriyi aç.', 4000); return; }
+  const eksik = [!v.ad && 'ad', v.tel.length !== 10 && 'telefon', v.sase && v.sase.length !== 17 && 'şasi'].filter(Boolean);
+  const s = {yuk: true, bag: true, liste: [], sec: '', kaynak: '', model: stModel(v), form: !!(v.form && v.form.durum !== 'tamam'), hata: eksik.length ? 'Eksik ya da hatalı: ' + eksik.join(', ') + '. Önce düzelt.' : '', git: false, once: stBiten()[v.anahtar]};
+  const acik = () => document.getElementById('st-kok'), oku = () => { const m = document.getElementById('st-model'); if(m) s.model = m.value; const f = document.getElementById('st-form'); if(f) s.form = f.checked; };
+  const kapat = () => { if(r && seList.includes(r)) seDetay(r.id); else closeSheet(); };
+  const ciz = () => {
+    const ac = s.liste.filter(x => x.benim && !x.kapali), won = s.liste.filter(x => x.benim && x.asama === 'WON'), baska = s.liste.filter(x => !x.benim && !x.kapali);
+    const kart = x => `<div class="chip${s.sec === x.id ? ' sel' : ''}" data-kart="${esc(x.id)}">#${esc(x.id)} · ${esc(BX_ASAMA_AD[x.asama] || x.asama)}${x.model ? ' · ' + esc((BX_MODEL.find(m => m[0] === String(x.model)) || ['', ''])[1]) : ''}</div>`;
+    sh.innerHTML = `<div id="st-kok"><h3>🏁 Satış tamamlandı</h3><div class="hint">Bilgiler Bitrix'e gider, kart "Satış Tamamlandı" olur.</div>
+      ${s.once ? `<div class="aks-uyar">Bu satış ${new Date(s.once.t).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})} zaten işlendi: <a href="${esc(s.once.link)}" target="_blank" rel="noopener">#${esc(String(s.once.deal))}</a>. Tekrar gönderirsen ikinci satış görünebilir.</div>` : ''}
+      <div class="st-l">${[['Müşteri', v.ad], ['Yetkili', v.yetkili], ['Telefon', v.tel.length === 10 ? seTelFmt(v.tel) : v.tel], ['E-posta', v.email], ['Adres', [v.adres, [v.ilce, v.il].filter(Boolean).join(' / ')].filter(Boolean).join(' ')], ['Motor', v.model], ['Renk', v.renk], ['Şasi', v.sase]].filter(x => x[1]).map(([a, b]) => `<span>${a}</span><b>${esc(b)}</b>`).join('')}</div>
+      ${s.hata && eksik.length ? '' : !s.bag ? `<div class="aks-uyar">Bitrix hesabın bağlı değil. Bir kez bağla, sonra tekrar dene.</div><button type="button" class="primary-btn" id="st-bagla">Bitrix'i bağla</button>`
+      : s.yuk ? '<div class="sub" style="margin:12px 0;">Bitrix\'te bu telefon aranıyor…</div>' : `
+        <div class="fl">Bitrix kartı</div>
+        ${ac.length ? `<div class="chips">${ac.map(kart).join('')}<div class="chip${s.sec === 'yeni' ? ' sel' : ''}" data-kart="yeni">+ Yeni kart aç</div></div>` : `<div class="sub" style="margin:0 0 8px;">Bu telefonla sende açık kart yok. Yeni kart açılacak.</div>`}
+        ${won.length ? `<div class="aks-uyar">Bu telefonda zaten "Satış Tamamlandı" kartın var: ${won.slice(0, 3).map(x => `<a href="${esc(x.link)}" target="_blank" rel="noopener">#${esc(x.id)}</a> (${new Date(x.tarih).toLocaleDateString('tr-TR')})`).join(', ')}. Aynı satışsa tekrar gönderme.</div>` : ''}
+        ${baska.length ? `<div class="aks-uyar">Bu telefonun başka danışmanda ${baska.length} açık kartı var. Ona dokunulmaz.</div>` : ''}
+        ${s.sec === 'yeni' ? `<div class="fl ts-req">Nereden geldi?</div><div class="chips">${BX_KAYNAK.map(([id, l]) => `<div class="chip${s.kaynak === id ? ' sel' : ''}" data-kay="${id}">${esc(l)}</div>`).join('')}</div>` : ''}
+        <div class="fl ts-req">Satılan model (Bitrix)</div><select class="field" id="st-model"><option value="">Seç</option>${BX_MODEL.map(([id, l]) => `<option value="${id}"${s.model === id ? ' selected' : ''}>${esc(l)}</option>`).join('')}<option value="yok"${s.model === 'yok' ? ' selected' : ''}>Listede yok</option></select>
+        ${v.form && v.form.durum !== 'tamam' ? `<label class="sz-ok" style="margin-top:10px;"><input type="checkbox" id="st-form"${s.form ? ' checked' : ''}> Müşteri formunu da tamamla (evraklar 7 gün sonra otomatik silinir)</label>` : ''}`}
+      <div id="st-err" class="ts-err${s.hata ? '' : ' hidden'}">${esc(s.hata)}</div>
+      <div class="sz-acts" style="margin-top:14px;">${s.yuk || !s.bag || eksik.length ? '' : `<button type="button" class="primary-btn" id="st-git" ${s.git ? 'disabled' : ''}>${s.git ? 'Gönderiliyor…' : s.once ? 'Yine de gönder' : 'Bitrix\'e gönder'}</button>`}<button type="button" class="ht-btn" id="st-vaz">Vazgeç</button></div></div>`;
+    document.getElementById('st-vaz').addEventListener('click', kapat);
+    const bg = document.getElementById('st-bagla'); if(bg) bg.addEventListener('click', () => { closeSheet(); bxSek = 'bag'; homeOpenTile('bitrix'); });
+    sh.querySelectorAll('[data-kart]').forEach(c => c.addEventListener('click', () => { oku(); s.sec = c.dataset.kart; ciz(); }));
+    sh.querySelectorAll('[data-kay]').forEach(c => c.addEventListener('click', () => { oku(); s.kaynak = c.dataset.kay; ciz(); }));
+    const g = document.getElementById('st-git'); if(g) g.addEventListener('click', () => { if(s.once) arm(g, gonder, 'Emin misin? Tekrar dokun'); else gonder(); });
+  };
+  const ara = async () => {
+    s.yuk = true; ciz();
+    try{ if(!bxBag){ const d = await clRest('rpc/bitrix_durum', {method: 'POST', body: {}}); s.bag = !!(d && d.var); if(s.bag){ bxBag = d; bxBagT = Date.now(); } }
+      if(s.bag){ const j = await bxFn({islem: 'satis_bul', tel: v.tel}); s.liste = j.liste || []; const ac = s.liste.filter(x => x.benim && !x.kapali); if(!ac.some(x => x.id === s.sec)) s.sec = (ac.find(x => s.model && String(x.model) === s.model) || ac[0] || {id: 'yeni'}).id; } }
+    catch(e){ s.hata = 'Bitrix\'e ulaşılamadı: ' + e.message; s.sec = s.sec || 'yeni'; }
+    s.yuk = false; if(acik()) ciz();
+  };
+  const gonder = async () => {
+    if(s.git) return; oku(); s.hata = !s.model ? 'Satılan modeli seç.' : s.sec === 'yeni' && !s.kaynak ? 'Nereden geldiğini seç.' : ''; if(s.hata){ ciz(); return; }
+    s.git = true; ciz();
+    const mAd = s.model === 'yok' ? '' : (BX_MODEL.find(m => m[0] === s.model) || [])[1], yeni = s.sec === 'yeni', mk = s.model === 'yok' ? {} : {[BXF.model]: s.model, [BXF.talep]: mAd};
+    const alan = yeni ? {TITLE: v.ad + (mAd ? ' - ' + mAd : ''), STAGE_ID: 'WON', SOURCE_ID: s.kaynak, ...mk, [BXF.hizmet]: '740', [BXF.lok]: '3310'} : mk;
+    const not = ['🏁 Satış tamamlandı (Bayi Paneli)', v.yetkili && 'Yetkili: ' + v.yetkili, (v.model || mAd) && 'Motor: ' + (v.model || mAd), v.renk && 'Renk: ' + v.renk, v.sase && 'Şasi: ' + v.sase, v.email && 'E-posta: ' + v.email, v.adres && 'Adres: ' + [v.adres, [v.ilce, v.il].filter(Boolean).join(' / ')].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+    let j; try{ j = await bxFn({islem: 'satis', deal: yeni ? 0 : +s.sec, musteri: {ad: v.ad, tel: v.tel, email: v.email, adres: v.adres, ilce: v.ilce, il: v.il}, alan, not}); }
+    catch(e){ s.git = false; s.hata = ''; await ara(); s.hata = 'Gönderilemedi: ' + e.message + '. Yukarıda satışın Bitrix\'e düşüp düşmediğine bak, sonra tekrar dene.'; if(acik()) ciz(); return; }
+    const b = stBiten(), sinir = Date.now() - 60 * 864e5; for(const k in b) if(b[k].t < sinir) delete b[k]; b[v.anahtar] = {deal: j.deal, link: j.link, t: Date.now()}; if(v.form) b[v.form.id] = b[v.anahtar]; lsSet(ST_KEY, JSON.stringify(b));
+    bxVeri.benim = null; const uy = (j.uyari || []).slice();
+    if(v.model && s.model !== 'yok'){ const a = mdKimlik(v.model).a; if(!a || a === mdKimlik(mAd).a) szLearnPut(v.model, {bx: s.model}); }
+    if(!yeni) clRest('stok_sira?deal_id=eq.' + encodeURIComponent(String(j.deal)) + '&user_id=eq.' + clUid() + '&durum=eq.bekliyor', {method: 'PATCH', body: {durum: 'cikti', updated_at: new Date().toISOString()}, prefer: 'return=minimal'}).then(() => { bxSiraT = 0; }).catch(() => {});
+    if(v.form && s.form) try{ await clRest('satis_basvuru?id=eq.' + v.form.id, {method: 'PATCH', body: {durum: 'tamam', guncelleyen: clUid()}, prefer: 'return=minimal'}); v.form.durum = 'tamam'; v.form.tamam_zaman = new Date().toISOString(); seCount(); }catch(e){ uy.push('Müşteri formu kapatılamadı, Satış Evrakları\'ndan kapat'); }
+    if(!acik()) return; confetti();
+    sh.innerHTML = `<div id="st-kok"><h3>✅ Satış Bitrix'e işlendi</h3><div class="hint">${esc(v.ad)} · #${esc(String(j.deal))}${j.zaten ? ' (kart zaten Satış Tamamlandı durumundaydı)' : yeni ? ' yeni kart açıldı' : ' kartı kapandı'}${v.form && v.form.durum === 'tamam' ? ' · müşteri formu tamamlandı' : ''}</div>${uy.map(x => `<div class="aks-uyar">${esc(x)}</div>`).join('')}
+      <div class="sz-acts" style="margin-top:14px;"><a class="ht-btn" style="text-decoration:none;" href="${esc(j.link)}" target="_blank" rel="noopener">↗ Bitrix'te aç</a>${r ? '' : '<button type="button" class="primary-btn" id="st-yeni">Yeni satışa başla (hepsini temizle)</button>'}<button type="button" class="ht-btn" id="st-kapat">Kapat</button></div></div>`;
+    document.getElementById('st-kapat').addEventListener('click', kapat); const y = document.getElementById('st-yeni'); if(y) y.addEventListener('click', () => { closeSheet(); sfSifirla(); });
+  };
+  ciz(); document.getElementById('sheetBg').classList.add('open'); if(!eksik.length) await ara();
+}
+document.querySelectorAll('[data-st-ac]').forEach(b => b.addEventListener('click', () => stAc()));
 
 /* ============================================================
    ÖNİZLEME / YAZDIR (indirmeden)
@@ -8133,6 +8339,7 @@ function clApply(){
   renderSide();
   if((document.body.dataset.view || 'home') === 'home') renderHomeTiles();
   clStatus();
+  if(DERIN[location.hash]) setTimeout(() => derinAc(location.hash), 0);
 }
 async function clLogout(){
   const t = sbSess && sbSess.access_token;

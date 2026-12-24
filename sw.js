@@ -30,11 +30,13 @@ self.addEventListener('fetch', e => {
 // build67: bildirimler (Web Push). Panel kapalıyken de gelir; dokununca paneli açar.
 self.addEventListener('push', e => {
   let d = {}; try{ d = e.data ? e.data.json() : {}; }catch(_){ d = {title: 'Bayi Paneli', body: e.data ? e.data.text() : ''}; }
+  // build117: açık panel varsa rozet sayıları hemen yenilensin
+  e.waitUntil(self.clients.matchAll({type: 'window'}).then(l => l.forEach(k => k.postMessage({tip: 'bildirim', tag: d.tag || ''}))).catch(() => {}));
   e.waitUntil(self.registration.showNotification(d.title || 'Bayi Paneli', {body: d.body || '', tag: d.tag || undefined, renotify: true, requireInteraction: true,
     icon: 'icon-192.png', badge: 'icon-192.png', data: {url: d.url || './'}, vibrate: [200, 100, 200]}));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || './';
-  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => { const w = l.find(c => c.url.startsWith(self.registration.scope)); return w ? w.focus() : self.clients.openWindow(url); }));
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => { const w = l.find(c => c.url.startsWith(self.registration.scope)); if(!w) return self.clients.openWindow(url); w.postMessage({tip: 'ac', url}); return w.focus(); }));
 });

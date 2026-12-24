@@ -1406,7 +1406,7 @@ try{ (function(h, g){ var t = localStorage.getItem('bayi:tema'); if(t === 'light
     </div>
     <div class="section">
       <div class="se-sec" style="margin-top:0;display:flex;justify-content:space-between;align-items:center;">Hatırlatmalar <button type="button" class="ht-btn" id="yn-yeni">+ Yeni hatırlatma</button></div>
-      <div class="sub">Belirlenen saatte panele giriş yapmış ve bildirimi açık tüm cihazlara gider (telefon + bilgisayar). Panel kapalı olsa da gelir.</div>
+      <div class="sub">Belirlenen saatte panele giriş yapmış ve bildirimi açık tüm cihazlara gider (telefon + bilgisayar). Panel kapalı olsa da gelir.<br><b>Pazar günü ve 09:00–18:00 dışında hiçbir bildirim gitmez.</b> O arada gelen müşteri formları sıradaki iş günü 09:00'da haber verilir.</div>
       <div id="yn-list" style="margin-top:10px;"></div>
     </div>
     <div class="section">
@@ -2366,7 +2366,7 @@ const ynKisiAd = id => { const k = ynKisi.find(x => x.id === id); return k ? (k.
 function ynZaman(h){
   if(h.tur === 'tek') return '📅 ' + new Date(h.tarih).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}) + ' (tek sefer)';
   const s = (h.saat || '').slice(0, 5);
-  return h.tur === 'gunluk' ? '🔁 Her gün ' + s : '🔁 ' + h.gunler.slice().sort().map(g => YN_GUN[g - 1]).join(', ') + ' · ' + s;
+  return h.tur === 'gunluk' ? '🔁 Her gün ' + s + ' (pazar hariç)' : '🔁 ' + h.gunler.slice().sort().map(g => YN_GUN[g - 1]).join(', ') + ' · ' + s;
 }
 function ynCiz(){
   const box = document.getElementById('yn-list'); if(!box) return;
@@ -2376,16 +2376,16 @@ function ynCiz(){
 }
 function ynForm(h){
   const yeni = !h; h = h || {baslik: '', mesaj: '', tur: 'gunluk', saat: '16:30', gunler: [1, 2, 3, 4, 5, 6], tarih: null, alicilar: [], aktif: true};
-  const f = {...h, gunler: h.gunler.slice(), alicilar: h.alicilar.slice(), saat: (h.saat || '16:30').slice(0, 5)};
+  const f = {...h, gunler: h.gunler.filter(g => g !== 7), alicilar: h.alicilar.slice(), saat: (h.saat || '16:30').slice(0, 5)};
   const tl = h.tarih ? new Date(new Date(h.tarih).getTime() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : '';
   const sh = document.getElementById('sheet');
   const ciz = () => {
     sh.innerHTML = `<h3>${yeni ? 'Yeni hatırlatma' : 'Hatırlatmayı düzenle'}</h3>
       <div class="fl ts-req">Başlık</div><input class="field" id="yf-b" maxlength="80" value="${esc(f.baslik)}" placeholder="Örn. Showroom spot ışıklarını aç">
       <div class="fl">Mesaj</div><input class="field" id="yf-m" maxlength="300" value="${esc(f.mesaj)}" placeholder="İsteğe bağlı">
-      <div class="fl">Tekrar</div><div class="chips">${[['gunluk', 'Her gün'], ['haftalik', 'Seçili günler'], ['tek', 'Tek sefer']].map(([k, l]) => `<div class="chip${f.tur === k ? ' sel' : ''}" data-tur="${k}">${l}</div>`).join('')}</div>
+      <div class="fl">Tekrar</div><div class="chips">${[['gunluk', 'Her gün (pazar hariç)'], ['haftalik', 'Seçili günler'], ['tek', 'Tek sefer']].map(([k, l]) => `<div class="chip${f.tur === k ? ' sel' : ''}" data-tur="${k}">${l}</div>`).join('')}</div>
       ${f.tur === 'tek' ? `<div class="fl ts-req">Tarih ve saat</div><input class="field" id="yf-t" type="datetime-local" value="${f._tl !== undefined ? f._tl : tl}">`
-        : `<div class="fl ts-req">Saat</div><input class="field" id="yf-s" type="time" value="${f.saat}">${f.tur === 'haftalik' ? `<div class="fl ts-req">Günler</div><div class="chips">${YN_GUN.map((g, i) => `<div class="chip${f.gunler.includes(i + 1) ? ' sel' : ''}" data-gun="${i + 1}">${g}</div>`).join('')}</div>` : ''}`}
+        : `<div class="fl ts-req">Saat</div><input class="field" id="yf-s" type="time" value="${f.saat}">${f.tur === 'haftalik' ? `<div class="fl ts-req">Günler</div><div class="chips">${YN_GUN.slice(0, 6).map((g, i) => `<div class="chip${f.gunler.includes(i + 1) ? ' sel' : ''}" data-gun="${i + 1}">${g}</div>`).join('')}</div>` : ''}`}
       <div class="fl">Kime</div><div class="chips"><div class="chip${f.alicilar.length ? '' : ' sel'}" data-kim="">Herkes</div>${ynKisi.map(k => `<div class="chip${f.alicilar.includes(k.id) ? ' sel' : ''}" data-kim="${k.id}">${esc(k.full_name || k.email)}</div>`).join('')}</div>
       <label class="ts-kvkk"><input type="checkbox" id="yf-a" ${f.aktif ? 'checked' : ''}><span>Aktif</span></label>
       <div id="yf-err" class="ts-err hidden"></div>
@@ -2400,6 +2400,7 @@ function ynForm(h){
       if(f.tur === 'tek' && !(f._tl !== undefined ? f._tl : tl)) e.push('Tarih ve saat seçin');
       if(f.tur !== 'tek' && !/^\d\d:\d\d$/.test(f.saat)) e.push('Saat seçin');
       if(f.tur === 'haftalik' && !f.gunler.length) e.push('En az bir gün seçin');
+      const z = f.tur === 'tek' ? (f._tl !== undefined ? f._tl : tl) : '2026-12-28T' + f.saat; if(!e.length && f.aktif && !mesaide(new Date(z))) e.push('Pazar ve mesai dışında bildirim gitmez. 09:00–18:00 arası seçin');   // tekrar edende sadece saate bakılır (28.12.2026 pazartesi)
       if(e.length){ err.innerHTML = e.map(esc).join('<br>'); err.classList.remove('hidden'); return; }
       const t2 = f._tl !== undefined ? f._tl : tl;
       const row = {baslik: f.baslik.trim(), mesaj: f.mesaj.trim(), tur: f.tur, saat: f.tur === 'tek' ? null : f.saat, gunler: f.tur === 'haftalik' ? f.gunler.slice().sort() : [], tarih: f.tur === 'tek' ? new Date(t2).toISOString() : null, alicilar: f.alicilar, aktif: f.aktif, son_gonderim: null};
@@ -2748,7 +2749,7 @@ function itForm(r, ilk){
       ${f.tur === 'is' ? '' : `<label class="ts-kvkk"><input type="checkbox" id="if-s" ${f.stok ? 'checked' : ''}><span>Stoktan verildi (sipariş yok)</span></label>
       <div class="fl">İşçilik</div><div class="chips">${['yok', 'ucretsiz', 'ucretli'].map(k => `<div class="chip${f.iscilik === k ? ' sel' : ''}" data-isc="${k}">${IT_ISC[k]}</div>`).join('')}</div>`}
       <div class="fl">Not</div><textarea class="field" id="if-n" maxlength="1000" rows="3" placeholder="İsteğe bağlı">${esc(f.notu)}</textarea>
-      <div class="fl">⏰ Hatırlat <small style="font-weight:500;text-transform:none;">o tarihte bildirim gelir, işi bitirene ya da silene kadar her sabah 10:00'da tekrar eder</small></div>
+      <div class="fl">⏰ Hatırlat <small style="font-weight:500;text-transform:none;">o tarihte bildirim gelir, iş bitene kadar her iş günü 10:00'da tekrar eder. Pazar ve 09–18 dışı seçilirse sıradaki iş günü 09:00'da gelir</small></div>
       <div class="chips" style="margin-bottom:8px;">${[['', 'Yok'], ['1', yarinAd()], ['3', '3 gün'], ['7', '1 hafta'], ['30', '1 ay']].map(([g, l]) => `<div class="chip${g === '' && !f.hy ? ' sel' : ''}" data-ih="${g}">${l}</div>`).join('')}</div>
       <input class="field" id="if-h" type="datetime-local" value="${esc(f.hy)}">
       <div id="if-err" class="ts-err hidden"></div>

@@ -1388,8 +1388,7 @@
       </div>
       <div class="section" data-st="4">
         <div class="section-title"><div class="stripe-dash"></div>Araç</div>
-        <div class="fl">Model kodu</div><input class="field sz-mono" id="sz-modelkod" spellcheck="false">
-        <div class="fl">Model adı</div><input class="field" id="sz-model"><img class="sz-crop sm" id="sz-crop-model" alt="">
+        <div class="fl">Model adı</div><input class="field" id="sz-model" list="sz-modeller" autocomplete="off"><datalist id="sz-modeller"></datalist><img class="sz-crop sm" id="sz-crop-model" alt="">
         <div id="sz-modelHint"></div>
         <div class="fl">Renk (Dış renk adı)</div><input class="field" id="sz-renk"><img class="sz-crop sm" id="sz-crop-renk" alt="">
       </div>
@@ -4439,10 +4438,11 @@ function ysRender(){
   }));
   ysPreview();
 }
-['musteri', 'model', 'renk', 'aks', 'tes'].forEach(k => ysEl(k).addEventListener('input', e => { ysLoad(); ys[k] = e.target.value; ysSave(); if(k === 'tes') ysRender(); else ysPreview(); if((k === 'model' || k === 'renk') && ys._kod) szLearnShortSoon(); }));
+['musteri', 'model', 'renk', 'aks', 'tes'].forEach(k => ysEl(k).addEventListener('input', e => { ysLoad(); ys[k] = e.target.value; ysSave(); if(k === 'tes') ysRender(); else ysPreview();}));
+ysEl('share').addEventListener('click', e => { if(e.target.closest('button')) szLearnShort(); }, true);
 ysEl('sasi').addEventListener('input', e => { ysLoad(); e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); ys.sasi = e.target.value; ysSave(); ysPreview(); });
 ysEl('pdis').querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { ysLoad(); ys.pdi = c.dataset.p === '1'; ysSave(); ysRender(); }));
-ysEl('clear').addEventListener('click', e => arm(e.currentTarget, () => { ysLoad(); ys.musteri = ys.model = ys.sasi = ys.renk = ys.aks = ys.tes = ''; ys.pdi = false; delete ys._kod; delete ys._rk; ysSave(); ysRender(); }));
+ysEl('clear').addEventListener('click', e => arm(e.currentTarget, () => { ysLoad(); ys.musteri = ys.model = ys.sasi = ys.renk = ys.aks = ys.tes = ''; ys.pdi = false; delete ys._md; delete ys._ms; delete ys._rk; ysSave(); ysRender(); }));
 
 /* ============================================================
    TOOL 13: SATIŞ SÖZLEŞMESİ (Otosoft ekran görüntüsü → Word)
@@ -4485,20 +4485,105 @@ function szCanvas(img, sx, sy, sw, sh, scale, thr){
   g.putImageData(d, 0, 0);
   return c;
 }
+/* PİKSEL OKUYUCU: Otosoft yazısı sabit bir piksel yazı tipidir; Windows ölçeği (%125 vb.) onu büyütür. Büyütme geri alınır,
+   harfler kalıpla birebir karşılaştırılır. Tek piksel bile tutmazsa tahmin yapılmaz, null döner (Tesseract devreye girer). */
+const OY_KALIP = '(106b46bs )106bs6b4 ,1035s1kw -10074074 .111kw /102dc0lc05c01k 0101kg1l41l41l41kg 11200g00g35k 2102ds1zc1s81oo1o0 3100sw1l41oo1oo1gw 4100lc0jk0fk35k0e8 5100zc1mw1mw1mw1hk 6101kg1oo1oo1oo1e8 7100082rs0aw02w00o 8101gw1oo1oo1oo1gw 9100vk1oo1oo1oo1kg @000qo2eo1lc3go3m03m03ig3kg0fk0qo A002dc0ow0gw0ew0gw0ow2dc B1135k1oo1oo1oo1gw C101kg1l41l41l41l40sw D1135k1l41l41l40sw0rk E1135k1oo1oo1oo1l4 F1035k03s03s03s008 G111kg1l41l41oo0w832o H1135k03k03k03k03k35k I1135k J1116o1kw1kw1kw1ko K1035k05c0800eo0so1kw L1035k1kw1kw1kw1kw M1135k02o0ao16o0ao02o35k N1135k01c05c07416o35k O111kg1l41l41l41l41kg P1035k03s03s03s03s034 R1135k03s03s03s03s31s S110vk1oo1oo1oo1e8 T1100800835k008008 U111ko1kw1kw1kw1kw1ko V0000o0680lc2dc0lc06800o W0000o0680lc2dc0lc0680lc2dc0lc06800o X002e00f408w03k08w0f42e0 Y0000o00w01s32801s00w00o Z002dk1zc1s81oo1mw1m01lk _006bk6bk6bk6bk6bk6bk a1016o1ts1ts1ts328 b1035k1mo1mo1mo1hc c101hc1mo1mo1mo0w0 d101hc1mo1mo1mo35k e101hc1ts1ts1ts134 g107sw7y87y87y869s h1035k03k01s01s328 i10348 k1035k0740hs0u81kw l1035k m1034001s01s32801s01s328 n1034003k01s01s328 o101hc1mo1mo1mo1hc p10clc1mo1mo1mo1hc r1034001s s100w01ts20w0w0 t101kg1mo u101j41kw1kw0sg340 v1005c0lc2dc0lc05c y106bk7285j40sg0qo z102f420w1ts1q8 Ç101kg1l47wob2g1l40sw Ö111kg1l61l41l41l61kg Ü111ko1ky1kw1kw1ky1ko ç101hc7y8b401mo0w0 Ğ111kg1l61l81os0wc32q İ1135m ı10340 Ş110vk808b601oo1e8 ş100w085cbi80w0';   // harf, sol boşluk, sağ boşluk, sütunlar (15 bit, 36'lık)
+const OY_OLCEK = [1.25, 1, 1.5, 1.75, 2];
+let oyHarf = null;
+function oyKalip(){
+  if(!oyHarf) oyHarf = OY_KALIP.split(' ').map(s => { const c = [...s], h = {c: c[0], l: +c[1], r: +c[2], s: []}; for(let i = 3; i < s.length; i += 3) h.s.push(parseInt(s.substr(i, 3), 36)); return h; });
+  return oyHarf;
+}
+// büyütülmüş satırı (n piksel) küçük hâline (m piksel) geri çevir: en küçük kareler, üçlü köşegen
+function oyGeri(a, bas, adim, n, m, S, d, out, obas, oadim){
+  const D = new Float64Array(m).fill(1e-6), E = new Float64Array(m), R = new Float64Array(m); let k = 0;
+  for(let i = 0; i < n; i++){ const u = i / S + d, j = Math.floor(u + 1e-9), f = Math.max(0, u - j), v = a[bas + i * adim]; D[j] += (1 - f) * (1 - f); R[j] += (1 - f) * v; if(f > 1e-9){ D[j + 1] += f * f; E[j] += f * (1 - f); R[j + 1] += f * v; } k += v * v; }
+  for(let j = 0; j < m; j++) if(D[j] < .2) D[j] += 9;   // kenarda neredeyse görünmeyen piksel: boş say
+  for(let j = 1; j < m; j++){ const w = E[j - 1] / D[j - 1]; D[j] -= w * E[j - 1]; R[j] -= w * R[j - 1]; }
+  let art = k;   // kalan hata = |a|² - Σ R²/D
+  for(let j = 0; j < m; j++) art -= R[j] * R[j] / D[j];
+  if(out){ let x = 0; for(let j = m - 1; j >= 0; j--){ x = (R[j] - E[j] * x) / D[j]; out[obas + j * oadim] = x; } }
+  return Math.max(0, art);
+}
+function oyCoz(a, w, h, S){
+  const faz = S === 1 ? [0] : Array.from({length: 20}, (_, i) => i / 20), mw = Math.ceil(w / S) + 2, mh = Math.ceil(h / S) + 2;
+  const enIyi = f => faz.map(d => [f(d), d]).sort((p, q) => p[0] - q[0]).slice(0, S === 1 ? 1 : 5).map(x => x[1]);
+  const dx = enIyi(d => { let t = 0; for(let y = 0; y < h; y++) t += oyGeri(a, y * w, 1, w, mw, S, d); return t; });
+  const dy = enIyi(d => { let t = 0; for(let x = 0; x < w; x++) t += oyGeri(a, x, w, h, mh, S, d); return t; });
+  let iyi = null;
+  for(const X of dx) for(const Y of dy){
+    const o = new Float64Array(mw * h), b = new Float64Array(mw * mh);
+    for(let y = 0; y < h; y++) oyGeri(a, y * w, 1, w, mw, S, X, o, y * mw, 1);
+    for(let x = 0; x < mw; x++) oyGeri(o, x, mw, h, mh, S, Y, b, x, mw);
+    let e = 0; const B = new Uint8Array(mw * mh); for(let i = 0; i < b.length; i++){ B[i] = b[i] > .5 ? 1 : 0; }
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){   // ikili resmi yeniden büyüt, asıl görüntüyle karşılaştır
+      const u = x / S + X, v = y / S + Y, i = Math.floor(u + 1e-9), j = Math.floor(v + 1e-9), f = Math.max(0, u - i), g = Math.max(0, v - j), q = (yy, xx) => xx < mw && yy < mh ? B[yy * mw + xx] : 0;
+      const t = (1 - g) * ((1 - f) * q(j, i) + f * q(j, i + 1)) + g * ((1 - f) * q(j + 1, i) + f * q(j + 1, i + 1)) - a[y * w + x]; e += t * t;
+    }
+    e = Math.sqrt(e / (w * h));
+    if(!iyi || e < iyi.e) iyi = {e, B, w: mw, h: mh, S, X, Y};
+  }
+  return iyi;
+}
+// ikili resim → yazı: sütunlar soldan sağa harf kalıplarıyla birebir kaplanır
+function oyYaz(B, w, h){
+  const K = oyKalip(), sat = []; for(let y = 0; y < h; y++){ let t = 0; for(let x = 0; x < w; x++) t += B[y * w + x]; sat.push(t); }
+  const ust = []; for(let y = 0; y + 9 <= h; y++) ust.push([sat.slice(y, y + 9).reduce((p, q) => p + q, 0), y]);
+  ust.sort((p, q) => q[0] - p[0]);
+  for(const [, y0] of ust.slice(0, 3)){
+    const s = []; for(let x = 0; x < w; x++){ let v = 0; for(let r = 0; r < 15; r++){ const y = y0 - 3 + r; if(y >= 0 && y < h && B[y * w + x]) v |= 1 << r; } s.push(v); }
+    while(s.length && !s[s.length - 1]) s.pop();
+    const n = s.length, son = new Array(n + 1).fill(null);   // son[i]: i sütunundan sona kadar en az harfli çözüm
+    son[n] = {k: 0};
+    for(let i = n - 1; i >= 0; i--){
+      if(!s[i]){ son[i] = son[i + 1] && {k: son[i + 1].k, bos: 1, sn: i + 1}; continue; }
+      for(const g of K){ const L = g.s.length; if(i + L > n || !son[i + L]) continue; let ok = true; for(let j = 0; j < L; j++) if(s[i + j] !== g.s[j]){ ok = false; break; } if(ok && (!son[i] || son[i + L].k + 1 < son[i].k)) son[i] = {k: son[i + L].k + 1, g, sn: i + L}; }
+    }
+    if(!n || !son[0]) continue;
+    let t = '', once = null, bit = 0;
+    for(let i = 0; i < n; i = son[i].sn){ const g = son[i].g; if(!g) continue; const bosluk = once ? Math.round((i - bit - once.r - g.l) / 3) : 0; t += (bosluk > 0 ? ' ' : '') + g.c; once = g; bit = i + g.s.length; }
+    return t.replace(/([a-zçğıöşü])I/g, '$1l');   // büyük I ile küçük l aynı çizilir
+  }
+  return null;
+}
+// gri görüntüde (G: 0-255, W×H) verilen kutunun çevresindeki alanı bul ve oku
+function oyOku(G, W, H, kx0, ky0, kx1, ky1, sagSinir){
+  kx0 = Math.max(0, Math.round(kx0)); kx1 = Math.min(W, Math.round(kx1)); ky0 = Math.max(0, Math.round(ky0)); ky1 = Math.min(H, Math.round(ky1));
+  const say = new Uint32Array(256); for(let y = ky0; y < ky1; y++) for(let x = kx0; x < kx1; x++) say[G[y * W + x]]++;
+  let zemin = 255; for(let i = 0; i < 256; i++) if(say[i] > say[zemin]) zemin = i;
+  if(zemin < 160) return null;
+  const koyu = (x, y) => zemin - G[y * W + x] > zemin * .08, disi = (x, y) => Math.abs(zemin - G[y * W + x]) > 5;   // kutunun içi tek renktir, dışı ve kenarı farklıdır
+  const satirDolu = y => { let t = 0; for(let x = kx0; x < kx1; x++) if(disi(x, y)) t++; return t >= (kx1 - kx0) * .98; };
+  const orta = Math.round((ky0 + ky1) / 2); let y0 = orta, y1 = orta;
+  while(y0 > 0 && y0 > ky0 - 5 && !satirDolu(y0 - 1)) y0--;
+  while(y1 < H - 1 && y1 < ky1 + 5 && !satirDolu(y1)) y1++;
+  const dolu = x => { let t = 0, d = 0; for(let y = y0; y < y1; y++){ if(koyu(x, y)) t++; if(disi(x, y)) d++; } return d >= (y1 - y0) * .95 ? -1 : t; }, sinir = Math.min(W, sagSinir || W);
+  let x0 = kx0, x1 = kx1, bos = 0;
+  for(let x = kx0; x >= 0 && bos < 18; x--){ const d = dolu(x); if(d < 0) break; if(d){ x0 = x; bos = 0; } else bos++; }
+  bos = 0; for(let x = kx1 - 1; x < sinir && bos < 18; x++){ const d = dolu(x); if(d < 0) break; if(d){ x1 = x + 1; bos = 0; } else bos++; }
+  x0 = Math.max(0, x0 - 2); x1 = Math.min(sinir, x1 + 2);
+  const w = x1 - x0, h = y1 - y0; if(w < 4 || h < 9 || w > 900) return null;
+  const a = new Float64Array(w * h); let enk = 255;
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const g = G[(y0 + y) * W + x0 + x]; if(g < enk) enk = g; }
+  if(zemin - enk < 100) return null;
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++) a[y * w + x] = Math.max(0, Math.min(1, (zemin - G[(y0 + y) * W + x0 + x]) / (zemin - enk)));
+  for(const S of OY_OLCEK){ const o = oyCoz(a, w, h, S); if(o.e > .05) continue; const r = oyYaz(o.B, o.w, o.h); if(r) return {t: r, x0, y0, x1, y1}; }
+  return null;
+}
 const SZ_LABELS = [
   ['ad', 'adunvan'], ['adres', 'adres'], ['il', 'ilisemt'], ['gsm', 'gsm1'], ['email', 'email'],
-  ['kimlik', 'kimlikno'], ['modelkod', 'modelkod'], ['model', 'modelad'], ['renk', 'disrenkadi'], ['sase', 'saseno']
+  ['kimlik', 'kimlikno'], ['model', 'modelad'], ['renk', 'disrenkadi'], ['sase', 'saseno']
 ];
 const SZ_UP = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZXWQ', SZ_DIG = '0123456789';
 const SZ_WL = {
   sase: 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789', gsm: SZ_DIG + '() ', kimlik: SZ_DIG,
-  email: 'abcdefghijklmnopqrstuvwxyz0123456789@._-', modelkod: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
+  email: 'abcdefghijklmnopqrstuvwxyz0123456789@._-',
   model: SZ_UP + SZ_DIG + ' -/.', renk: SZ_UP + ' -/.', ad: SZ_UP + ' .', adres: SZ_UP + SZ_DIG + ' -./,:', il: SZ_UP + ' ', semt: SZ_UP + ' .'
 };
 /* alan başına okuma ayarları: [dil, büyütme, eşik]; birden fazlaysa çoğunluk oyu */
 const SZ_PLAN = {
   ad: [['tur', 3, 150], ['tur', 3, 0], ['tur', 4, 150]], adres: [['tur', 3, 150], ['tur', 3, 0], ['tur', 4, 150]], il: [['tur', 3, 150], ['tur', 3, 0]], semt: [['tur', 3, 150], ['tur', 3, 0]], renk: [['tur', 3, 150], ['tur', 3, 0], ['tur', 4, 150]],
-  gsm: [['tur', 3, 150]], kimlik: [['tur', 3, 150]], modelkod: [['tur', 4, 150], ['tur', 3, 150], ['tur', 6, 150]],
+  gsm: [['tur', 3, 150]], kimlik: [['tur', 3, 150]],
   email: [['eng', 4, 150], ['eng', 4, 0], ['eng', 6, 0]], model: [['eng', 4, 150], ['tur', 6, 150], ['eng', 3, 0]],
   sase: [['eng', 4, 150], ['eng', 4, 0], ['eng', 3, 150], ['tur', 3, 150], ['eng', 6, 150]]
 };
@@ -4536,6 +4621,7 @@ async function szRead(img, onProg){
         const dist = szLev(acc, lab), lim = lab.length <= 5 ? 0 : 2;
         const nx = row[k + 1] && row[k + 1].t.trim();
         if(key === 'ad' && (nx === '2' || /2$/.test(row[k].t.trim()))) continue;   // "Ad / Ünvan 2" satırı değil
+        if(key === 'model' && szLev(acc, 'modelkod') < dist) continue;   // "Model Kod" satırı değil
         if(dist <= lim && (!best || dist < best.dist || (dist === best.dist && a.cy < best.a.cy))) best = {a, end: row[k], dist, row, k};
       }
     });
@@ -4552,7 +4638,7 @@ async function szRead(img, onProg){
   };
   const boxOf = g => ({x0: Math.min(...g.map(x => x.x0)), x1: Math.max(...g.map(x => x.x1)), y0: Math.min(...g.map(x => x.y0)), y1: Math.max(...g.map(x => x.y1))});
   const out = {}, crops = {}, alts = {};
-  const keys = ['ad', 'adres', 'gsm', 'email', 'kimlik', 'modelkod', 'model', 'renk', 'sase'];
+  const keys = ['ad', 'adres', 'gsm', 'email', 'kimlik', 'model', 'renk', 'sase'];
   const todo = [];
   keys.forEach(k => { const g = groupsOf(k, 1.6); if(g.length) todo.push([k, g[0]]); });
   if(window.SZ_DEBUG) window.SZ_DEBUG.push(JSON.stringify(Object.fromEntries(Object.entries(found).map(([k, f]) => [k, f.row.map(x => x.t).join(' ') + ' | label:' + f.a.t + '..' + f.end.t])))) ;
@@ -4580,23 +4666,31 @@ async function szRead(img, onProg){
     }
     if(w.length) todo.push([k + '2', w]);
   });
+  const gri = (() => { const p = szCanvas(img, 0, 0, img.width, img.height, 1).getContext('2d').getImageData(0, 0, img.width, img.height).data, G = new Uint8Array(p.length / 4); for(let i = 0; i < G.length; i++) G[i] = p[i * 4]; return G; })();
+  const kesin = {};   // birebir okunan alanlar
   let done = 0;
   for(const [key, g] of todo){
     const tip = key.replace(/2$/, '');   // adres2, adres gibi okunur
     if(onProg) onProg('alanlar', done++ / todo.length);
-    const b = boxOf(g), pad = Math.max(3, lh * 0.35), padX = Math.max(5, lh * 0.8);
+    let b = boxOf(g); const pad = Math.max(3, lh * 0.35), padX = Math.max(5, lh * 0.8);
+    const px = oyOku(gri, img.width, img.height, b.x0, b.y0, b.x1, b.y1, sagSinir[key]);
+    if(px){   // ilk kaba okumayla hiç benzeşmiyorsa yanlış yer okunmuştur
+      const p = szNorm(px.t), q = szNorm(g.filter((x, i) => !g.slice(0, i).some(y => Math.min(x.x1, y.x1) - Math.max(x.x0, y.x0) > (x.x1 - x.x0) * 0.5)).map(x => x.t).join(''));   // üst üste iki kez okunan kelime sayılmaz
+      if(p.length >= q.length * 0.8 && szLev(p, q) <= Math.max(2, p.length * 0.5)) kesin[key] = tip === 'email' && /[a-z]/.test(px.t) ? px.t.replace(/I/g, 'l') : px.t;
+    }
+    if(kesin[key]) b = px;
     const sx = Math.max(0, b.x0 - padX), sy = Math.max(0, b.y0 - pad), sw = Math.min((sagSinir[key] || img.width) - sx, b.x1 - b.x0 + padX * 2), sh = Math.min(img.height - sy, b.y1 - b.y0 + pad * 2);
     crops[key] = szCanvas(img, sx, sy, sw, sh, 2).toDataURL('image/png');
-    const votes = [];
+    const votes = kesin[key] ? [kesin[key]] : [];
     const hk = 12 / Math.max(6, b.y1 - b.y0);   // yazı yüksekliğini standarda getir (farklı ekran ölçekleri)
-    for(const [l, sc0, th] of SZ_PLAN[tip]){
+    if(!votes.length) for(const [l, sc0, th] of SZ_PLAN[tip]){
       const sc = Math.max(1.5, Math.min(8, sc0 * hk)), w = await szWorker(l);
       await w.setParameters({tessedit_pageseg_mode: '7', tessedit_char_whitelist: SZ_WL[tip] || ''});
       const r = await w.recognize(szCanvas(img, sx, sy, sw, sh, sc, th));
       votes.push((r.data.text || '').replace(/\s+/g, ' ').trim());
     }
     alts[key] = votes;
-    out[key] = szVote(tip, votes);
+    out[key] = kesin[key] || szVote(tip, votes);
   }
   ['ad', 'adres'].forEach(k => { if(!out[k + '2']) return;
     out[k] = [out[k], out[k + '2']].filter(Boolean).join(' ');
@@ -4605,7 +4699,7 @@ async function szRead(img, onProg){
   });
   if(onProg) onProg('alanlar', 1);
   szFixPlace(out, words);
-  return {fields: szClean(out), crops, alts};
+  return {fields: szClean(out), crops, alts, kesin};
 }
 const SZ_ILCE = {"ADANA":["ALADAĞ","CEYHAN","ÇUKUROVA","FEKE","İMAMOĞLU","KARAİSALI","KARATAŞ","KOZAN","POZANTI","SAİMBEYLİ","SARIÇAM","SEYHAN","TUFANBEYLİ","YUMURTALIK","YÜREĞİR"],"ADIYAMAN":["BESNİ","ÇELİKHAN","GERGER","GÖLBAŞI","KAHTA","MERKEZ","SAMSAT","SİNCİK","TUT"],"AFYONKARAHİSAR":["BAŞMAKÇI","BAYAT","BOLVADİN","ÇAY","ÇOBANLAR","DAZKIRI","DİNAR","EMİRDAĞ","EVCİLER","HOCALAR","İHSANİYE","İSCEHİSAR","KIZILÖREN","MERKEZ","SANDIKLI","SİNANPAŞA","SULTANDAĞI","ŞUHUT"],"AĞRI":["DİYADİN","DOĞUBAYAZIT","ELEŞKİRT","HAMUR","MERKEZ","PATNOS","TAŞLIÇAY","TUTAK"],"AKSARAY":["AĞAÇÖREN","ESKİL","GÜLAĞAÇ","GÜZELYURT","MERKEZ","ORTAKÖY","SARIYAHŞİ","SULTANHANI"],"AMASYA":["GÖYNÜCEK","GÜMÜŞHACIKÖY","HAMAMÖZÜ","MERKEZ","MERZİFON","SULUOVA","TAŞOVA"],"ANKARA":["AKYURT","ALTINDAĞ","AYAŞ","BALA","BEYPAZARI","ÇAMLIDERE","ÇANKAYA","ÇUBUK","ELMADAĞ","ETİMESGUT","EVREN","GÖLBAŞI","GÜDÜL","HAYMANA","KAHRAMANKAZAN","KALECİK","KEÇİÖREN","KIZILCAHAMAM","MAMAK","NALLIHAN","POLATLI","PURSAKLAR","SİNCAN","ŞEREFLİKOÇHİSAR","YENİMAHALLE"],"ANTALYA":["AKSEKİ","AKSU","ALANYA","DEMRE","DÖŞEMEALTI","ELMALI","FİNİKE","GAZİPAŞA","GÜNDOĞMUŞ","İBRADI","KAŞ","KEMER","KEPEZ","KONYAALTI","KORKUTELİ","KUMLUCA","MANAVGAT","MURATPAŞA","SERİK"],"ARDAHAN":["ÇILDIR","DAMAL","GÖLE","HANAK","MERKEZ","POSOF"],"ARTVİN":["ARDANUÇ","ARHAVİ","BORÇKA","HOPA","KEMALPAŞA","MERKEZ","MURGUL","ŞAVŞAT","YUSUFELİ"],"AYDIN":["BOZDOĞAN","BUHARKENT","ÇİNE","DİDİM","EFELER","GERMENCİK","İNCİRLİOVA","KARACASU","KARPUZLU","KOÇARLI","KÖŞK","KUŞADASI","KUYUCAK","NAZİLLİ","SÖKE","SULTANHİSAR","YENİPAZAR"],"BALIKESİR":["ALTIEYLÜL","AYVALIK","BALYA","BANDIRMA","BİGADİÇ","BURHANİYE","DURSUNBEY","EDREMİT","ERDEK","GÖMEÇ","GÖNEN","HAVRAN","İVRİNDİ","KARESİ","KEPSUT","MANYAS","MARMARA","SAVAŞTEPE","SINDIRGI","SUSURLUK"],"BARTIN":["AMASRA","KURUCAŞİLE","MERKEZ","ULUS"],"BATMAN":["BEŞİRİ","GERCÜŞ","HASANKEYF","KOZLUK","MERKEZ","SASON"],"BAYBURT":["AYDINTEPE","DEMİRÖZÜ","MERKEZ"],"BİLECİK":["BOZÜYÜK","GÖLPAZARI","İNHİSAR","MERKEZ","OSMANELİ","PAZARYERİ","SÖĞÜT","YENİPAZAR"],"BİNGÖL":["ADAKLI","GENÇ","KARLIOVA","KİĞI","MERKEZ","SOLHAN","YAYLADERE","YEDİSU"],"BİTLİS":["ADİLCEVAZ","AHLAT","GÜROYMAK","HİZAN","MERKEZ","MUTKİ","TATVAN"],"BOLU":["DÖRTDİVAN","GEREDE","GÖYNÜK","KIBRISCIK","MENGEN","MERKEZ","MUDURNU","SEBEN","YENİÇAĞA"],"BURDUR":["AĞLASUN","ALTINYAYLA","BUCAK","ÇAVDIR","ÇELTİKÇİ","GÖLHİSAR","KARAMANLI","KEMER","MERKEZ","TEFENNİ","YEŞİLOVA"],"BURSA":["BÜYÜKORHAN","GEMLİK","GÜRSU","HARMANCIK","İNEGÖL","İZNİK","KARACABEY","KELES","KESTEL","MUDANYA","MUSTAFAKEMALPAŞA","NİLÜFER","ORHANELİ","ORHANGAZİ","OSMANGAZİ","YENİŞEHİR","YILDIRIM"],"ÇANAKKALE":["AYVACIK","BAYRAMİÇ","BİGA","BOZCAADA","ÇAN","ECEABAT","EZİNE","GELİBOLU","GÖKÇEADA","LAPSEKİ","MERKEZ","YENİCE"],"ÇANKIRI":["ATKARACALAR","BAYRAMÖREN","ÇERKEŞ","ELDİVAN","ILGAZ","KIZILIRMAK","KORGUN","KURŞUNLU","MERKEZ","ORTA","ŞABANÖZÜ","YAPRAKLI"],"ÇORUM":["ALACA","BAYAT","BOĞAZKALE","DODURGA","İSKİLİP","KARGI","LAÇİN","MECİTÖZÜ","MERKEZ","OĞUZLAR","ORTAKÖY","OSMANCIK","SUNGURLU","UĞURLUDAĞ"],"DENİZLİ":["ACIPAYAM","BABADAĞ","BAKLAN","BEKİLLİ","BEYAĞAÇ","BOZKURT","BULDAN","ÇAL","ÇAMELİ","ÇARDAK","ÇİVRİL","GÜNEY","HONAZ","KALE","MERKEZEFENDİ","PAMUKKALE","SARAYKÖY","SERİNHİSAR","TAVAS"],"DİYARBAKIR":["BAĞLAR","BİSMİL","ÇERMİK","ÇINAR","ÇÜNGÜŞ","DİCLE","EĞİL","ERGANİ","HANİ","HAZRO","KAYAPINAR","KOCAKÖY","KULP","LİCE","SİLVAN","SUR","YENİŞEHİR"],"DÜZCE":["AKÇAKOCA","CUMAYERİ","ÇİLİMLİ","GÖLYAKA","GÜMÜŞOVA","KAYNAŞLI","MERKEZ","YIĞILCA"],"EDİRNE":["ENEZ","HAVSA","İPSALA","KEŞAN","LALAPAŞA","MERİÇ","MERKEZ","SÜLOĞLU","UZUNKÖPRÜ"],"ELAZIĞ":["AĞIN","ALACAKAYA","ARICAK","BASKİL","KARAKOÇAN","KEBAN","KOVANCILAR","MADEN","MERKEZ","PALU","SİVRİCE"],"ERZİNCAN":["ÇAYIRLI","İLİÇ","KEMAH","KEMALİYE","MERKEZ","OTLUKBELİ","REFAHİYE","TERCAN","ÜZÜMLÜ"],"ERZURUM":["AŞKALE","AZİZİYE","ÇAT","HINIS","HORASAN","İSPİR","KARAÇOBAN","KARAYAZI","KÖPRÜKÖY","NARMAN","OLTU","OLUR","PALANDÖKEN","PASİNLER","PAZARYOLU","ŞENKAYA","TEKMAN","TORTUM","UZUNDERE","YAKUTİYE"],"ESKİŞEHİR":["ALPU","BEYLİKOVA","ÇİFTELER","GÜNYÜZÜ","HAN","İNÖNÜ","MAHMUDİYE","MİHALGAZİ","MİHALIÇÇIK","ODUNPAZARI","SARICAKAYA","SEYİTGAZİ","SİVRİHİSAR","TEPEBAŞI"],"GAZİANTEP":["ARABAN","İSLAHİYE","KARKAMIŞ","NİZİP","NURDAĞI","OĞUZELİ","ŞAHİNBEY","ŞEHİTKAMİL","YAVUZELİ"],"GİRESUN":["ALUCRA","BULANCAK","ÇAMOLUK","ÇANAKÇI","DERELİ","DOĞANKENT","ESPİYE","EYNESİL","GÖRELE","GÜCE","KEŞAP","MERKEZ","PİRAZİZ","ŞEBİNKARAHİSAR","TİREBOLU","YAĞLIDERE"],"GÜMÜŞHANE":["KELKİT","KÖSE","KÜRTÜN","MERKEZ","ŞİRAN","TORUL"],"HAKKARİ":["ÇUKURCA","DERECİK","MERKEZ","ŞEMDİNLİ","YÜKSEKOVA"],"HATAY":["ALTINÖZÜ","ANTAKYA","ARSUZ","BELEN","DEFNE","DÖRTYOL","ERZİN","HASSA","İSKENDERUN","KIRIKHAN","KUMLU","PAYAS","REYHANLI","SAMANDAĞ","YAYLADAĞI"],"IĞDIR":["ARALIK","KARAKOYUNLU","MERKEZ","TUZLUCA"],"ISPARTA":["AKSU","ATABEY","EĞİRDİR","GELENDOST","GÖNEN","KEÇİBORLU","MERKEZ","SENİRKENT","SÜTÇÜLER","ŞARKİKARAAĞAÇ","ULUBORLU","YALVAÇ","YENİŞARBADEMLİ"],"İSTANBUL":["ADALAR","ARNAVUTKÖY","ATAŞEHİR","AVCILAR","BAĞCILAR","BAHÇELİEVLER","BAKIRKÖY","BAŞAKŞEHİR","BAYRAMPAŞA","BEŞİKTAŞ","BEYKOZ","BEYLİKDÜZÜ","BEYOĞLU","BÜYÜKÇEKMECE","ÇATALCA","ÇEKMEKÖY","ESENLER","ESENYURT","EYÜPSULTAN","FATİH","GAZİOSMANPAŞA","GÜNGÖREN","KADIKÖY","KAĞITHANE","KARTAL","KÜÇÜKÇEKMECE","MALTEPE","PENDİK","SANCAKTEPE","SARIYER","SİLİVRİ","SULTANBEYLİ","SULTANGAZİ","ŞİLE","ŞİŞLİ","TUZLA","ÜMRANİYE","ÜSKÜDAR","ZEYTİNBURNU"],"İZMİR":["ALİAĞA","BALÇOVA","BAYINDIR","BAYRAKLI","BERGAMA","BEYDAĞ","BORNOVA","BUCA","ÇEŞME","ÇİĞLİ","DİKİLİ","FOÇA","GAZİEMİR","GÜZELBAHÇE","KARABAĞLAR","KARABURUN","KARŞIYAKA","KEMALPAŞA","KINIK","KİRAZ","KONAK","MENDERES","MENEMEN","NARLIDERE","ÖDEMİŞ","SEFERİHİSAR","SELÇUK","TİRE","TORBALI","URLA"],"KAHRAMANMARAŞ":["AFŞİN","ANDIRIN","ÇAĞLAYANCERİT","DULKADİROĞLU","EKİNÖZÜ","ELBİSTAN","GÖKSUN","NURHAK","ONİKİŞUBAT","PAZARCIK","TÜRKOĞLU"],"KARABÜK":["EFLANİ","ESKİPAZAR","MERKEZ","OVACIK","SAFRANBOLU","YENİCE"],"KARAMAN":["AYRANCI","BAŞYAYLA","ERMENEK","KAZIMKARABEKİR","MERKEZ","SARIVELİLER"],"KARS":["AKYAKA","ARPAÇAY","DİGOR","KAĞIZMAN","MERKEZ","SARIKAMIŞ","SELİM","SUSUZ"],"KASTAMONU":["ABANA","AĞLI","ARAÇ","AZDAVAY","BOZKURT","CİDE","ÇATALZEYTİN","DADAY","DEVREKANİ","DOĞANYURT","HANÖNÜ","İHSANGAZİ","İNEBOLU","KÜRE","MERKEZ","PINARBAŞI","SEYDİLER","ŞENPAZAR","TAŞKÖPRÜ","TOSYA"],"KAYSERİ":["AKKIŞLA","BÜNYAN","DEVELİ","FELAHİYE","HACILAR","İNCESU","KOCASİNAN","MELİKGAZİ","ÖZVATAN","PINARBAŞI","SARIOĞLAN","SARIZ","TALAS","TOMARZA","YAHYALI","YEŞİLHİSAR"],"KIRIKKALE":["BAHŞILI","BALIŞEYH","ÇELEBİ","DELİCE","KARAKEÇİLİ","KESKİN","MERKEZ","SULAKYURT","YAHŞİHAN"],"KIRKLARELİ":["BABAESKİ","DEMİRKÖY","KOFÇAZ","LÜLEBURGAZ","MERKEZ","PEHLİVANKÖY","PINARHİSAR","VİZE"],"KIRŞEHİR":["AKÇAKENT","AKPINAR","BOZTEPE","ÇİÇEKDAĞI","KAMAN","MERKEZ","MUCUR"],"KİLİS":["ELBEYLİ","MERKEZ","MUSABEYLİ","POLATELİ"],"KOCAELİ":["BAŞİSKELE","ÇAYIROVA","DARICA","DERİNCE","DİLOVASI","GEBZE","GÖLCÜK","İZMİT","KANDIRA","KARAMÜRSEL","KARTEPE","KÖRFEZ"],"KONYA":["AHIRLI","AKÖREN","AKŞEHİR","ALTINEKİN","BEYŞEHİR","BOZKIR","CİHANBEYLİ","ÇELTİK","ÇUMRA","DERBENT","DEREBUCAK","DOĞANHİSAR","EMİRGAZİ","EREĞLİ","GÜNEYSINIR","HADİM","HALKAPINAR","HÜYÜK","ILGIN","KADINHANI","KARAPINAR","KARATAY","KULU","MERAM","SARAYÖNÜ","SELÇUKLU","SEYDİŞEHİR","TAŞKENT","TUZLUKÇU","YALIHÜYÜK","YUNAK"],"KÜTAHYA":["ALTINTAŞ","ASLANAPA","ÇAVDARHİSAR","DOMANİÇ","DUMLUPINAR","EMET","GEDİZ","HİSARCIK","MERKEZ","PAZARLAR","SİMAV","ŞAPHANE","TAVŞANLI"],"MALATYA":["AKÇADAĞ","ARAPGİR","ARGUVAN","BATTALGAZİ","DARENDE","DOĞANŞEHİR","DOĞANYOL","HEKİMHAN","KALE","KULUNCAK","PÜTÜRGE","YAZIHAN","YEŞİLYURT"],"MANİSA":["AHMETLİ","AKHİSAR","ALAŞEHİR","DEMİRCİ","GÖLMARMARA","GÖRDES","KIRKAĞAÇ","KÖPRÜBAŞI","KULA","SALİHLİ","SARIGÖL","SARUHANLI","SELENDİ","SOMA","ŞEHZADELER","TURGUTLU","YUNUSEMRE"],"MARDİN":["ARTUKLU","DARGEÇİT","DERİK","KIZILTEPE","MAZIDAĞI","MİDYAT","NUSAYBİN","ÖMERLİ","SAVUR","YEŞİLLİ"],"MERSİN":["AKDENİZ","ANAMUR","AYDINCIK","BOZYAZI","ÇAMLIYAYLA","ERDEMLİ","GÜLNAR","MEZİTLİ","MUT","SİLİFKE","TARSUS","TOROSLAR","YENİŞEHİR"],"MUĞLA":["BODRUM","DALAMAN","DATÇA","FETHİYE","KAVAKLIDERE","KÖYCEĞİZ","MARMARİS","MENTEŞE","MİLAS","ORTACA","SEYDİKEMER","ULA","YATAĞAN"],"MUŞ":["BULANIK","HASKÖY","KORKUT","MALAZGİRT","MERKEZ","VARTO"],"NEVŞEHİR":["ACIGÖL","AVANOS","DERİNKUYU","GÜLŞEHİR","HACIBEKTAŞ","KOZAKLI","MERKEZ","ÜRGÜP"],"NİĞDE":["ALTUNHİSAR","BOR","ÇAMARDI","ÇİFTLİK","MERKEZ","ULUKIŞLA"],"ORDU":["AKKUŞ","ALTINORDU","AYBASTI","ÇAMAŞ","ÇATALPINAR","ÇAYBAŞI","FATSA","GÖLKÖY","GÜLYALI","GÜRGENTEPE","İKİZCE","KABADÜZ","KABATAŞ","KORGAN","KUMRU","MESUDİYE","PERŞEMBE","ULUBEY","ÜNYE"],"OSMANİYE":["BAHÇE","DÜZİÇİ","HASANBEYLİ","KADİRLİ","MERKEZ","SUMBAS","TOPRAKKALE"],"RİZE":["ARDEŞEN","ÇAMLIHEMŞİN","ÇAYELİ","DEREPAZARI","FINDIKLI","GÜNEYSU","HEMŞİN","İKİZDERE","İYİDERE","KALKANDERE","MERKEZ","PAZAR"],"SAKARYA":["ADAPAZARI","AKYAZI","ARİFİYE","ERENLER","FERİZLİ","GEYVE","HENDEK","KARAPÜRÇEK","KARASU","KAYNARCA","KOCAALİ","PAMUKOVA","SAPANCA","SERDİVAN","SÖĞÜTLÜ","TARAKLI"],"SAMSUN":["19 MAYIS","ALAÇAM","ASARCIK","ATAKUM","AYVACIK","BAFRA","CANİK","ÇARŞAMBA","HAVZA","İLKADIM","KAVAK","LADİK","SALIPAZARI","TEKKEKÖY","TERME","VEZİRKÖPRÜ","YAKAKENT"],"SİİRT":["BAYKAN","ERUH","KURTALAN","MERKEZ","PERVARİ","ŞİRVAN","TİLLO"],"SİNOP":["AYANCIK","BOYABAT","DİKMEN","DURAĞAN","ERFELEK","GERZE","MERKEZ","SARAYDÜZÜ","TÜRKELİ"],"SİVAS":["AKINCILAR","ALTINYAYLA","DİVRİĞİ","DOĞANŞAR","GEMEREK","GÖLOVA","GÜRÜN","HAFİK","İMRANLI","KANGAL","KOYULHİSAR","MERKEZ","SUŞEHRİ","ŞARKIŞLA","ULAŞ","YILDIZELİ","ZARA"],"ŞANLIURFA":["AKÇAKALE","BİRECİK","BOZOVA","CEYLANPINAR","EYYÜBİYE","HALFETİ","HALİLİYE","HARRAN","HİLVAN","KARAKÖPRÜ","SİVEREK","SURUÇ","VİRANŞEHİR"],"ŞIRNAK":["BEYTÜŞŞEBAP","CİZRE","GÜÇLÜKONAK","İDİL","MERKEZ","SİLOPİ","ULUDERE"],"TEKİRDAĞ":["ÇERKEZKÖY","ÇORLU","ERGENE","HAYRABOLU","KAPAKLI","MALKARA","MARMARAEREĞLİSİ","MURATLI","SARAY","SÜLEYMANPAŞA","ŞARKÖY"],"TOKAT":["ALMUS","ARTOVA","BAŞÇİFTLİK","ERBAA","MERKEZ","NİKSAR","PAZAR","REŞADİYE","SULUSARAY","TURHAL","YEŞİLYURT","ZİLE"],"TRABZON":["AKÇAABAT","ARAKLI","ARSİN","BEŞİKDÜZÜ","ÇARŞIBAŞI","ÇAYKARA","DERNEKPAZARI","DÜZKÖY","HAYRAT","KÖPRÜBAŞI","MAÇKA","OF","ORTAHİSAR","SÜRMENE","ŞALPAZARI","TONYA","VAKFIKEBİR","YOMRA"],"TUNCELİ":["ÇEMİŞGEZEK","HOZAT","MAZGİRT","MERKEZ","NAZIMİYE","OVACIK","PERTEK","PÜLÜMÜR"],"UŞAK":["BANAZ","EŞME","KARAHALLI","MERKEZ","SİVASLI","ULUBEY"],"VAN":["BAHÇESARAY","BAŞKALE","ÇALDIRAN","ÇATAK","EDREMİT","ERCİŞ","GEVAŞ","GÜRPINAR","İPEKYOLU","MURADİYE","ÖZALP","SARAY","TUŞBA"],"YALOVA":["ALTINOVA","ARMUTLU","ÇINARCIK","ÇİFTLİKKÖY","MERKEZ","TERMAL"],"YOZGAT":["AKDAĞMADENİ","AYDINCIK","BOĞAZLIYAN","ÇANDIR","ÇAYIRALAN","ÇEKEREK","KADIŞEHRİ","MERKEZ","SARAYKENT","SARIKAYA","SORGUN","ŞEFAATLİ","YENİFAKILI","YERKÖY"],"ZONGULDAK":["ALAPLI","ÇAYCUMA","DEVREK","EREĞLİ","GÖKÇEBEY","KİLİMLİ","KOZLU","MERKEZ"]};
 const SZ_IL_N = Object.keys(SZ_ILCE).map(k => [k, szNorm(k)]);
@@ -4657,7 +4751,6 @@ function szClean(o){
   r.gsm = d.length === 10 ? `(${d.slice(0, 3)})${d.slice(3, 6)} ${d.slice(6)}` : d.length === 11 && d[0] === '0' ? `(${d.slice(1, 4)})${d.slice(4, 7)} ${d.slice(7)}` : String(o.gsm || '').trim();
   r.email = szEmailFix(String(o.email || '').toLowerCase().replace(/\s/g, ''));
   r.kimlik = String(o.kimlik || '').replace(/\D/g, '');
-  r.modelkod = String(o.modelkod || '').toUpperCase().replace(/\s/g, '');
   r.model = up(o.model); r.renk = up(o.renk);
   r.sase = String(o.sase || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   return r;
@@ -4671,23 +4764,43 @@ const szEl = id => document.getElementById('sz-' + id);
 const szFmt = d => d ? String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear() : '';
 const szDayName = d => ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][d.getDay()];
 const szUp = t => String(t || '').toLocaleUpperCase('tr').replace(/\s+/g, ' ').trim();
-function szLearned(){ const a = cjson('bayi:ogren', []); return Array.isArray(a) ? a : []; }
-function szLearnGet(kod){ return kod ? szLearned().find(x => x.id === kod) : null; }
-function szLearnPut(kod, patch){
-  if(!kod) return;
-  const a = szLearned(), i = a.findIndex(x => x.id === kod);
-  const o = Object.assign(i >= 0 ? a[i] : {id: kod}, patch);
+/* Öğrenilenler model ADIYLA tutulur: {id: ad, model: ad, bas: şasinin ilk 8 hanesi, ham: [bu ada düzeltilen okumalar], kisa, krenk}.
+   Eski kayıtlar model koduyla tutuluyordu (id ≠ model): kod 1 harf yanlış okununca başka modele bağlandığı için kullanılmaz. */
+function szLearnAll(){ const a = cjson('bayi:ogren', []); return Array.isArray(a) ? a : []; }
+function szLearned(){ return szLearnAll().filter(x => x && x.model && x.id === x.model); }
+function szLearnGet(ad){ return ad ? szLearned().find(x => x.id === ad) : null; }
+function szLearnPut(ad, patch){
+  if(!ad) return;
+  const a = szLearnAll(), i = a.findIndex(x => x.id === ad);
+  const o = Object.assign(i >= 0 ? a[i] : {id: ad, model: ad}, patch);
   if(i >= 0) a[i] = o; else a.push(o);
   localStorage.setItem('bayi:ogren', JSON.stringify(a));
 }
-let szShortT = null;
-function szLearnShortSoon(){ clearTimeout(szShortT); szShortT = setTimeout(() => { ysLoad(); if(!ys._kod) return; const p = {}; if(ys.model.trim()) p.kisa = szUp(ys.model); if(ys.renk.trim()) p.krenk = {[ys._rk || '_']: szUp(ys.renk)}; const old = szLearnGet(ys._kod) || {}; if(p.krenk) p.krenk = Object.assign({}, old.krenk || {}, p.krenk); szLearnPut(ys._kod, p); }, 900); }
+// okunan model adı → kullanılacak ad. nasil: duzeltme | kesin | bilinen | benzer | yeni
+function szModelBul(okunan, kesin, renk){
+  const ham = szUp(okunan), L = szLearned(), n = szNorm(ham); if(!ham) return {model: '', nasil: ''};
+  const d = L.find(x => (x.ham || []).includes(ham)); if(d) return {model: d.model, nasil: 'duzeltme'};
+  if(kesin) return {model: ham, nasil: 'kesin'};
+  const ayni = L.find(x => szNorm(x.model) === n); if(ayni) return {model: ayni.model, nasil: 'bilinen'};
+  // tek harflik farklar başka model olabilir (MDNM6 / MDNM8): sadece rengi tutan TEK aday varsa öner, yine de sarı uyarı çıkar
+  const r = szNorm(renk), c = L.map(x => [szLev(szNorm(x.model), n), x]).filter(x => x[0] <= 3).sort((p, q) => p[0] - q[0]);
+  if(c.length && c[0][0] <= 2 && r && szNorm(c[0][1].model).endsWith(r) && (!c[1] || c[1][0] > c[0][0] + 1)) return {model: c[0][1].model, nasil: 'benzer'};
+  return {model: ham, nasil: 'yeni'};
+}
+// kısa ad, mesaj gerçekten gönderilirken öğrenilir ve hâlâ bu satışın mesajıysa (şasi aynıysa): elle yazılan başka satış karışmaz
+function szLearnShort(){
+  ysLoad(); const ad = ys._md; if(!ad || !ys.sasi || ys.sasi !== ys._ms) return;
+  const m = szUp(ys.model), r = szUp(ys.renk), old = szLearnGet(ad) || {}, p = {};
+  if(m && m !== (old.kisa || ad)) p.kisa = m;
+  if(r && ys._rk && r !== ((old.krenk || {})[ys._rk] || ys._rk)) p.krenk = Object.assign({}, old.krenk, {[ys._rk]: r});
+  if(Object.keys(p).length) szLearnPut(ad, p);
+}
 
 function szRender(){
   szEl('form').classList.toggle('hidden', !sz); szStepRender();
   if(!sz) { szEl('prog').classList.add('hidden'); szEl('err').classList.add('hidden'); return; }
   const f = sz.f;
-  ['ad', 'adres', 'semt', 'il', 'tel', 'email', 'modelkod', 'model', 'renk', 'sase'].forEach(k => { const el = szEl(k); if(document.activeElement !== el && el.value !== (f[k] || '')) el.value = f[k] || ''; });
+  ['ad', 'adres', 'semt', 'il', 'tel', 'email', 'model', 'renk', 'sase'].forEach(k => { const el = szEl(k); if(document.activeElement !== el && el.value !== (f[k] || '')) el.value = f[k] || ''; });
   ['sase', 'ad', 'adres', 'gsm', 'email', 'model', 'renk'].forEach(k => { const im = szEl('crop-' + k); if(im) im.src = sz.crops[k] || ''; if(im) im.classList.toggle('iki', !!sz.crops[k + '2']); });
   szEl('tarih').textContent = szFmt(sz.tarih) + ' · ' + szDayName(sz.tarih) + ' (ekran görüntüsünün yapıştırıldığı gün)';
   szEl('teslim').textContent = sz.teslim ? szFmt(sz.teslim) + ' · ' + szDayName(sz.teslim) : 'Seçilmedi';
@@ -4695,6 +4808,7 @@ function szRender(){
   szEl('today').classList.toggle('sel', !!sz.teslim && sz.teslim.getTime() === today.getTime());
   szEl('today').style.opacity = today.getDay() === 0 ? .45 : 1;
   szEl('adresFull').textContent = 'Sözleşmede: ' + (szAddress() || '—');
+  szEl('modeller').innerHTML = szLearned().map(x => x.model).sort().map(x => `<option value="${esc(x)}">`).join('');
   szCheckVin(); szCheckAll();
 }
 function szAddress(){ const f = sz.f, a = szUp(f.adres), se = szUp(f.semt), il = szUp(f.il); return [a, [se, il].filter(Boolean).join(' / ')].filter(Boolean).join(' '); }
@@ -4709,9 +4823,10 @@ function szCheckVin(){
   box.innerHTML = v ? v.split('').map((c, i) => `<span class="${i >= v.length - 4 ? 'l4' : ''} ${fixes.includes(i) ? 'fix' : ''}">${esc(c)}</span>`).join('') : '—';
   if(v.length !== 17) warn.push(['r', `Şasi ${v.length} karakter; 17 olmalı.`]);
   const bad = v.replace(/[^IOQ]/g, ''); if(bad) warn.push(['r', `Şasi numarasında ${[...new Set(bad)].join(', ')} harfi olamaz (rakam 1 / 0 olabilir).`]);
-  const L = szLearnGet(szUp(sz.f.modelkod));
-  if(L && L.prefix && v.length === 17){
-    if(v.slice(0, L.prefix.length) !== L.prefix) warn.push(['y', `Bu model için onaylanan şasiler "${L.prefix}…" ile başlıyordu. Okunan: "${v.slice(0, L.prefix.length)}…"`]);
+  const L = szLearnGet(szUp(sz.f.model)), birebir = sz.kesin && sz.kesin.sase === v;
+  if(birebir && v.length === 17) warn.push(['g', 'Şasi ekran görüntüsünden harfi harfine okundu.']);
+  else if(L && L.bas && v.length === 17){
+    if(v.slice(0, L.bas.length) !== L.bas) warn.push(['y', `Bu modelin önceki şasileri "${L.bas}…" ile başlıyordu. Okunan: "${v.slice(0, L.bas.length)}…"`]);
     else warn.push(['g', `Baş kısım bu modelin daha önce onaylanan şasileriyle aynı.`]);
   }
   if(fixes.length) warn.push(['y', `Sarı işaretli ${fixes.length} karakter, bu modelin önceki şasilerine göre düzeltildi. Ekran görüntüsüyle karşılaştır.`]);
@@ -4742,11 +4857,15 @@ function szCheckAll(){
   szEl('need').classList.toggle('hidden', !need.length);
   szEl('need').textContent = need.length ? 'Eksik: ' + need.join(', ') + '.' : '';
   szEl('dl').disabled = !!need.length; szEl('dl').style.opacity = need.length ? .5 : 1;
-  const L = szLearnGet(szUp(f.modelkod));
-  szEl('modelHint').innerHTML = !szUp(f.modelkod) ? '' : L && L.model ? (szUp(f.model) === L.model ? '<div class="sz-warn g">Model adı bu kod için kaydedilenle aynı.</div>' : `<div class="sz-warn y">Bu kod için kaydedilen model adı: ${esc(L.model)}</div>`) : '<div class="sz-warn y">Bu model kodu ilk kez görülüyor: model adını ekran görüntüsüyle karşılaştır. Sözleşmeyi indirince öğrenilir.</div>';
+  const ad = szUp(f.model), ok = sz.okunan || '', nasil = ad && ad === sz.model0 ? sz.nasil : '';
+  szEl('modelHint').innerHTML = !ad ? '' : nasil === 'kesin' ? '<div class="sz-warn g">Model adı ekran görüntüsünden harfi harfine okundu.</div>'
+    : nasil === 'duzeltme' ? `<div class="sz-warn g">Daha önce yaptığın düzeltme kullanıldı. Ekranda okunan: ${esc(ok)}</div>`
+    : nasil === 'bilinen' ? '<div class="sz-warn g">Bu ad kayıtlı bir modelle aynı. Yine de ekran görüntüsüne bir bak.</div>'
+    : nasil ? `<div class="sz-warn y">Model adı net okunamadı${nasil === 'benzer' ? ' (okunan: ' + esc(ok) + ')' : ''}. Ekran görüntüsüyle karşılaştır; düzeltirsen panel hatırlar.</div>`
+    : ok && ad !== ok ? '<div class="sz-warn g">Elle düzeltildi. Sözleşmeyi indirince hatırlanır, aynı yazı bir dahakine böyle gelir.</div>' : '';
   return !need.length;
 }
-['ad', 'adres', 'semt', 'il', 'tel', 'email', 'modelkod', 'model', 'renk', 'sase'].forEach(k => szEl(k).addEventListener('input', e => {
+['ad', 'adres', 'semt', 'il', 'tel', 'email', 'model', 'renk', 'sase'].forEach(k => szEl(k).addEventListener('input', e => {
   if(!sz) return;
   let v = e.target.value;
   if(k === 'sase'){ const p = e.target.selectionStart; v = v.toUpperCase().replace(/[^A-Z0-9]/g, ''); e.target.value = v; try{ e.target.setSelectionRange(p, p); }catch(_){} sz.fixed = []; szEl('vinOk').checked = false; }
@@ -4808,23 +4927,17 @@ async function szStart(im, url){
       else { bar.style.width = Math.max(3, p * 15) + '%'; }
     });
     const f = r.fields;
-    const out = {ad: f.ad, adres: f.adres, semt: f.semt, il: f.il, tel: f.gsm, email: f.email, modelkod: f.modelkod, model: f.model, renk: f.renk, sase: f.sase};
-    let fixed = [];
-    if(out.modelkod && !szLearnGet(out.modelkod)){   // okuma 1 karakter kaydıysa bilinen koda bağla
-      const near = szLearned().map(x => [x.id, szLev(x.id, out.modelkod)]).filter(x => x[1] <= 1).sort((a, b) => a[1] - b[1])[0];
-      if(near) out.modelkod = near[0];
-    }
-    const L = szLearnGet(out.modelkod);
-    if(L){
-      if(L.model) out.model = L.model;
-      if(L.prefix && out.sase.length === 17){
-        const a = out.sase.split('');
-        for(let i = 0; i < L.prefix.length; i++) if(a[i] !== L.prefix[i] && (SZ_LOOK[a[i]] === L.prefix[i] || (a[i] === 'D' && L.prefix[i] === '0'))){ a[i] = L.prefix[i]; fixed.push(i); }
-        out.sase = a.join('');
-      }
+    const out = {ad: f.ad, adres: f.adres, semt: f.semt, il: f.il, tel: f.gsm, email: f.email, model: f.model, renk: f.renk, sase: f.sase};
+    const mb = szModelBul(f.model, r.kesin.model, f.renk), fixed = [];
+    out.model = mb.model;
+    const L = mb.nasil === 'benzer' ? null : szLearnGet(out.model);
+    if(L && L.bas && out.sase.length === 17 && !r.kesin.sase){   // şasi birebir okunamadıysa: bu modelin bilinen baş kısmındaki benzer harf hataları
+      const a = out.sase.split('');
+      for(let i = 0; i < L.bas.length; i++) if(a[i] !== L.bas[i] && (SZ_LOOK[a[i]] === L.bas[i] || (a[i] === 'D' && L.bas[i] === '0'))){ a[i] = L.bas[i]; fixed.push(i); }
+      out.sase = a.join('');
     }
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    sz = {f: out, crops: r.crops, tarih, teslim: today.getDay() === 0 ? null : today, fixed, url, ocrSase: out.sase};
+    sz = {f: out, crops: r.crops, tarih, teslim: today.getDay() === 0 ? null : today, fixed, url, ocrSase: out.sase, kesin: r.kesin, okunan: szUp(f.model), model0: szUp(out.model), nasil: mb.nasil};
     szEl('vinOk').checked = false; szEl('sasePaste').value = '';
     if(!out.ad && !out.sase) throw new Error('Ekranda Otosoft sipariş formu bulunamadı. "Alınan Araç Siparişi Formu" penceresinin tamamını içeren bir görüntü yapıştır.');
     pr.classList.add('hidden');
@@ -4871,12 +4984,12 @@ szEl('dl').addEventListener('click', async () => {
 });
 function sfToYs(){
   if(!sz) return;
-  const f = sz.f, kod = szUp(f.modelkod), L = szLearnGet(kod) || {}, rk = szUp(f.renk);
+  const f = sz.f, ad = szUp(f.model), L = szLearnGet(ad) || {}, rk = szUp(f.renk);
   ysLoad();
-  ys.model = L.kisa || szUp(f.model);
+  ys.model = L.kisa || ad;
   ys.renk = (L.krenk && L.krenk[rk]) || rk;
   ys.sasi = szUp(f.sase).slice(-4);
-  ys.aks = ''; ys.tes = ''; ys.pdi = false; ys._kod = kod || ''; ys._rk = rk;
+  ys.aks = ''; ys.tes = ''; ys.pdi = false; ys._md = ad; ys._ms = ys.sasi; ys._rk = rk;
   ysSave();
   showToast(L.kisa ? 'Model ve renk kayıtlı kısa adlarla dolduruldu' : 'Model ve rengi kısaltırsan bir dahakine panel hatırlar', 3500);
 }
@@ -7535,7 +7648,7 @@ function sfToOd(){
   odEnsure(); if(!od.musteri) od.musteri = szUp(sz.f.ad);
   if(!od.model){   // sözleşmedeki modeli kampanya tablosundaki modelle eşleştir
     const n = x => String(x || '').toLocaleUpperCase('tr').replace(/YZF-?|\(.*?\)|[^A-Z0-9]/g, '');
-    const L = szLearnGet(szUp(sz.f.modelkod)) || {}, keys = [n(sz.f.model), n(L.kisa)].filter(Boolean);
+    const L = szLearnGet(szUp(sz.f.model)) || {}, keys = [n(sz.f.model), n(L.kisa)].filter(Boolean);
     const hit = odModels().filter(m => { const k = n(m.name); return k && keys.some(x => x === k); });
     if(hit.length === 1){ od.model = hit[0].name; if(hit[0].price) od.m.fiyat = hit[0].price; showToast('Model: ' + hit[0].name + (hit[0].price ? ' · liste fiyatı ' + odIn(hit[0].price) + ' ₺' : ''), 2800); }
   }
@@ -7578,7 +7691,7 @@ function sfGo(n){
 document.querySelectorAll('.sf-steps button, .sf-nav [data-g]').forEach(b => b.addEventListener('click', () => sfGo(+b.dataset.g)));
 document.getElementById('sf-reset').addEventListener('click', e => arm(e.currentTarget, () => {
   sz = null; szEl('sasePaste').value = ''; od = null; try{ odEnsure(); }catch(_){}
-  ysLoad(); Object.assign(ys, {musteri: '', _m: '', model: '', sasi: '', renk: '', aks: '', tes: '', pdi: false, _kod: '', _rk: ''}); ysSave();
+  ysLoad(); Object.assign(ys, {musteri: '', _m: '', model: '', sasi: '', renk: '', aks: '', tes: '', pdi: false, _md: '', _ms: '', _rk: ''}); ysSave();
   spSifirla();
   sfGo(1); showToast('Yeni satışa hazır', 2000);
 }, 'Hepsi temizlensin mi? Tekrar dokun'));
@@ -7687,8 +7800,11 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape' && !document.g
 
 /* sözleşme */
 function szCommit(){
-  const kod = szUp(sz.f.modelkod), v = szUp(sz.f.sase);
-  if(kod) szLearnPut(kod, {model: szUp(sz.f.model), prefix: v.slice(0, 13)});
+  const ad = szUp(sz.f.model), v = szUp(sz.f.sase), ok = sz.okunan; if(!ad) return;
+  if(ok) szLearned().filter(x => x.id !== ad && (x.ham || []).includes(ok)).forEach(x => szLearnPut(x.id, {ham: x.ham.filter(h => h !== ok)}));   // son karar geçerli
+  const p = {bas: v.slice(0, 8)}, ham = (szLearnGet(ad) || {}).ham || [];
+  if(ok && ok !== ad && !ham.includes(ok)) p.ham = ham.concat(ok).slice(-8);
+  szLearnPut(ad, p);
 }
 szEl('pv').addEventListener('click', async () => {
   if(!sz || !szCheckAll()) return;

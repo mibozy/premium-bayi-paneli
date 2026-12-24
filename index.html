@@ -1009,6 +1009,7 @@
   .kd path,.kd line{fill:none;stroke-linecap:round;} .kd-ray{stroke:rgba(255,255,255,.13);stroke-width:7;} .kd-gec{stroke:var(--gos);stroke-width:7;stroke-dasharray:100 200;stroke-dashoffset:100;transition:stroke-dashoffset .75s cubic-bezier(.3,.9,.4,1);}
   .kd-cz{stroke:rgba(255,255,255,.38);stroke-width:1.5;} .kd-nk{stroke:#121417;stroke-width:2;} .kd-nk.bx{fill:#6FB1EA;} .kd-nk.is{fill:#EBA834;} .kd-nk.kir{fill:#FF6166;}
   .kd-ibre{transform-origin:60px 58px;transition:transform .75s cubic-bezier(.3,1.25,.5,1);} .kd-ibre path{fill:#fff;} .kd-ibre.park{opacity:.28;}
+  .kd.kapali :is(.kd-ibre,.kd-gec){display:none;} .kd-kp{font-size:16px;font-weight:700;fill:rgba(255,255,255,.8);text-anchor:middle;}
   .kd-say{font-size:27px;font-weight:800;fill:#fff;text-anchor:middle;} .kd-yz{font-size:9.5px;font-weight:600;fill:rgba(255,255,255,.66);text-anchor:middle;} .kd-tm{stroke:var(--gos);stroke-width:3.4;}
   .tkv-oz{flex:1;min-width:0;} .tkv-oz > b{display:block;font-size:22px;font-weight:800;letter-spacing:-.4px;line-height:1.15;text-transform:capitalize;} .tkv-oz > span{display:block;font-size:13px;color:rgba(255,255,255,.72);margin-top:2px;}
   .tkv-sira{display:flex;align-items:center;gap:8px;width:100%;margin-top:9px;padding:8px 10px;border:0;border-radius:11px;background:rgba(255,255,255,.09);color:#fff;font:inherit;font-size:13px;font-weight:700;text-align:left;cursor:pointer;transition:background-color .15s;} .tkv-sira:active{background:rgba(255,255,255,.17);} @media (hover:hover){.tkv-sira:hover{background:rgba(255,255,255,.15);}}
@@ -1043,6 +1044,7 @@
   .tkv-dg .ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,transparent);} @media (hover:hover){.tkv-dg .ok:hover{background:var(--green);color:#fff;}}
   .tkv-sat.bitti{animation:tkBitti .42s ease-in forwards;} .tkv-sat.bitti .ok{background:var(--green);color:#fff;} .tkv-sat.bitti .tkv-yz b{text-decoration:line-through;}
   .tkv-simdi{display:flex;align-items:center;gap:8px;height:18px;font-size:12px;font-weight:700;color:var(--stripe);font-variant-numeric:tabular-nums;} .tkv-simdi::after{content:'';flex:1;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--dolgu),transparent);} .tkv-simdi span{width:42px;}
+  .tkv-kap{margin:auto;font-size:13px;font-weight:600;color:var(--steel-dim);}
   .tkv-bos{font-size:14px;color:var(--steel-dim);padding:16px 4px 12px;} .tkv-isk{height:46px;border-radius:14px;margin:8px 0;background:linear-gradient(100deg,var(--asphalt-2) 40%,color-mix(in srgb,var(--off-white) 9%,var(--asphalt-2)) 50%,var(--asphalt-2) 60%) 0 0/220% 100%;animation:tkIsk 1.2s linear infinite;}
   .tkv-acb{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;padding:11px 2px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer;} .tkv-acb i{margin-left:auto;font-style:normal;} .tkv-acb i .tk-ik{transition:transform .25s;} .tkv-acb.ac i .tk-ik{transform:rotate(180deg);} .tkv-acb span{color:var(--steel-dim);font-weight:600;}
   .tkv-son{display:flex;gap:8px;margin-top:8px;} .tkv-son button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:13px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background-color .15s;} .tkv-son button:active{background:var(--asphalt-2);} @media (hover:hover){.tkv-son button:hover{background:var(--asphalt-2);}} .tkv-son button .tk-ik{width:16px;height:16px;color:var(--stripe);}
@@ -2428,7 +2430,13 @@ let itList = [], itKisi = {}, itF = 'hepsi', itQ = '', itArsivAcik = false;
 const itAdimlar = r => r.tur === 'is' ? [] : IT_ADIM.filter(([k]) => !(r.stok && (k === 'siparis' || k === 'geldi')));
 const itBitti = r => { const a = itAdimlar(r); return a.length > 0 && a.every(([k]) => r.adim[k]); };
 const itYerel = v => { if(!v) return ''; const d = new Date(v); return isNaN(d) ? '' : new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
-const itGunSonra = g => { const d = new Date(); d.setDate(d.getDate() + g); d.setHours(10, 0, 0, 0); return d; };
+/* Mesai: hafta içi ve cumartesi 09-18, pazar kapalı (build120). Hazır tarih düğmeleri pazara denk gelirse pazartesiye kayar; elle yazılan tarihe karışılmaz */
+const MESAI = {bas: 9, son: 18, kapali: 0};
+const kapaliMi = d => d.getDay() === MESAI.kapali;
+const acikGun = d => { if(kapaliMi(d)) d.setDate(d.getDate() + 1); return d; };
+const mesaide = d => { const h = d.getHours() + d.getMinutes() / 60; return !kapaliMi(d) && h >= MESAI.bas && h <= MESAI.son; };
+const yarinAd = () => { const d = new Date(); d.setDate(d.getDate() + 1); return kapaliMi(d) ? 'Pazartesi' : 'Yarın'; };
+const itGunSonra = g => { const d = new Date(); d.setDate(d.getDate() + g); d.setHours(10, 0, 0, 0); return g ? acikGun(d) : d; };
 const itGec = r => !r.arsiv && !!r.hatirlat && new Date(r.hatirlat) <= new Date();
 const itHatYaz = v => new Date(v).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
 function itGecSay(){ try{ return +(lsGet('it:gec') || 0) || 0; }catch(e){ return 0; } }
@@ -2468,13 +2476,13 @@ function tkvDizin(){   // bütün kayıtlar bir kez güne ayrılır; gün başı
 }
 const tkvGunAd = n => n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : n === -1 ? 'Dün' : tkvGY(tkvGun(n), {weekday: 'long'});
 const tkvKala = t => { const d = Math.round((t - Date.now()) / 6e4); return d < 1 ? 'şimdi' : d < 60 ? d + ' dk sonra' : d < 1440 ? Math.floor(d / 60) + ' sa' + (d % 60 && d < 300 ? ' ' + d % 60 + ' dk' : '') + ' sonra' : ''; };
-/* Günün göstergesi: 09–19 arası bir devir saati. İbre = şu an, noktalar = kayıtlar, ortadaki sayı = bekleyen */
+/* Günün göstergesi: mesai saatleri (09–18) arası bir devir saati, mesai dışı kayıt varsa genişler. İbre = şu an, noktalar = kayıtlar, ortadaki sayı = bekleyen */
 const KD_NK = (r, h) => { const t = h * Math.PI / 180; return (60 + r * Math.cos(t)).toFixed(2) + ' ' + (58 + r * Math.sin(t)).toFixed(2); };
 function tkvKadran(n, l){
-  const v = l.filter(o => tkvAyni(o.t, tkvGun(n))).map(o => [o.t.getHours() + o.t.getMinutes() / 60, o.gec ? 'kir' : o.tur]), a = Math.min(9, ...v.map(x => Math.floor(x[0]))), b = Math.max(19, ...v.map(x => Math.ceil(x[0] + .01))), aci = h => 150 + 240 * (h - a) / (b - a), yay = `M${KD_NK(44, 150)}A44 44 0 1 1 ${KD_NK(44, 390)}`;
+  const v = l.filter(o => tkvAyni(o.t, tkvGun(n))).map(o => [o.t.getHours() + o.t.getMinutes() / 60, o.gec ? 'kir' : o.tur]), a = Math.min(MESAI.bas, ...v.map(x => Math.floor(x[0]))), b = Math.max(MESAI.son, ...v.map(x => Math.ceil(x[0]))), kp = !l.length && kapaliMi(tkvGun(n)), aci = h => 150 + 240 * (h - a) / (b - a), yay = `M${KD_NK(44, 150)}A44 44 0 1 1 ${KD_NK(44, 390)}`;
   let cz = ''; for(let h = a; h <= b; h++) cz += `<line class="kd-cz" x1="${KD_NK(37, aci(h)).replace(' ', '" y1="')}" x2="${KD_NK(34, aci(h)).replace(' ', '" y2="')}"/>`;
-  return `<svg class="kd" viewBox="8 8 104 88" data-a="${a}" data-b="${b}" data-n="${n}" role="img" aria-label="${esc(tkvGunAd(n))}: ${l.length} kayıt"><path class="kd-ray" d="${yay}"/><path class="kd-gec" pathLength="100" d="${yay}"/>${cz}${v.map(([h, t]) => `<circle class="kd-nk ${t}" cx="${KD_NK(44, aci(h)).replace(' ', '" cy="')}" r="4.6"/>`).join('')}<g class="kd-ibre${n ? ' park' : ''}"><path d="M94 58L82 54.8V61.2Z" /></g>
-    ${l.length ? `<text class="kd-say" x="60" y="65">${l.length}</text><text class="kd-yz" x="60" y="78">bekliyor</text>` : '<path class="kd-tm" d="M50 59l7 7 14-15"/>'}<text class="kd-yz" x="22" y="93">${String(a).padStart(2, '0')}</text><text class="kd-yz" x="98" y="93">${b}</text></svg>`;
+  return `<svg class="kd${kp ? ' kapali' : ''}" viewBox="8 8 104 88" data-a="${a}" data-b="${b}" data-n="${kp ? -1 : n}" role="img" aria-label="${esc(tkvGunAd(n))}: ${kp ? 'kapalı' : l.length + ' kayıt'}"><path class="kd-ray" d="${yay}"/><path class="kd-gec" pathLength="100" d="${yay}"/>${cz}${v.map(([h, t]) => `<circle class="kd-nk ${t}" cx="${KD_NK(44, aci(h)).replace(' ', '" cy="')}" r="4.6"/>`).join('')}<g class="kd-ibre${n || kp ? ' park' : ''}"><path d="M94 58L82 54.8V61.2Z" /></g>
+    ${l.length ? `<text class="kd-say" x="60" y="65">${l.length}</text><text class="kd-yz" x="60" y="78">bekliyor</text>` : kp ? '<text class="kd-kp" x="60" y="64">Kapalı</text>' : '<path class="kd-tm" d="M50 59l7 7 14-15"/>'}<text class="kd-yz" x="22" y="93">${String(a).padStart(2, '0')}</text><text class="kd-yz" x="98" y="93">${b}</text></svg>`;
 }
 let tkvIbre = null, tkvTur = 0;   // ibrenin son yeri (yeniden çizilince oradan devam eder), açılış turunun bittiği an
 function tkvTik(){   // ibre, "x dk sonra" yazısı, şimdi çizgisi: kart yeniden çizilmeden güncellenir
@@ -2516,9 +2524,9 @@ async function tkvTarih(o, d){   // kaydın gününü / saatini değiştirir. Bi
   if(!await uygula(d.toISOString())) return false;
   geriAl(`${tkvAd(o)}: ${tkvGY(d, {day: 'numeric', month: 'long', weekday: 'long'})} ${tkvSaatYaz(d)}`, () => uygula(eski || '')); return true;
 }
-function tkvGuneAt(o, n){   // sürükleyip bırakınca: saati korunur, tarihsizse 10:00
-  const d = tkvGun(n), t = o.t && !o.gec ? o.t : null; if(t && tkvAyni(t, d)) return; if(n < 0){ showToast('Geçmiş güne taşınamaz', 2200); return; }
-  d.setHours(t ? t.getHours() : 10, t ? t.getMinutes() : 0, 0, 0); if(d <= new Date()){ const s = new Date(); d.setHours(s.getHours() + 1, 0, 0, 0); if(!tkvAyni(d, tkvGun(n))){ showToast('Bugün için geç oldu, başka gün seç', 2500); return; } }
+function tkvGuneAt(o, n){   // sürükleyip bırakınca: saati korunur, tarihsizse 10:00. Pazara bırakılmaz (elle tarih yazılabilir)
+  const d = tkvGun(n), t = o.t && !o.gec ? o.t : null; if(t && tkvAyni(t, d)) return; if(n < 0){ showToast('Geçmiş güne taşınamaz', 2200); return; } if(kapaliMi(d)){ showToast('Pazar kapalıyız, başka gün seç', 2500); return; }
+  d.setHours(t ? t.getHours() : 10, t ? t.getMinutes() : 0, 0, 0); if(d <= new Date()){ const s = new Date(); d.setHours(Math.max(MESAI.bas, s.getHours() + 1), 0, 0, 0); if(!mesaide(d)){ showToast('Bugün için geç oldu, başka gün seç', 2500); return; } }
   tkvTarih(o, d);
 }
 function tkvBitir(no, el){ const o = tkvBul(no); if(!o) return; if(o.tur === 'bx') return bxTemasForm(o.x);   // Bitrix: ne konuşulduğu ve sonraki temas sorulur
@@ -2526,8 +2534,8 @@ function tkvBitir(no, el){ const o = tkvBul(no); if(!o) return; if(o.tur === 'bx
   setTimeout(async () => { const p = itYaz(o.r, {arsiv: true}); tkvCiz(); tkvEfekt('tkv-acil'); await p; tkvCiz(); if(o.r.arsiv) geriAl('Tamamlandı: ' + o.r.baslik, async () => { const q = itYaz(o.r, {arsiv: false}); tkvCiz(); await q; tkvCiz(); }); }, el && !tkvAz() ? 380 : 0); }
 function tkvErtele(no){   // saate ya da işe dokununca: ayrıntı + hızlı erteleme
   const o = tkvBul(no); if(!o) return; const sh = document.getElementById('sheet'), t = o.t, simdi = new Date(), sa = t && !o.gec ? [t.getHours(), t.getMinutes()] : [10, 0];
-  const g = n => { const d = tkvGun(n); d.setHours(sa[0], sa[1], 0, 0); return d; }, taban = t && !o.gec && t > simdi ? tkvOfs(t) : 0, pzt = tkvPzt(taban) + 7, bir = new Date(Math.ceil((Date.now() + 36e5) / 3e5) * 3e5);
-  const sec = [['1 saat sonra', bir], [taban ? '1 gün sonra' : 'Yarın', g(taban + 1)], ['Pazartesi', g(pzt)], ['1 hafta sonra', g(taban + 7)]].filter((x, i, l) => l.findIndex(y => +y[1] === +x[1]) === i);
+  const g = n => { const d = acikGun(tkvGun(n)); d.setHours(sa[0], sa[1], 0, 0); return d; }, taban = t && !o.gec && t > simdi ? tkvOfs(t) : 0, pzt = tkvPzt(taban) + 7, bir = new Date(Math.ceil((Date.now() + 36e5) / 3e5) * 3e5);
+  const sec = [...(mesaide(bir) ? [['1 saat sonra', bir]] : []), [kapaliMi(tkvGun(taban + 1)) ? 'Pazartesi' : taban ? '1 gün sonra' : 'Yarın', g(taban + 1)], ['Pazartesi', g(pzt)], ['1 hafta sonra', g(taban + 7)]].filter((x, i, l) => l.findIndex(y => +y[1] === +x[1]) === i);
   const r = o.r || {}, tel = o.tur === 'is' ? bxTelAl(r.tel) : bxTelAl(o.x.tel);
   sh.innerHTML = `<h3>${esc(tkvAd(o))}</h3><div class="hint">${esc(tkvAlti(o))}<br>${t ? (o.gec ? 'Gecikti: ' : 'Şu an: ') + esc(tkvGY(t, {day: 'numeric', month: 'long', weekday: 'long'}) + ' ' + tkvSaatYaz(t)) : 'Tarihsiz'}</div>${r.notu ? `<div class="aks-uyar" style="white-space:pre-wrap;">${esc(r.notu)}</div>` : ''}
     <div class="fl">${t ? 'Ertele' : 'Gün ver'}</div><div class="chips">${sec.map(([l, d]) => `<button type="button" class="chip" style="font-family:inherit;color:inherit;" data-er="${d.toISOString()}">${l} <small style="opacity:.7;">${esc(tkvGY(d, {day: 'numeric', month: 'short'}) + ' ' + tkvSaatYaz(d))}</small></button>`).join('')}</div>
@@ -2540,7 +2548,8 @@ function tkvErtele(no){   // saate ya da işe dokununca: ayrıntı + hızlı ert
   document.getElementById('sheetBg').classList.add('open');
 }
 function tkvAc(no){ const o = tkvBul(no); if(!o) return; if(o.tur === 'bx') bxDetay(o.x); else tkvErtele(no); }
-function tkvEkle(n){ const d = tkvGun(Math.max(n, 0)); d.setHours(n <= 0 ? Math.min(new Date().getHours() + 1, 23) : 10, 0, 0, 0); itForm(null, {tur: 'is', hatirlat: d.toISOString()}); }
+function tkvEkle(n){ let d = tkvGun(Math.max(n, 0)); d.setHours(n <= 0 ? Math.max(MESAI.bas, new Date().getHours() + 1) : 10, 0, 0, 0); if(n <= 0 && !mesaide(d)){ d = acikGun(tkvGun(1)); d.setHours(10, 0, 0, 0); }   // bugün kapandıysa sıradaki açık gün 10:00
+  itForm(null, {tur: 'is', hatirlat: d.toISOString()}); }
 function tkvGorunum(ay){ if(ay === tkvAy) return; tkvAy = ay; lsSet('tkv:ay', ay ? '1' : '0'); tkvGit(tkvSec); tkvEfekt('tkv-acil'); }
 function tkvDokun(e){
   const k = tkvEl(), b = e.target.closest('[data-tk]'); if(k._kaydi && Date.now() - k._kaydi < 350) return;
@@ -2591,8 +2600,8 @@ function tkvSurukleKur(k){   // fareyle: kaydı tut, başka güne bırak
   document.addEventListener('pointermove', e => { if(!s) return;
     if(!s.h){ if(Math.hypot(e.clientX - s.x, e.clientY - s.y) < 6) return; s.h = s.el.cloneNode(true); s.h.classList.add('tkv-hay'); s.h.style.width = s.w + 'px'; document.body.appendChild(s.h); s.el.classList.add('tkv-tasi'); document.body.classList.add('tkv-surukle'); }
     s.h.style.left = e.clientX - s.dx + 'px'; s.h.style.top = e.clientY - s.dy + 'px';
-    const u = document.elementFromPoint(e.clientX, e.clientY), t = u && u.closest('#takvim [data-kol]'), h = t && +t.dataset.kol >= 0 ? t : null; if(h !== s.hedef){ if(s.hedef) s.hedef.classList.remove('ustu'); s.hedef = h; if(h) h.classList.add('ustu'); } });
-  document.addEventListener('pointerup', () => { if(!s) return; const {h, hedef, no} = s; if(h){ k._kaydi = Date.now(); } birak(); if(h && hedef){ const o = tkvBul(no); if(o) tkvGuneAt(o, +hedef.dataset.kol); } });
+    const u = document.elementFromPoint(e.clientX, e.clientY), t = u && u.closest('#takvim [data-kol]'), h = t && +t.dataset.kol >= 0 && !kapaliMi(tkvGun(+t.dataset.kol)) ? t : null; if(h !== s.hedef){ if(s.hedef) s.hedef.classList.remove('ustu'); s.hedef = h; if(h) h.classList.add('ustu'); } });
+  document.addEventListener('pointerup', e => { if(!s) return; const {h, hedef, no, el} = s; if(h){ k._kaydi = Date.now(); } birak(); if(h && hedef){ const o = tkvBul(no); if(o) tkvGuneAt(o, +hedef.dataset.kol); } else if(h){ const u = document.elementFromPoint(e.clientX, e.clientY), t = u && u.closest('#takvim [data-kol]'); if(t && +t.dataset.kol >= 0 && !t.contains(el)) showToast('Pazar kapalıyız, başka gün seç', 2500); } });
   document.addEventListener('pointercancel', birak); document.addEventListener('keydown', e => { if(e.key === 'Escape' && s && s.h){ k._kaydi = Date.now(); birak(); } });
 }
 function tkvCiz(){
@@ -2608,7 +2617,7 @@ function tkvCiz(){
   const cizgi = '<div class="tkv-simdi"><span></span></div>', akis = (l, n, f) => { if(n !== 0 || !l.length) return l.map(f).join(''); const i = l.findIndex(o => !o.gec && o.t > simdi), j = i < 0 ? l.length : i; return l.slice(0, j).map(f).join('') + cizgi + l.slice(j).map(f).join(''); };
   // --- gösterge bandı ---
   const sirL = (tkvSec === 0 ? [...sec.filter(o => !o.gec && o.t > simdi), ...sec.filter(o => o.gec)] : sec).slice(0, pc ? 3 : 1);
-  const ust = `<div class="tkv-ust">${tkvKadran(tkvSec, sec)}<div class="tkv-oz"><b>${esc(tkvGunAd(tkvSec))}</b><span>${sec.length ? [nbx && nbx + ' arama', nis && nis + ' hatırlatma'].filter(Boolean).join(' · ') : yuk ? 'Yükleniyor' : tkvSec < 0 ? 'Kayıt yok' : 'Planlı iş yok'}</span>${sirL.length ? `<div class="tkv-siralar">${sirL.map(o => `<button type="button" class="tkv-sira${o.gec ? ' gec' : ''}" data-tk="ac" data-no="${tkvNo(o)}">${tkIk(tkvIkon(o))}<span>${o.gec ? 'Gecikti' : saat(o)} · ${esc(tkvAd(o))}${tkvSec === 0 && !o.gec ? `<small data-kala="${o.t.toISOString()}"></small>` : ''}</span></button>`).join('')}</div>` : ''}</div>
+  const ust = `<div class="tkv-ust">${tkvKadran(tkvSec, sec)}<div class="tkv-oz"><b>${esc(tkvGunAd(tkvSec))}</b><span>${sec.length ? [nbx && nbx + ' arama', nis && nis + ' hatırlatma'].filter(Boolean).join(' · ') : yuk ? 'Yükleniyor' : tkvSec < 0 ? 'Kayıt yok' : kapaliMi(gs) ? (tkvSec > 1 ? 'Kapalıyız' : 'Pazar, kapalıyız') : 'Planlı iş yok'}</span>${sirL.length ? `<div class="tkv-siralar">${sirL.map(o => `<button type="button" class="tkv-sira${o.gec ? ' gec' : ''}" data-tk="ac" data-no="${tkvNo(o)}">${tkIk(tkvIkon(o))}<span>${o.gec ? 'Gecikti' : saat(o)} · ${esc(tkvAd(o))}${tkvSec === 0 && !o.gec ? `<small data-kala="${o.t.toISOString()}"></small>` : ''}</span></button>`).join('')}</div>` : ''}</div>
       <div class="tkv-kont">${ek ? `<button type="button" class="${tkvEkip ? 'on' : ''}" data-tk="ekip" title="Ekibin İş Takibi kayıtlarını da göster" aria-label="Ekip" aria-pressed="${tkvEkip}">${tkIk('ekip')}<span class="yzi">Ekip</span></button>` : ''}<button type="button" class="tk-yen" data-tk="yenile" title="Şimdi eşitle" aria-label="Şimdi eşitle">${tkIk('yenile')}</button>${tam ? '' : `<button type="button" class="tk-kuc" data-tk="kucult" title="${kucuk ? 'Takvimi büyüt' : 'Takvimi küçült'}" aria-label="${kucuk ? 'Takvimi büyüt' : 'Takvimi küçült'}">${tkIk('alt')}</button>`}</div></div>`;
   // --- ızgara ---
   const hucre = (n, genis) => { const d = tkvGun(n), l = say(n), c = `tkv-g${n === tkvSec ? ' sec' : ''}${n === 0 ? ' bug' : ''}${n < 0 ? ' gecmis' : ''}${d.getDay() === 0 ? ' paz' : ''}`, ad = `aria-label="${tkvGY(d, {day: 'numeric', month: 'long', weekday: 'long'})}${l.length ? ', ' + l.length + ' kayıt' : ''}"`;
@@ -2619,12 +2628,12 @@ function tkvCiz(){
     ayAd = tkvGY(a, {month: 'long', year: 'numeric'}); if(!pc && i >= 0 && i < gs2) pil = {tip: 'ay' + tkvAyOfs, s: (i + bos) % 7, r: Math.floor((i + bos) / 7)};
     iz = `<div class="tkv-gad"${pc ? ' style="--bo:5px"' : ''}>${YN_GUN.map(x => `<span>${x}</span>`).join('')}</div><div class="tkv-ay${pc ? ' genis' : ''}">${pil ? '<i class="tkv-pil"></i>' : ''}${'<span></span>'.repeat(bos)}${[...Array(gs2)].map((_, j) => hucre(ilk + j, pc)).join('')}</div>`; }
   else { const a = tkvGun(bas), z = tkvGun(bas + 6); ayAd = tkvGY(tkvGun(bas + 3), {month: 'long', year: 'numeric'}); ayAlt = a.getMonth() === z.getMonth() ? `${a.getDate()}–${uz(z)}` : `${tkvGY(a, {day: 'numeric', month: 'short'})} – ${tkvGY(z, {day: 'numeric', month: 'short'})}`;
-    if(pano) iz = `<div class="tkv-pano" style="grid-template-columns:${gunler.map(n => `minmax(0,${n < 0 && !say(n).length ? .5 : 1}fr)`).join(' ')}">${gunler.map(n => { const d = tkvGun(n), l = say(n); return `<div class="tkv-kol${n === 0 ? ' bug' : ''}${n < 0 ? ' gecmis' : ''}${d.getDay() === 0 ? ' paz' : ''}${n === tkvSec ? ' sec' : ''}" data-kol="${n}"><button type="button" class="tkv-kolb" data-g="${n}" aria-label="${tkvGY(d, {day: 'numeric', month: 'long', weekday: 'long'})}, ${l.length} kayıt"><b>${d.getDate()}</b><small>${n === 0 ? 'Bugün' : tkvGY(d, {weekday: 'short'})}</small>${l.length ? `<i>${l.length}</i>` : ''}</button><div class="tkv-kolg">${akis(l, n, kart)}</div>${n >= 0 ? `<button type="button" class="tkv-kolek" data-tk="ekle" data-n="${n}" title="${esc(uz(d))} için hatırlatma ekle" aria-label="${esc(uz(d))} için hatırlatma ekle">${tkIk('arti')}</button>` : ''}</div>`; }).join('')}</div>`;
+    if(pano) iz = `<div class="tkv-pano" style="grid-template-columns:${gunler.map(n => `minmax(0,${(n < 0 || kapaliMi(tkvGun(n))) && !say(n).length ? .5 : 1}fr)`).join(' ')}">${gunler.map(n => { const d = tkvGun(n), l = say(n); return `<div class="tkv-kol${n === 0 ? ' bug' : ''}${n < 0 ? ' gecmis' : ''}${d.getDay() === 0 ? ' paz' : ''}${n === tkvSec ? ' sec' : ''}" data-kol="${n}"><button type="button" class="tkv-kolb" data-g="${n}" aria-label="${tkvGY(d, {day: 'numeric', month: 'long', weekday: 'long'})}, ${l.length} kayıt"><b>${d.getDate()}</b><small>${n === 0 ? 'Bugün' : tkvGY(d, {weekday: 'short'})}</small>${l.length ? `<i>${l.length}</i>` : ''}</button><div class="tkv-kolg">${!l.length && kapaliMi(d) ? '<div class="tkv-kap">Kapalı</div>' : akis(l, n, kart)}</div>${n >= 0 ? `<button type="button" class="tkv-kolek" data-tk="ekle" data-n="${n}" title="${esc(uz(d))} için hatırlatma ekle" aria-label="${esc(uz(d))} için hatırlatma ekle">${tkIk('arti')}</button>` : ''}</div>`; }).join('')}</div>`;
     else { pil = {tip: 'h' + tkvHafta, s: tkvSec - bas, r: 0}; iz = `<div class="tkv-gun"><i class="tkv-pil"></i>${gunler.map(n => hucre(n, false)).join('')}</div>`; } }
   const ozet = !pc && !tam && !kucuk, nav = ozet && tkvHafta === 0 ? '' : `<div class="tkv-nav"><button type="button" class="tkv-ok" data-tk="geri" aria-label="${ay ? 'Önceki ay' : 'Önceki hafta'}">${tkIk('sol')}</button>${pc ? `<button type="button" class="tkv-ok" data-tk="ileri" aria-label="${ay ? 'Sonraki ay' : 'Sonraki hafta'}">${tkIk('sag')}</button>` : ''}<div class="tkv-ayad"><b>${esc(ayAd)}</b>${ayAlt ? `<small>${esc(ayAlt)}</small>` : ''}</div><button type="button" class="tkv-bugun${tkvSec === 0 ? ' gizli' : ''}" data-tk="bugun">Bugün</button>${pc ? `<div class="tkv-seg" role="group"><button type="button" class="${ay ? '' : 'on'}" data-tk="hafta">Hafta</button><button type="button" class="${ay ? 'on' : ''}" data-tk="ay">Ay</button></div>` : `<button type="button" class="tkv-ok" data-tk="ileri" aria-label="${ay ? 'Sonraki ay' : 'Sonraki hafta'}">${tkIk('sag')}</button>`}</div>`;
   // --- günün listesi, sonraki günler, tarihsiz işler ---
   const acik = (itList || []).filter(r => tkvBenimMi(r) && !r.arsiv && !r.hatirlat).map(r => ({tur: 'is', r, t: null})), sinir = ozet ? 2 : 1e3, gor = sec.length > sinir ? sec.map((o, i) => [o.gec ? 0 : o.t > simdi || tkvSec ? 1 : 2, i, o]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, sinir).sort((a, b) => a[1] - b[1]).map(x => x[2]) : sec;
-  const bosY = yuk ? '<div class="tkv-isk"></div><div class="tkv-isk"></div>' : `<div class="tkv-bos">${tkvSec < 0 ? 'O gün için kayıt yok.' : 'Aranacak ya da hatırlatılacak bir şey yok.'}</div>`;
+  const bosY = yuk ? '<div class="tkv-isk"></div><div class="tkv-isk"></div>' : `<div class="tkv-bos">${tkvSec < 0 ? 'O gün için kayıt yok.' : kapaliMi(gs) ? 'Pazar günü kapalıyız.' : 'Aranacak ya da hatırlatılacak bir şey yok.'}</div>`;
   const acikB = acik.length ? `<button type="button" class="tkv-acb${tkvAcik ? ' ac' : ''}" data-tk="acik" aria-expanded="${tkvAcik}">Tarihsiz açık işler <span>${acik.length}</span><i>${tkIk('alt')}</i></button>${tkvAcik ? acik.map(satir).join('') : ''}` : '';
   let liste = '', sonra = '';
   if(pano) liste = acik.length ? `<div class="tkv-teps"><b>Tarihsiz işler</b>${acik.slice(0, 12).map(kart).join('')}<span>${acik.length > 12 ? '+' + (acik.length - 12) + ' iş daha İş Takibi\'nde. ' : ''}Bir güne sürükle, hatırlatması kurulsun.</span></div>` : '';
@@ -2718,7 +2727,7 @@ function itCiz(){
 function itErtele(r, g){   // gecikmişse bugünden, ileri tarihliyse kendi tarihinden g gün sonraya
   const h = r.hatirlat ? new Date(r.hatirlat) : null, y = h && h > new Date() ? new Date(h.getTime()) : itGunSonra(0);
   if(h && h > new Date()) y.setDate(y.getDate() + g); else { y.setDate(y.getDate() + g); y.setHours(10, 0, 0, 0); }
-  return itYaz(r, {hatirlat: y.toISOString(), hatirlat_son: null}, '⏰ ' + itHatYaz(y) + ' tarihine ertelendi'); }
+  acikGun(y); return itYaz(r, {hatirlat: y.toISOString(), hatirlat_son: null}, '⏰ ' + itHatYaz(y) + ' tarihine ertelendi'); }
 async function itYaz(r, deg, msg){
   if(deg.adim) deg.adim = JSON.parse(JSON.stringify(deg.adim));
   const eski = {...r}; Object.assign(r, deg, {updated_at: new Date().toISOString()}); itCiz();
@@ -2740,7 +2749,7 @@ function itForm(r, ilk){
       <div class="fl">İşçilik</div><div class="chips">${['yok', 'ucretsiz', 'ucretli'].map(k => `<div class="chip${f.iscilik === k ? ' sel' : ''}" data-isc="${k}">${IT_ISC[k]}</div>`).join('')}</div>`}
       <div class="fl">Not</div><textarea class="field" id="if-n" maxlength="1000" rows="3" placeholder="İsteğe bağlı">${esc(f.notu)}</textarea>
       <div class="fl">⏰ Hatırlat <small style="font-weight:500;text-transform:none;">o tarihte bildirim gelir, işi bitirene ya da silene kadar her sabah 10:00'da tekrar eder</small></div>
-      <div class="chips" style="margin-bottom:8px;">${[['', 'Yok'], ['1', 'Yarın'], ['3', '3 gün'], ['7', '1 hafta'], ['30', '1 ay']].map(([g, l]) => `<div class="chip${g === '' && !f.hy ? ' sel' : ''}" data-ih="${g}">${l}</div>`).join('')}</div>
+      <div class="chips" style="margin-bottom:8px;">${[['', 'Yok'], ['1', yarinAd()], ['3', '3 gün'], ['7', '1 hafta'], ['30', '1 ay']].map(([g, l]) => `<div class="chip${g === '' && !f.hy ? ' sel' : ''}" data-ih="${g}">${l}</div>`).join('')}</div>
       <input class="field" id="if-h" type="datetime-local" value="${esc(f.hy)}">
       <div id="if-err" class="ts-err hidden"></div>
       <div class="pv-acts"><button type="button" class="primary-btn" id="if-k">Kaydet</button>${yeni ? '' : '<button type="button" class="primary-btn pv-sec" id="if-sil">Sil</button>'}</div>`;
@@ -2955,8 +2964,8 @@ function bxListeCiz(){
 }
 const BX_HZ = [['Bugün 17:00', 0, 17], ['Yarın 10:00', 1, 10], ['2 gün sonra', 2, 11], ['1 hafta sonra', 7, 11]];
 const BX_AKTIF = ['PREPAYMENT_INVOICE']; // sadece Teklif Aşamasında temas zorunlu
-function bxHzBtn(){ return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">${BX_HZ.filter(([, g, s1]) => g || new Date().getHours() < s1).map(([l, g, s1]) => `<button type="button" class="ht-btn" data-hz="${g},${s1}">${l}</button>`).join('')}</div>`; }
-function bxHzDeger(v){ const [g, s1] = v.split(',').map(Number), d = new Date(); d.setDate(d.getDate() + g); d.setHours(s1, 0, 0, 0); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
+function bxHzBtn(){ const gor = {}; return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">${BX_HZ.filter(([, g, s1]) => { if(!g) return new Date().getHours() < s1 && !kapaliMi(new Date()); const k = +acikGun(tkvGun(g)); return gor[k] ? false : gor[k] = true; }).map(([l, g, s1]) => [g === 1 ? l.replace('Yarın', yarinAd()) : l, g, s1]).map(([l, g, s1]) => `<button type="button" class="ht-btn" data-hz="${g},${s1}">${l}</button>`).join('')}</div>`; }
+function bxHzDeger(v){ const [g, s1] = v.split(',').map(Number), d = new Date(); d.setDate(d.getDate() + g); d.setHours(s1, 0, 0, 0); if(g) acikGun(d); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
 const bxIleri = v => !!v && new Date(v).getTime() > Date.now();
 function bxSurukle(pano, l){
   pano.querySelectorAll('.bx-kart').forEach(k => {

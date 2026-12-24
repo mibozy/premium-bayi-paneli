@@ -87,57 +87,6 @@
   #sideNav.duzen button{cursor:grab;} #sideNav.duzen button.gizli{opacity:.38;} #sideNav .yn-tut{margin-left:auto;display:flex;gap:2px;flex:none;}
   #sideNav .yn-tut span{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);font-size:12px;cursor:pointer;}
   #sideNav .yn-tut span:hover{background:var(--asphalt-2);} #sideNav button.yn-sur{opacity:.4;outline:2px dashed var(--stripe);}
-  .tkv{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 14px 10px;margin:0 0 16px;}
-  html.light .tkv{box-shadow:0 6px 20px rgba(30,40,70,.09),inset 0 1px 0 rgba(255,255,255,.9);}
-  .tkv-bas{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;} .tkv-bas-yz{flex:1;min-width:140px;} .tkv-bas-yz b{font-size:17px;} .tkv-bas-yz .sub{margin:2px 0 0;} .tkv-bas-yz .sub::first-letter{text-transform:uppercase;}
-  .tkv-kont{display:flex;align-items:center;gap:6px;flex:none;}
-  .tkv-seg{display:flex;padding:3px;border-radius:999px;background:var(--asphalt-2);border:1px solid var(--line);} .tkv-seg button{border:0;background:none;color:inherit;font:inherit;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:999px;cursor:pointer;}
-  .tkv-seg button.on{background:linear-gradient(135deg,var(--g1,#FFD84D),var(--g2,#FF8A3D));color:var(--dolgu-yz);}
-  .tkv-ok{background:var(--asphalt-2);border:1px solid var(--line);color:inherit;border-radius:12px;width:34px;height:34px;cursor:pointer;flex:none;font-weight:800;font-size:16px;line-height:1;}
-  .tkv-ok.donuyor{animation:bxDon 1s linear infinite;}
-  .tkv-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;} .tkv-nav .ht-btn{padding:7px 16px;} .tkv-nav .ht-btn[disabled]{opacity:.45;cursor:default;}
-  .tkv-gun{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
-  .tkv-g{position:relative;background:var(--asphalt-2);border:1px solid var(--line);border-radius:14px;padding:8px 0 10px;text-align:center;cursor:pointer;color:inherit;font:inherit;transition:transform .08s,background-color .12s;}
-  .tkv-g:active{transform:scale(.95);} .tkv-g small{display:block;font-size:10.5px;font-weight:800;opacity:.65;text-transform:capitalize;} .tkv-g b{display:block;font-size:18px;line-height:1.25;}
-  .tkv-g.paz b{color:#E5484D;} .tkv-g.sec b{color:inherit;}
-  .tkv-g.sec{background:linear-gradient(135deg,var(--g1,#FFD84D),var(--g2,#FF8A3D));color:var(--dolgu-yz);border-color:transparent;box-shadow:0 4px 14px rgba(255,138,61,.3);} .tkv-g.bug:not(.sec){border-color:var(--stripe);border-width:2px;}
-  .tkv-g.gecmis:not(.sec){opacity:.5;}
-  .tkv-g i{display:none;} .tkv-nok{display:flex;justify-content:center;gap:3px;height:6px;margin-top:2px;} .tkv-nok em{width:6px;height:6px;border-radius:50%;background:var(--blue);} .tkv-nok em.is{background:var(--g2,#FF8A3D);} .tkv-nok em.kir{background:#E5484D;}
-  .tkv-g.sec .tkv-nok em{background:var(--dolgu-yz);}
-  .tkv-ay{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;} .tkv-ay > span{text-align:center;font-size:10.5px;font-weight:800;opacity:.55;padding:2px 0 4px;}
-  .tkv-ay .tkv-g{padding:6px 0 6px;border-radius:10px;} .tkv-ay .tkv-g b{font-size:14px;}
-  .tkv-liste{margin-top:12px;} .tkv-gun-bas{display:flex;align-items:baseline;gap:8px;margin:0 2px 6px;} .tkv-gun-bas b{font-size:15px;text-transform:capitalize;} .tkv-gun-bas span{font-size:12px;opacity:.6;}
-  .tkv-grup{font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--steel-dim);margin:10px 2px 2px;} .tkv-grup span{opacity:.7;}
-  .tkv-sat{display:flex;align-items:center;gap:10px;padding:9px 6px;border-radius:12px;} .tkv-sat:hover{background:var(--asphalt-2);}
-  .tkv-sat .tkv-saat{font-size:12px;font-weight:800;opacity:.7;width:40px;flex:none;font-variant-numeric:tabular-nums;} .tkv-sat .tkv-ic{font-size:17px;flex:none;width:22px;text-align:center;}
-  .tkv-sat .tkv-yz{flex:1;min-width:0;cursor:pointer;} .tkv-sat .tkv-yz b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tkv-sat .sub{margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .tkv-sat .tkv-dg{display:flex;gap:5px;flex:none;} .tkv-sat .tkv-dg .ht-btn{padding:7px 10px;text-decoration:none;}
-  .tkv-sat.gec{background:color-mix(in srgb,#E5484D 10%,transparent);} .tkv-sat.gec b{color:#E5484D;} .tkv-acik-bas{cursor:pointer;margin-top:6px;border-top:1px dashed var(--line);border-radius:0;padding-top:12px;}
-  .tkv-bos{font-size:13px;opacity:.65;padding:10px 6px;}
-  .tkv-ekle{display:block;width:100%;margin:10px 0 2px;padding:11px;border-radius:12px;border:1.5px dashed var(--line);background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;opacity:.85;} .tkv-ekle:hover{border-color:var(--stripe);opacity:1;}
-  .tkv-alt{margin:8px 2px 0;font-size:11px;opacity:.75;}
-  body.desktop .tkv{padding:18px 20px 14px;} body.desktop .tkv-gun{gap:10px;} body.desktop .tkv-g{padding:12px 0 12px;}
-  body.desktop .tkv-govde.ay{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start;} body.desktop .tkv-govde.ay .tkv-liste{margin-top:0;}
-  body.desktop .tkv-ay .tkv-g{padding:10px 0;}
-  @media (max-width:420px){ .tkv-g b{font-size:16px;} .tkv-sat .tkv-dg .ht-btn{padding:7px 8px;} .tkv-kont .ht-btn{padding:6px 9px;} }
-  @media (prefers-reduced-motion: reduce){ .tkv-g{transition:none;} .tkv-ok.donuyor{animation:none;opacity:.5;} }
-  .tkv-bas-yz{cursor:pointer;-webkit-user-select:none;user-select:none;} .tkv-kok{font-size:12px;opacity:.6;}
-  .tkv.kucuk .tkv-nav,.tkv.kucuk .tkv-liste,.tkv.kucuk .tkv-alt,.tkv.kucuk .tkv-kont .tkv-seg,.tkv.kucuk #tkv-ekip{display:none;} .tkv.kucuk .tkv-bas{margin-bottom:8px;} .tkv.kucuk{padding-bottom:12px;}
-  .tkv.kucuk .tkv-ay{display:none;}
-  .tkv-gun,.tkv-ay{touch-action:pan-y;user-select:none;-webkit-user-select:none;}
-  .tkv-kay-s{animation:tkvKayS .34s cubic-bezier(.2,.8,.2,1);} .tkv-kay-g{animation:tkvKayG .34s cubic-bezier(.2,.8,.2,1);}
-  .tkv-acil{animation:tkvAcil .3s ease-out;} .tkv-buy{animation:tkvBuy .28s ease-out;}
-  @keyframes tkvKayS{from{transform:translateX(64px);opacity:0;}to{transform:none;opacity:1;}}
-  @keyframes tkvKayG{from{transform:translateX(-64px);opacity:0;}to{transform:none;opacity:1;}}
-  @keyframes tkvAcil{from{transform:translateY(8px);opacity:0;}to{transform:none;opacity:1;}}
-  @keyframes tkvBuy{from{transform:scale(.97);opacity:.2;}to{transform:none;opacity:1;}}
-  .tkv-izgara{overflow:hidden;} .tkv-sol{min-width:0;}
-  .tkv-ayad{flex:1;min-width:0;text-align:center;line-height:1.15;} .tkv-ayad b{display:block;font-size:19px;font-weight:800;text-transform:capitalize;letter-spacing:-.2px;}
-  .tkv-ayad small{display:block;font-size:12px;opacity:.6;margin-top:2px;}
-  .tkv-nav .tkv-bugun{padding:6px 12px;font-size:12.5px;} .tkv-nav .tkv-bugun.gizli{display:none;}
-  body.desktop .tkv-ayad b{font-size:22px;}
-  html body.desktop .shell{max-width:none;} html body.desktop:not([data-view]) .wrap,html body.desktop[data-view="home"] .wrap{max-width:none;}
-  @media (prefers-reduced-motion: reduce){.tkv-kay-s,.tkv-kay-g,.tkv-acil,.tkv-buy{animation:none;}}
   .it-hat{border-radius:999px;padding:3px 8px;background:color-mix(in srgb,var(--blue) 20%,transparent);} .it-hat.gec{background:#E5484D;color:#fff;}
   .it-kart.gec{border-color:#E5484D;box-shadow:0 0 0 2px rgba(229,72,77,.2);}
   .sw-yeni{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:800;font-size:14px;color:var(--dolgu-yz);background:linear-gradient(135deg,var(--g1,#FFD84D),var(--g2,#FF8A3D));box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;}
@@ -906,7 +855,6 @@
   .hm-ayar .hdr-btns .tt,.hm-ayar .hdr-btns .vt,.hm-ayar .hdr-btns .ht-btn{padding:9px 12px;font-size:13px;}
   .hm-yedek{background:transparent !important;border:0 !important;padding:0 !important;}
   /* takvim kartı */
-  .tkv{border-radius:22px;}
   /* ana ekran araçları — KOYU: 2 sütun kart (Taslak A) */
   .tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
   .tile{min-height:96px;padding:14px;border-radius:18px;gap:10px;border:1px solid var(--line) !important;border-top:1px solid var(--line) !important;background:var(--card) !important;box-shadow:none !important;}
@@ -921,10 +869,10 @@
   html.light .tile .tile-icon{color:var(--stripe) !important;}
   /* ================= build110: tek sarı, düz yüzey ================= */
   button,input,select,textarea{font-family:inherit;}
-  .chip.sel,.type-btn.active,.tkv-g.sec,.toast,.sw-yeni{box-shadow:none;} .toast,.sw-yeni{box-shadow:0 6px 20px rgba(0,0,0,.28);}
+  .chip.sel,.type-btn.active,.toast,.sw-yeni{box-shadow:none;} .toast,.sw-yeni{box-shadow:0 6px 20px rgba(0,0,0,.28);}
   h1 span,.signature{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--stripe);}
   .fl{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--steel);margin:6px 0 6px 2px;}
-  .tkv-grup,.ku-h,.se-pre-h,.yn-duz{text-transform:none;letter-spacing:0;font-size:12.5px;}
+  .ku-h,.se-pre-h,.yn-duz{text-transform:none;letter-spacing:0;font-size:12.5px;}
   #sideNav button{transition:background .12s;} #sideNav button.on,html.light #sideNav button.on{background:color-mix(in srgb,var(--dolgu) 18%,transparent);border-color:transparent;}
   #sideNav .yn-bol{margin:14px 14px 6px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--steel-dim);}
   .ar-row,.kmar,.kmar-btn,.is-res.main{background:var(--card);} .is-res.main{box-shadow:inset 0 0 0 1.5px var(--dolgu);}
@@ -934,10 +882,7 @@
   .ts-big small{color:var(--steel-dim);}
   .counter,.km-v,.km-table td,.pr,.aks-row .p,.date-bar,.is-res{font-variant-numeric:tabular-nums;}
   .bx-ustkay{margin-bottom:0;}
-  body.desktop .section>.primary-btn,body.desktop .tkv-ekle{max-width:420px;}
-  body.desktop .tkv-ekle{margin-left:0;}
-  .tkv:not(.kucuk) .tkv-bas-yz .sub{display:none;}
-  @media (max-width:420px){ .tkv{padding:12px 12px 10px;} .tkv-bas{flex-wrap:nowrap;} .tkv-bas-yz{min-width:0;} .tkv-bas-yz .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .tkv-kont{gap:5px;} }
+  body.desktop .section>.primary-btn{max-width:420px;}
   /* alt menü (sadece telefon görünümü) */
   .alt-menu{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--asphalt-2);border-top:1px solid var(--line);padding:4px 6px calc(8px + env(safe-area-inset-bottom));}
   html.light .alt-menu{background:#FFFFFF;}
@@ -953,7 +898,7 @@
   body.bx-drag .alt-menu,body.yazdir .alt-menu{display:none;}
   @media print{.alt-menu{display:none !important;}}
   /* ================= build118: GENEL CİLA (her görünümde) ================= */
-  html.light .tkv,html.light .bxy-kart{box-shadow:none;}
+  html.light .bxy-kart{box-shadow:none;}
   .sf-steps button b{flex:none;}
   body:not(.desktop) .sf-steps button{flex-direction:column;gap:5px;padding:9px 2px 8px;font-size:12px;line-height:1.15;white-space:nowrap;}
   .section{padding:16px;} .section-title{font-size:16px;margin-bottom:12px;}
@@ -974,8 +919,8 @@
   html.light[data-zem="sicak"]{--asphalt:#F7F2EB;--asphalt-2:#EEE6DB;--card:#FFFDFA;--line:#E4D9CA;--bd:#D5C7B5;--bd2:#AE9E88;--off-white:#221C16;--steel:#463C32;--steel-dim:#6A5D50;--sheet:#FFFDFA;--th:#EEE6DB;--sticky:#F7F2EB;--ic-bg:#FBEBC4;}
   html.light[data-zem="saf"]{--asphalt:#FFFFFF;--asphalt-2:#F4F4F5;--card:#FFFFFF;--line:#E0E0E4;--bd:#D0D0D6;--bd2:#A1A1AA;--off-white:#09090B;--steel:#3F3F46;--steel-dim:#5B5B63;--sheet:#FFFFFF;--th:#F4F4F5;--sticky:#FFFFFF;--ic-bg:#FFF3D1;}
   /* ---- köşe ölçüleri: Kartlar dışındaki görünümler ---- */
-  html.gr-ozel .section,html.gr-ozel .channel,html.gr-ozel .counter,html.gr-ozel .new-box,html.gr-ozel .item,html.gr-ozel .date-bar,html.gr-ozel .km-card,html.gr-ozel .tkv,html.gr-ozel .bx-kol,html.gr-ozel .it-kart,html.gr-ozel .ts-row,html.gr-ozel .bxy-kart,html.gr-ozel .ku-row,html.gr-ozel .hm-ayar,html.gr-ozel .mf-k,html.gr-ozel .se-kvkk,html.gr-ozel .linkbtn,html.gr-ozel .ar-row,html.gr-ozel .gd-btn,html.gr-ozel .kmar,html.gr-ozel .kmar-btn,html.gr-ozel .hy-pg,html.gr-ozel .hy-drop,html.gr-ozel .se-opt,html.gr-ozel .sz-drop,html.gr-ozel .is-res,html.gr-ozel .aks-uyar,html.gr-ozel .bx-sek{border-radius:var(--r-kart);}
-  html.gr-ozel .primary-btn,html.gr-ozel .save-btn,html.gr-ozel .copy-btn,html.gr-ozel .ts-big,html.gr-ozel .se-big,html.gr-ozel .tkv-ekle,html.gr-ozel .stepper,html.gr-ozel .back-btn,html.gr-ozel .sf-steps button,html.gr-ozel .date-bar button,html.gr-ozel .tkv-ok,html.gr-ozel #sideNav button{border-radius:var(--r-dugme);}
+  html.gr-ozel .section,html.gr-ozel .channel,html.gr-ozel .counter,html.gr-ozel .new-box,html.gr-ozel .item,html.gr-ozel .date-bar,html.gr-ozel .km-card,html.gr-ozel .bx-kol,html.gr-ozel .it-kart,html.gr-ozel .ts-row,html.gr-ozel .bxy-kart,html.gr-ozel .ku-row,html.gr-ozel .hm-ayar,html.gr-ozel .mf-k,html.gr-ozel .se-kvkk,html.gr-ozel .linkbtn,html.gr-ozel .ar-row,html.gr-ozel .gd-btn,html.gr-ozel .kmar,html.gr-ozel .kmar-btn,html.gr-ozel .hy-pg,html.gr-ozel .hy-drop,html.gr-ozel .se-opt,html.gr-ozel .sz-drop,html.gr-ozel .is-res,html.gr-ozel .aks-uyar,html.gr-ozel .bx-sek{border-radius:var(--r-kart);}
+  html.gr-ozel .primary-btn,html.gr-ozel .save-btn,html.gr-ozel .copy-btn,html.gr-ozel .ts-big,html.gr-ozel .se-big,html.gr-ozel .stepper,html.gr-ozel .back-btn,html.gr-ozel .sf-steps button,html.gr-ozel .date-bar button,html.gr-ozel #sideNav button{border-radius:var(--r-dugme);}
   html.gr-ozel .add-btn{border-radius:var(--r-dugme) !important;}
   html.gr-ozel .field,html.gr-ozel textarea,html.gr-ozel .note-row input,html.gr-ozel .search-row input,html.gr-ozel .new-row input,html.gr-ozel .bx-gor{border-radius:var(--r-alan);}
   html.gr-ozel .chip,html.gr-ozel .ht-btn,html.gr-ozel .tt,html.gr-ozel .vt,html.gr-ozel .type-btn,html.gr-ozel .tkv-seg,html.gr-ozel .tkv-seg button,html.gr-ozel .ts-badge,html.gr-ozel .it-tur,html.gr-ozel .it-hat,html.gr-ozel .bx-stok{border-radius:var(--r-cip);}
@@ -984,7 +929,7 @@
   @font-face{font-family:'Barlow SC';font-weight:500 900;font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAC/wAA4AAAAAcNwAAC+YAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoECG6IGHE4GYACDdBEICoGnZIGEPwE2AiQDhxQLg0wABCAFg1YHIBt0XEVHaNg4AAb5t/8jEcHGAWpg9DCKMkrKzf6/HDfGkALRHmKCmA0TteBkMsJiGq33gskgnxbpiIyHOcaSP7yp7y1ddHl1XLb6wndLB6omClR/026zvhCfDhPEBrplUUMkROwIjX2SSxStUUVWz90cEDyQ+3fIEhWCQn36JUsER6CBHKIiUns1PL/N3o9HfFBKDFSipMOAVkARozASjFpEX6z7ahV30/VFblfbZe26j+b03l7sQ1oeMaRzdnq1ATsgKA35P6EKTpz7hKHAFapjAWzhP7fdvki16qAY+7FJKuZXioHalczmZvFqvx/3v59g3iwxJAhZLIlYKX+h7Q6hMVSmayQSyt2992YRswQQMJ3PLj8f3p2bAxSSTXNp1Q0is/sAXs//f92nuCWsQ3cpLEmnb8tf1JJ3hDdgAfz7/28zbf/dpzkeGTUmHiMUHZ5eAWqTKimqL43Wo6/R3+VjjbQGGRdPVmtC7QZkhbGNqwBXs7YVA8nrIEKH0CdViqJN0XYp+lDUjpsFeraM0wN6QOj/5v7TTh4sl8DW7amrcK8EtkLVmMncSW5yZ/Je6ANngTiTLCRZfH+BVBElAKoaWaWqrK9vNv385MIkmDSKaMIYI/j3Pe06NKsho92304WulHDItRCy8gilZP4+xlZt+OnvR12ibmAiMjqDpPEvVgArAFA4UBQIGg4EFx9CSAGhYYawskLYeSD8AhBhUYhKjRDNuiD6pCD6jUCMGYOYYjrEFVcgrrkGccMNiFtuQSCAZaQs0DPOitWBzFuunD4KMuEAbQsgN187dRRQAAUIFCkpKApcphP+ig1CCges5BFSrVeLXoPGzbXYSutthcLNshjwoH0IRxxBc9NNdIjZyVCzM8yB3PblzE2rm7KwDuTcOIb4h6EgjhQkEkTVORQXGLQW+lo1J81CW0voW+wYNh/mA832ZrOLrUDgttthwiTEBBRS1sxCgbaZPIDQrQIc7RAaYJLHsHqG2DwLqS1EsVBMidZbQjEBbMKDwMy4aQErbY45fjbyEG4HG5alVSsLqO40hzq47XzzPc57H7NjcWeGw5CmbvErwxECYdagSFxaqweKUahuJpYLIfN9YgZ6iFAQaOgyZGLgylFITEJKRk5BSUVNQ8suJm3AuOmB2fsdga5vjU1DHOHQsqlavW11rHgI1gIHBAlkUEAdXVdjybGObkux/+bQt7fsiO5DwimGo2nfGuDlBBwQJJBBAXV0IoTWP7qeEcIAEyywwUGW4JZGLzjEbxFCJMSpGJCEIIUMciiEkoSaGte0Sds4V39zE4pRglKUwQOv7q8igCBCCKMcFYgg2nisL5XlNXWv2YgkRCvQhnZ0oBNdenf3ekSvFn2bTvUvHdLfl4E+DAJDGMaIPtqrsYrxfk1hMRWYNvr0SNsL2yF2Wuxq/Ehjx6vA7UMWS2vOYbiAxXYEh8RXfAY+F+B4wAmAEwEnAU4GnAI4FXB6IBAIBkKBcKA8UBGIBKKBypBkoDXQFmgPdAQ6A12B3pBUpp0pdqU4HsCFONL9f8NBKD4KfROmsIpfpmlAXx0cmH5QgEUAWBTzY+5oKSovtvK1j+cbCGQ0ZJt1tk0rsV9V1UaN2tLfKi2gf5vCcpvecpv62Zae93eD9Gsz7gYqpkD3y4bWj3LuZM1RyJIYP2EZDxh4xg2waZLVLw16vbTeGk59UWIPgHsVSgT71bc5skWrEluzqG1Us3U28VJMz4yQTW0yyLemXIhXQhHAm2lg30X9hOMODW88qtP8Hyc7DiEfQqeJXB07BskYhtd7pLamkL918a7PYOhe5edHqHN3fnw7VFe+jwDLM+yPrBpFYMMCbyZnydWsRO4hujhgiNvSyP7ajYEOVj6cNsq52v9AjPicTP9TY3iyFtp3tXdWeDoJ6ueEmiG824uA2DPj7zxSvcifKZVZTrokPTmll9rs7W3IgTTla7LWombY/4MFLMNAliVbhgJ8TEJyHAo2PF5eSmFRKmlpeqg8BAKChg7KkAnBwJApSxYUFxeULRtTgQKEQoUwfHw4IREGMTlIQQFSUiJRUUGoqUEaGmRaWhQ6OlR6ZgQLKxobGzovrwxhURnS0hAoHRQVG4GQjYYOlSFDNoYs2bi4UAUKIAoVysHHV0hIJJuYHEpBAaWklE1NDaWhwaelhdHRwVlYQXYOJE5OLC5eWfyiKGJiaCpVIouLK9CkWa6kLhTdeuTq1YusT59cKSmEtLRs/frRDBhBN2pMhnHjOKaYJsN00+XZrp3QTp1k9ukld8Qw6Lhp952zBLhgBceELQ+gpeBAHc8y5AA1TaOo1Ky4+Ji4KmwBAqjCKG34ZOSdQ78pbT1HHHQ8IQVYUIzICOl7tZZ1RGb/ZPFZTBdigFRKnI7ZJxhRKUhlkmKKKjDPc4Mda57e/3FkzZsuavsh4F3D6WNNcKoffL8M98lYbD+0+rZQ2ezXmZYhel+Uys3hcG+yldbouoZ9lbU366TOMe0OF4HcVYXg4gGcJoAsJIQQE0fToBlDUgonujMSxHXCiE4cs8nmfz83D4yPDzbDe2mEsoSq72DiQ9UwqMboiQWDwxBgJEI0ZOSDV5jOkRI5cgqXSX64dxSBjrvZ6r+TpSEubQRhdCoZKCHJiwpZmoXfmCkMx8HCQCzmPIbtQjCRIwxdEttDckGmI+Me2O2raj/J6BjPGVjXTM95YarWYKRSl42bJv1USs0AZXW4xxRsFu7noGFuVdPx3E2VqDFB2K0SuAIFOKlmtm1E0W3n+qne4LCu9NlzWSdjpHiAxf1z86paSIfFHdk53VtMGAtJ6/PbAXWmtuWs8y4w6ZMSXimUdZ+UDc7y3YszJCHNKu+IRhxiEoc4xCQ6UYkgDjGJSRyLmU+IRQihMYwrr8FvkWKPyBaMcmIQiRgEiWFl5hDiEJkohBObcCsrxvJJKyATbOJJ8YwRoEi8AUUnIaCBlY2qKXevKdOIu6g9cP4guYwppjnMi2Gs+Rpd+PU1g2uEe1zYvfaA6dRAKl26EkvvgQEKEH03wCAang/vuC2YMBR6Tgv9v1y1J0vIExYKxUK50PW/jT0MXPZn+3KEucICcm78bIBe/7bLwLcPDMbZfmBD5AKOMwmQO3u6m7bHhMOuue0Vkx7ysENu2uG47Y4kc8VznvFstfTLUASajBjhQcuWk6kQn4CQmHJFIaaj73zY7hqnxxx1zEtO+4SLj19QWEylKnH1GjTGgZ3Ujbn7pPQb6GJrfL1LSf6ffcQbHvWiy/a64rqrbnjTaz72uhkuesEJd3zqrudttMmHbnnVAR/ZYKbHbbXFNvuRYHAUEBkVHQcTC1u+XHl4MonISUgpyDyliJmBkYmDSlopt2IeJcp4BUSVqxBRJ6FGrZAWHVq16dLuaZ1GDBoybKoe05x3wRkIpNtqAD8B5F3Aj8C2J4BdrwLjJaAunT3hZp2CrUQNEI1KZahY51yXGnJbbgsvBVT3DWgvaqEGebvAqpysjZTXUAcYCSLA+aOjJoqsjZcLVIiSwkRARxeQwLBsBg4aM+SZ1bAj4Gjh6OwiuF79++RzZGN8HwlZtjkKApXC0ejtCNVOYhcTDzgwTCWrZpXAwAaqNGIHe5XBgY0oYOuhZ7IeRgpMHC8ngYWBkBE6w1CLySIQOANQWGTkrjf4+XtYzmcWg8n65jkGv7zaI9wrwhFqLHy+I2+9fK17uGe4gyAU8vv9pa4RnoDRpjAsKnT8iSYQN8aAQqnU3UOlgh+LvUPrCgb27+1mMtsyHaGP7kBGIpHppO4QzPtllXoCTn0qt/HMj0zHQqa3w08DKcM0KmArzyYokWYi/IQooZoiViS0ofTWnDk8n+TD3P/+AY1gOd8auGjLthFynU0EIKy2RQMFer+fIHFw8SepnSRJQB9XgGo1ewIfXvZP4M/p6CQpJpzr3ok8T6cUftSHjv1t/AHx256LROunfuVS4p1p/1nEtgHadRm2zydCTRnGogAdHhd9QYU8209IlIE22KQ5t/xJ9GvAf/6CkxItYxIH1W9RzA44n92vM1EcdAlsKR/pv/FAESxwpzA1xAMFpPj0GgTeeePQrKW4BHkcNSDvhc6tB2rvxx8WqhffkJ2yRMHrN9FcxPIwgBIRlGaifhrN5gFoeuqZtmn0UjybmD3cxrKwyBkIPGDlP0J9cx52yAhIICYFYuPpsD/QTMTmr/8WDpMF6op4MhE5lC9U+tIhLDwoS6q0xUVBhiZSKmjmV2hcCSuelIKLxYo0iZx/YIEhlGV8JMTmxxVRWu+f4JfZ4PlkAqGb/qDia6f6JaAwR9H7Fiv2v4Yv9k4HWNr+A9j7HHoCoA6icWFAhCnzA6e/DB8hLyY5JTqOjpekhQiLSm5K2qhcythkC+CF6S/GmM5GzLrAJvGHWF63YERwk3o8OyVqqNZ1xRstRysREgF++LaYCG8rADjc2+v1KcRL/c0GQjG4XRx9K4TphknNcSQ8O9mJVBEWk08rjX5AvzNY96f/WzcByrKwRfskousndEwil50Af49/UyJoCz6ue+UdEKXozdqJSSGO9bsaGY/fi8ILvxjtAkLzGtU8cWM9BCL0T7LwIHfNfNjEG3lH4+KRsDvpV6YDYtqP22GVwezrzRZlr9mMNoR/D9pFJ252rainJpTQI9t9SRt2iAgJhAfQrxTY+wYKSin7nQ16A7Tyik6t5z3VxK6ZwFNVoUiQIzvFEzwunWbV7+WIm5lSaKORiO0r4zGAY3qbGFPfIAPPGpd6+5jQuVbCjmWvApLsYjxNBNvACI5v8R7U7qxwmfH3RT0wbPXk7i5UG9zRXoB2JxkE/S85tAWJI7u1BoC19E57VZ1Z6uYZ0GSHZynH+2MoCSTw2NY4F+cma/DRv3NcR2kyYYdvJGXMiLdywDxi+piybdn0J+4ZJr6adP0UP8twXMx6mryPEA8L0c5y3J6IzptVa3l4zZfz9r+CWTFtu0RczyfrNrqGUDtgZkrU3R+kI4ND2T0kXnPHxkO3NmI9oY4+IiMgPKrRmXBpXXfZiGloKVZdyslp8iECtYQQkKQjOnz8iVLH7lOr39aT3mm1O+1Ntw+RQtru87n5pnfd2Z1zfuVhmomEvgS6pC52aHgQlmQ3M9f1psRIWIpdPmjrrG5Z3dJRI6BkEfupdZ+Cs8g/oLG7+veL6d4ds5GBu5Ap3Sr44dP/xoVzEMWR/x3JH0GGi2JJdv8i4vki/5P2k6/he703Sm6abonlzJctSljmUJYwYe5jC9AOLg4itDt+Nix8/HFdE9/ewEaZxrkokHZSmpTV249HbFLEvYnohTw3SDZGX2ORupszu0w1O2R8ZJLdsAmCkl8a6gb0LonBTqDzcbu/Y5s2jea4r33rjhFEQiToTOANQURT9TO0saQw1eNkAKj6THQQMBTPUhjfSkIcJ0zj7sjOvdmx0m9AqWWmMFArofnasXZwoJeAfwEx1wZQ+AycL4eqSij+muXfkN3uGhNtLafTUamJnJznmergN878E7dfzSVQi7r26qgTlsHmM0tMvmNMVZV/u2pRDxk5DhJ6HlR5a6oEWhzf1GyLEiruYLADCIcQkO2rZwjUzLY00UTxFFfMdhCVzRd2HCtEbL3s4z9OiFypSPwXE80kQdv11TeBhmkHVaTPQXquQAdg2Jxe8j/B1L55HDhoZx7lSaOhw+WJMt7WA8A8NTR4/tqeKku6escPHZ7AV6bvduILjTOIJQszEK0s6JBdnLsIEloVT9kof6RpiDbNiw6/4Gie5hMOqvcRi3vcbHSDOgDQ225QcZmcxwipAQJabTZpmfxZxeEg7EpOARAavxHo3Jo1brG8MkXeB1b9hYl/rO+/WPuW7GwjIkWYPpL9AvWCbDjp+9SR7ZxHzpT7FkzFtNbIIQ+nKsdNY6FdCCuNYKSyOixj/iF19k9hzrG83RqPBkJsO0mXbKYpkOBAz7QHxkc9TBSO7YI113s35SzgSdcSk2RuiCToNp1OHgxuPPi6Y9no6swHsougTAA7zrvwbGILl7B/4ChEewi4ipgT/iSC5SlHZC7JW0V9gVv33QrylRG/0tT4hl66iAFvCpXxTXarby4CFrQAJsUq1FeRaFAc+k8VPeGRh+N0d3ksAWVEq8kZsx7OnlT2zCPwhBKx+/OeKp8I/mlX/RdeAL5iELHzobJXNOg/CzBXjlB+UTk/CPrlVXnko6Hy1/ygC9Bw3Zxjhi5MFTQkt2soUsMwKMfDdgvmy6d7NUZojd4lZ9Z/jWfjVFvnyCeOqq1sI7A5gydFj+WZjJBw8Q5UIiQhDeRS8PUEMsXXq4tL0jEothBWoc4ScYwMUPYy2PGSNPxUSpQmAEvlpfvTCV0baSaMEJsy9n9moYaeIo20sdjcDXJPUh+yaRiqFrjaiCjh3bbp7u2649tuqc8JW7j1sjBR4iohpDMDXzDJWjhQ1WNMCrcbr2v9jSPIks1K7Nis12QanU2VMo96fBF5E+NT3UGn52nAUp2lJYIPWAHY4aLjVqiWZoabbH2GldSHfmdVBeXlHAkrw8JE6SdzI69yFeQUKhZyDOfJwMBp+NuuzvNHzhFLEY8PtNef5eGrtSHZCaz0tk1JZHt9MASsC45jBdKQv+4z1yLEuMC453qJoT8a4f9dXts13XBVg+v0l4e4Rbc77p3CHSuiN+Bp1xRhIdZxYdxWk5fTSVseVrYBisaDEnNPa05EuTsV3B8a7gRoQK1v3I4X4mDXykC/DXU6mFB3M+VNUEPsivQNo4htG1YsZit2WsK9Thln/cS115bGm/d+z4/Ucbps9lHGhdGq5cPlrT0gk8ahUfIW7H0ZqkCX+XOX/evmjS9/3BM20FPtDTEfimLuX+NzaP21aBsonapF8wy0mEuCChGUEI1ibjiuXagV3AYoCD7G/s9fCHu/DWxpIgENv5XQDl3i1mbj7276BlhXU1THliAXMTeyDLuTGQSyTe9Bn58TDoGjM+XRzvuZVmzijZ+mkK2ezhJ92jna5aG3tl8IHhmeMzaARHk5xiKZxp2D4Qsy6dPdlzdjIeL+OzSdkhCoZl7Q7SX6O8FptX+9z9j0brn5JzYdT5R5gxh+C8dyB5W0jgzN+cPD7VNpyn+OUWmd9+6a0L2oCU2EURyNh4FJ3JGCmRBOQvgofEzEYCpMwGswlYw/j360H8KrOMcw5CB6yCF58WGm03f+kn4dB90MYQTH2VsqwM/d07vb7+T0RxyOj6Pn+sbb29PVKp+pxTCzbBu8BGGb3qfT+/VtG34Km0xNuh4IX4CwF7xA7rHYOsrkZbb2HrPX22OytZaSYBq2YnQ6Xb9G9xtEb9av1usiGTT6TgVMQbz03MVs8oJ79/o4for1vaO11M7AXC1dPf6PMC+0iQjQXt2AFyQxsiSvpoJRP1zdYhkVhPtd+3bX9KEWQ0t33bpup3tgN1C72NnmqKYHwq/AwxPXfaq4DcKCwTbBFBdDXrX4q2a39tysyxCGi1nY6S0Ie4DahYK322FlA62coTNKNpbJw092DLylHCdXFFrZ+ggtXfR5crfZ1l6qKu3C3QOZnHTncDjkaFfrdWsNOsOjQ6RXF7+KJCrw7OXs7pk13gvmnast3CqHdUWq5CuUZ+UpKKl4frCKPG0kGcouEtaGNJqZ2h9mo5UL+r7Y2tJlLCtxvYWYkf2iLEztI5dbJ3NR7PmFHJRCpIjyPUoUZ9ljInSHy3w8oDzJGfr5LgbXJ4g2kT7Y27iBPXDCTnAI+8BxtgF/q188vdylL8tki18G2+Wr6KKWv3VVdWxw6UNlJ+F4+3qB0yR4kdJrtXV7eZ6OjwU+/7Pc3u3heYnTjfIbek6YxOYTRsNes9i01wDAOYhyi8pRdH3J3Wz6rL7ACMCR1wdXvLq1SVWFIUtyzMN6mxxq92J3WrY+VH8Cx9nHbVmiN1WGE+a7buYW2DH242rjCRPon2wyG9pLig3JJpNzHoQs4XAkmy94JRGjKaoZgPBlCAdAh6pRx9qY0WN0TEm3ZKzY4hs8Jc8VNpkqNB0QvghhB/Df7LJZu728eGI0xDLgDcYPYnkDbggxt5FqnvfAsdPm6XnFOKzVDBsVg6rRXgmwTDnE52ANaLgTv3A2mvStxV53h9mbNUOG4BSi861G+AyEAyqH3uBQDYBr5B6drcGpEaLldYuy1OfNekFR/gVh9HaF0VTpaJja0+7tMVibXdzb2XPU24zqAkX+Fm9LWOHX6sqtTTPSPeC9iVpUYsouCAnGuQxugVcqT4DXyT1TJd+/vtynpvv1+j2mT98XvO8FL2XtA68oTx3GqbQeQjnjNyxgU39VEV0ZmrSuktYLLin3nAbppPFaz6GV9WcJeuMbwxwbz/ForZmazYd4tJa3mryhoQ03FgGSkPyhGIq2H4yDUmhdhGPKPYlk/F45tZNcuLlOavn4F1LplC8cRBd4HVjZomP3AbXlbppiKEMuH8xQ0HrIdu7x+2xtJAnkWK6WYsv9REbOIPsJrIDZFYGc1KgyRI218/I/N8zI2hf3JUPVdYOJ9jiEebK10sJISEXrhDCFdQzG45xTu2UWCP0amVTYKQALyO2+RKKvqr0WQn7R/CL+zpDmQJJ8mhgZrIzqI9JKiSQWkWkrBmqpgeo2Op0MITdTVCQT7DrasimU5ynP+q3dF7JWK/6xooI2Rck3ZrgLQkae5yGh6CEDJjv5wRyZHsKAWiTiTxGBJ93ukkOsaDRaGu5gGzEeUp/VdzADWxNaxt82dNLrvRCxWP4+GOnbmGl1CMBhcqqGCM8Oli0gguma6sqBqpNYPhWlHmihoFQeOSdyWCR6yBO0OGs8W0Xio24qPtPTTD5NY1L8A4lqEHqYDc65933pq4R5h56uHv9bmJtaSgRoN6bADG0JCqVf1jxXGV/XwvGBkLl8ofAwI7sjPFe07bjft46/bWl5IduI3QE/+gIH/7ZYXU/5So4KHNZM8ITJ5+4n/KnqeLwvTgS6vd7uxljF9AM5xldEIvbZVxERsy7bQFEuxigbX/ZKq9aacTKRpDa8fIdtFsW5WTb1lbR0YUKMy4Zx79hug6HMs1UoeCheZiiq8GwVCLfFwWWzmqDT6RDmF3jekLy87uHIxgTzrKuk0xeq7YlnhiJqkyVCLU83VDcOdsH4F5VHPbICCPdByOIbLopA0X8pGIApmIBwownnXAYN8AozLJ5dJg7F+B7AtSLYro/peVXFgDABAr8D8Ux5c/qC8VmZr5yio3H6tfVZ0X+DVMzITvq9zTEi1FZVu5Dqr437gvNZBixHYnQayrYJhdvidVZjMH5RKFpVBlKkRDJRBeuVKlU+KJHuV5bQxfENzMheFAL1gbRA8MskTAkFswSmQAreu2c8FQCLz/lCwmME1ATOhAW/t7GKT5jZ9CidadilBdjX14EFRdXNRXUAlLSzKynMwFp5soHaR5Ax6bSdbM6KMmu3Tpqy5TsUY5VVc9BtP9K6/eJ8w6RYsqYSwKVKVItEkgeVpXeT3yMpv3j62OdhBtYDIc0vLBaO9QSERYpQvnDxfr+5MJZlhWjtN7Ps33xbwHpebeR9Ssn/PIjj5hdTjnf+CbEG8nzOm+TN/Y09ZofI6QaiYpHduYgoH6irjqfriPAUe/EgEUk3JIQ9L/jNQpHZ/5xI/ITfZDIb/BNisPMMKqi/v2PtiIE92bL17Tocl/zMYXcnmykwl2V34cOBFe+salIh72MG9tRrEu9dzvf4cYGQn3x1Ry5KvYdZohf84Fl3qWspf/uykIZtwO5Azbu3SmNRZnTglNe7keVx2P7f6PMf/MdiiYCrlVXVrZRQXa0/WMc2YkOTw0/irYtfC1EoUFtN8Y8eMpkqqrYJBSvjj5etEgofKgOh39vBnfUWli/lb1/nDRwTbptnyX6WgM3v2/i/zcHyHCn1PeWyWv4Bznh0Go/ZQnvySRb5FfYzKp5qG1fjQnapF6yD6coyigw14u4FkPuqWPRgbu6aE9v93ITPF+qprqnvrQkiMAXrYArieevFooW5nMe1V773iN7RBVNVjeDlFPwwlR5vbx3tAw094SKfr17VVNI5PtBfAFMwClNQfM1ts/69RAVT0G/WVijbr9KeUxZ9Zvg+mQFA0fF5rv8tu/Uhu9EY7bQqUmEuL4JQt7Y9MMWFcCqhiaMIJq6UgLKTKc1V5WMGNr8i0FxdlUTVnakalcnWq4rBQ8p19zAqrY9QVkUwHKusUBF9SIZm3edKWj/Yqpx3D6c61sKA86A86OTRak65y11qyKk3I5ma+cHW1B1W31CfikdLgrxG67rv2Ox133IptG6avXa9TJZYHybS5Jz+LYqu+652DxGu2SiVthxNSQH10zZYTqd59u6cjWDrv8OIIMAdr1fjdTepE5BCcGcGN6QJVhVWkIAoBevJ4ZcFLAl23Qj6ow1f6qGE7nTgYC/fkDh4ygIhO//lfM7p0sj4q6eJoM9gdARLjO8UhNbeWDJmYD1q0F012YKWYubmRTwhhDqBIk9rnDmUgj9RQMKnbMHIgM+2sE2pblvgs1pMXuuCXol6eGxxNnM8T1gdEqnd+kRWVlDt0mrZc1lLzzVe+h88O4JeYny83dI+Ptbe0frTz3m8Q9nL1Xp0XJWSq/NouUqwdoLoRPLna0fNzJZcA0FDfcS0bh14Is3B/o44tl1JDg8vS86JpJzKl+WyDxSiYPGZo8biY10Nxc0GQ71NJ++Y6a9PY7+D+XyPJx5ucgcq09V0fyybTm+l0/PNHZsFhYvmT1Wa9jrtzDwTDs2vmSEUbzwSpHzUDQadq6mBZbulni03/oD3/BrVs6QQHu0l5xDE5Q69JMXBfQpaN6Nyx2pEgm6OeH1010IpmCzwWTexvN2hSKS3ghFozkAJehvBy6+c11bAnzrWJ5UOjizg56/eplQB1spU+/fin3C+hBlYhkShO+HIApezXPoXGJ7OYCTYVqbm/uwArsRwZ1PdQGd8TXUHZ8j2CiW3ioYwI6vGXlrvye1aJVGeklptst26onk0lysDjIWyr/m5pFMQKoIIN6Vg+WL6H1M1lXs9pCR6wCVSqd3V0+rylnY4p2utDg8X85lvMhrt3m9nNqhs9jrlyh9LbXMybppNWBb2pUDy5iZpjqHlokR0flk4L8e2Zce6IvWlDlNexcoJZdGl1ZG8vMh2cMBDsroTQ53NvYUIw83Nrjn5xeaLEja1c4NaNGX+aIE7Y16R5rjFmh+dA/YSY3jqMTbW1t6sHb8eCFQAZIK8EybUxDxsYWJ4ENYQyx72gmteAbR20ND4qpYZsfR+fiiSf48p7VoMxmxn8Dum3QE3s12W85mevoporL8y07cox7C2LAXeRRuF/AfWrdfYroSczHYRhJa7YqOaN7cif45pmeso9at3Wck/+Zy3wJ0PLomrxZWJfayzeutqCDceXS3ZSMBtwmC+n+7vj1XFUhVMvyfHqLT2jZseXM8XHljYKJP0j+wTCN6ZZdGB+5VRhvx4wCSOs7zTBL6WcroX3GbZlTMyg32xeCxVwfBvlwN3YqyzpWG4o/r0M3dbLP+haB5mYC0IeRvKGd6BUaF87fB6gXDDSJ9S1jJyUCg80Anub8h+2c8lPUOqnE3tSIqXb59nEacz2tXu9JR12qc73G5XUbCmBoK0rXhidbPO6WrUrHnPbf40uk/8Jr+C+LJA8NymUF5e4+GxRmb+E1v6eXkDWw+slPHX75hfUDC8Y49I9qLPmt+yDdxoGutsaRwSWKXLmcwzFzPe5KCvsTzTt8OuXZIR7ItVx1LljMBmVfFj55Ys6JdLkqOiNzoiVM6av14APIcoToP7hNXd0jjJexal0UTEsneAMAV15NDLVa0bH5fkrOVyd2YzODafzQo4bXZfqc26NrMsxuJgUkN1R34OWEdEolVHH9XoflztkEOnW+h0QZavjlU42SUQjR8rpPYYUSaGm9dZu5rqxiB5QaXQHfe2Xkq9v1Li7WWvBeJT5jTM2CeBJZhUYcbeayAlKdq+V9DsjMr69yGMQeg3Mb8TAywO2XYcsRNuMmP7zhcDRQu98AOCXp2psX6opNlBb+BFkeAbwS8oqh29e1KQ+zaPSGRotGF5mg2MfZ2CxEU+QzQxLQi+nKW0Zu44nRqcvamUqH8Yd0uate9aBOy/E+48pXgKcr64VFJ0S1b0YxGXRk9iMA0ZTnNTm6G4eTBVrznZeO8PmcTVcTLuYrfk/ILU2ck33sVxArM3baCILeGw1dzeoRYxZYkIHFyTgt2YkVVvMqJkW5iDkmqbTD5fk8GUmxWWLvXVm1hGrOui0GAS6LSqaORgsE4RNCmjW5uanmC2gMwM4odS0E+CzFkQNw9uPhQfCXLXE/QkoNOz7of4+HtpsWD+EtYsoFi9FyBrzNYZIPr2/VV4yldlGgcFoewPDimJVlJTDlbTMKorIJQiD3m4kWBqh90ULb6zeEnJW6aInWgmh2WKhPW1uXOsryiq1wMWaQEXfrcbIyXHrqVoUZXV6ry5zZXxa5gEe9ZMul9TPfrkASJIP5VK3HJPumKP2+TlnhEeT7b4fMnW08IzubxFkFkxoFrzKvKKntOtSa0leVzmXdT0qGvSfUv56M1T9CBx4MlLqtfcky4gW5OChXy+xfxtEN6CsB0l/gKIL+1zlfx2fU5MwFtlQPqXQJ7R8MT1pVLbrFaRRCQg38GLtYbIAlA+asgOXFcSvkyN7oaS1rQtws+8THsw0QR2TQjoShoPtXV5ezeCjyvDKi3ADGugtYJjE+pG4FSETCQIe/ceLopzegc7kSCHbD27UTScyENQf2LBXxdFQfngq8pmC66C1QzetYdFguyujdYA2bszIXGTTmui0ak3YV1ddnAmpKpE2ED6QcVuoB03ZgdBCF2pWK6/qvKSF0eCrC+BhKHhvnDlmuWJylXh6AKDzP34kgji3h2Vkc2LFWv79Kevif2/GeLmxYdsX2B7vyl2vm0Q7TDjWO1iE4TmCTHnp+2pXs4SWXgmRIbepQwP678oNI+LTfr9LPykLaj1+XR6r1evY1XnywBeHmrsidC8eGYuWoKBeyMZ9d0VkWk1Lv1pR0zaQY8K3VfDRkNNpLYjTAsuJxwMqYeooDeko1xjJbDzKoPqn1FWGF3BIq9OOx94L41hRfHj74uXj1P6xsoTEBYPzjnfMtjfMzjaWt5exQljlAMNdIyiOOQpUBy2DkO4z4Lt20a1DwLuREi+pQHhoH3fARXzIbTB3lTkvNk4Zwm/Jzj8ZlO5kCmUg2xuWMorA8d6+uXq+yBcB1/HXqfcz5mXS4G0yFsonMDcYxA3d3WxcFa3vBXFAywzjtaqfLahhLUjzIiau7uLkPic0yqf1QIvHQ7w8n4eXiDv9Hg3tmIf+9BJQxZgD0alNRDL2DNqatgzl1MbyGPthaeWEQnq8hAFZ40KzwQTh5xCTCu+xxU+Cs4oZmgAx7pTMEJGOjllyXy5/38RHa+NPnB/Blu9fGCFYIXyz3KzOnfEXYM+x+AcPDWwpftok91nVAC5piF76UwlESeUy2ciGJUWIZR1GIZjtZiSiIDA/HL+CJvNlKBny5STE83OUtkB5SLHNwUVRUGVsuVcpFS+tVCqMhRtssumHAkTbjIs6r+DSqWIRIJc4rGg8v0IxTgVxxZ7LZ7vgLFkXXnlyuZcFb2zczDmc5rEuSVmj0PAaiR1rLnps+tV2wMkSNDsGQU5E5Au/JQn1fvnFeUMLZgzWLm8omE1pSmPHnENp5weXWX2FBEkZx2VYiRfxaDAXb88FnmgLVdBGxo7+khLl+mTv2M5rRXm7F3Z2fnB+dYBLml6RYAYgZOJFLUhKjHVFPc2DzfW+X1t28Qco5fvlUe6WxO2epW+0lzqbd4q5uBmDzSbvvQPrPDLtzapporF9cPtkaCAY8+XmBxdAn4dv/C/2T5z/kdaick5XST5Ugk+mFgYgb+CB2Et7APLftfyDO6tofbOSXrMqU5nGbj/pc5mUEEerdxDqJNfWMHnffrG+Ovp/8R6x9HlJUKcNVNXYdBpo7VqW3VPG4gwhvr3O1kcKSyMCKWq4Jk2O7nYmj4+LMRE9cZWoz5Sp7AqZ5YdKhR+1iLmfPzggcLCs6VyYCYfbms7lOptO3i4NZVuORf0piRPndLV4WWRyLJEPLKEIonE0iWyuDphOV2/hG58i26jbrPRcEhLo0+h0zH2TE7WTPYu9koOx/nX+vhONjTNYQPIejpptjTZnZZk0uJwtJwLnHbJ0005lC1+uTygVsh9AblStUR8CjVx4nPl9gcNWS0/rIyzdAUHI0Foh6lf1WBfHUfeD7m13HlGNkxikkpMEkyw9t2IWh3V6dQR7qzVRtW+RY1Gy6UxiUz+88gk8vllQB5PQQObhuQJW02NuVCAv+lz6iWEUjC0nCnS/YPDB9RylEKUUsPhPjZOIWJE2JECV0rtMkcqTETJ5dZQX5haCjQlDqs/FaYOUMOhVKvyMGEv8ryDaOdoJ8Jghz0QMJkCfpfj54vD6A85uf/n5Pyfm2PvTDA9soNa43yNUiCbMytjVvnX/4Y4l6JG1S+URApBzPytGUL22wV8gJ5ZYN/8BoxlYouP1EISYaLWaywZP4vNnJsCpvIUdMAU/Ag2O6qZgX1QwOzd7HZZ8X4vj3u/lXPe7yTk/X7mt/sgE5KBR5sVBp1WGHRcYVCpzHEhVMkhvpJDPFdOC8ekkFh73lVFrG03qYjlORmA1FPg/U587T7IRalHsPYJqQc5IQMgL0IArAqQdhdrvYALY+osQHi/l83eb2W99zsReb+fxnYfZKsM49FcJWzqDaCNSpikVH3qd30vvd8L3futkNu9Y4dMUtECJWlKA2iLkpRyCHhMu5UBOV9JQlAGaPPYA3IKl1PTcKG9lUWc9XVAtuB+uV3F0+H7wNCJZ27gwar9NnsDVbtvF+vVtHtg513rW05dfFSyxLc9tbCuiPt81mtALlzYs7S97fYhHDnH5ozJ3oI6DigG6ZJ2ycHEwzypDymKg4t+UwDZBr0qtLdnrPPbfcLfUfIdXmR9d7Cnyncf+OOH4ja4z33NZhd4TjAAkP+f+kh4IEKeP8AGoNaNOU26TaryceJCHiBf5OoR+ZuAlam+czclBvAgtpUY2tILb1qtxBYztrzvn9mQbqO8cgu4WtnPYw7kb4IKASQ/aYUAp3eqJmWau9BqyLTrNLhSD6Tchc6AD0PNp/iTWKMgc2mwGMDDQqlJf02ku6sOep2x1Z2rD/Lvwvzs3s+xugaJb+Mk1wO5xPxww64rxB6Z9lTKoXhyRg2xwz4q5wD1ocaQoW9suwDj2M0Z23LFfRKg9/O+dN/VO0rhDefXh+/vxNNB2Q5n7REwtAt5Bt/DO5dniVE3W6GDxSsH6mO5VeYSBSd36pGPiZuCAHLDre/O4OcuX4r/pZCxewCfzv88IHh9bc8vnGt30kxuwAwFEOC/kfgK7OZ0IDZvr59yEPA2UEfIulnnqJBTfJ7jMl7pIp6LjwdR92Xh5ZWZttjPwMrcTbGHxaAFwIaSafDt3NOUVkwZ7L6QMdaF11RkguLCUUUF2sqjEHK5ZkFpucTmChQODOQVD7+YBFfufIj3x/8eL+Nn+yd2stSCL5o2367pU5p8Ao6V8vIVVb5mY3S9l2iZxt3PaGyC8UWP9j6bd1hKkxfYv68ocy/2I5m0f+MuCQt/2bRpYM0V0vzLnnI5+ZIxX8veL8qpI/G8iqPLZ8MN3Y0XI2YCcvIvfZzyc4887xMXAQqsrc0H2NTjuPmUMh+S5G96g3JooUIu7LBBDdOWFY7hRCUnavkpwVB9S5JuEB/2bX2WUL/hjAqa/hOj0LZkkBgBHPUzY3Sq9tqzeJsq8C5FLPiZL7eWwj4gB72tUbU9lNCqCGi078iG8dnRwprJjT0nq5oo44OhHfC8DvILR2JgXtrUocKNYweizwJdvEtVJCu/kpeR5zqE9wo+xPYQyQYBv4qLpev/A9sQ8zxcqppHVkr5ua5oWBnzhKyMo5tzhB5w8C13X+JCHEt8JDb55+htd+TaCssAjjvyU0MDAfxkOmg/crpeswkOmLXAIBMVAHcDb/0RxTb2R2W61R9T5d1U3Nwf4kV1x5A4EuA3ZtwcUw1I6zedkImBkZ1QXYI+26crimGdmBVFdWOPGcxaPQ+21wy2+43lxDRpKTDs6caj7aL/xtIGjIkzdNPpsWIkow0a55zajZxOSWPX6tPFBgi9tEf1St5jWmqvQfgChkUN7LQZi9/9izHSsTBwcKtTw6eZG9usGqjGrWUNRmjWgF2KUB4+aMWYzQF1ggk=) format('woff2');}
   @font-face{font-family:'Barlow SC';font-weight:500 900;font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAAWEAA4AAAAAClgAAAUxAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGiAbgT4cKgZgAFQRCAqJZIgZATYCJAMwCxoABCAFg1YHIBt8CFGUME4TxY+DnMzVPFCpVHGFOOLBsrNlje/UHY/5z+Omf+5LUmiSOgzqqQpU1KjqRJTta5mL0m8iPP9y4899tcCTyNsCap61tRVRJDF/gb/XgDZq+H/+Wun7mxyJUVhgS6sLvIBRM/03+pqO1souC/CMZvgiCxv4LGopz7PKFH5u2wYBZAAAEEaFACQJuX2RPyO25ZeaYP90ThgFezwA/48Bd++4UVDDkAmP9WdE1Rj/Ff3CxWIEKej/v9FFGABTnEm3UQEMc/tij91U/sIxJ/Avdea/VR1qhIEIiViGvSE4ULBSPyKJ8bFWA3hgL9ECJY10wBgjsF41IZB3Q6Y9uxGXyUs5y33RiQC/kgCAAKCu8wAF955WQINDZC+8TIBIjWHxpmhqV87+/z/QMiBra/jvObxfQbAouwC8GQuSI9iZOQAAGQDoAbZAH9APEAzwAADACrIqYZJwZ3myHE0Rmup6WffCaiXOPDAgWV68ACwXxf6VROanYv9jME8ky7Mhaiy/Sup1XQF4LlrkAs+v/KePn5uWay9gjmb9abE/cKXOe5V2hWTZR+b0laLVukFqW/dHZD74sPiu1Tre2fX3MefAg6IXqYzPV3YyzzdWUb2ZuFP7Ss152WStW0tm99v/ftJWrCKaS2avtRfF/vP69ZjjueaCZLnkfjW4AOd6zsYHslEMLsJpgT0n4k68uIKfPU950/XwvsSZV2pMmv5BXoPMuvpVRL30AewKHI7OovXUztGYlq9SGhioN0vSexfJfEmyXMCc8+L7Vi8BUrt2zZlYPOe+mzDWPxfvqrpi4tvSQ9PLRCualdVtjG9O0Ql9QosR0EW8FhXZHx0ZvVc39ERWCELzGFdE0O369d2Tx/SgoM1sX0OYM8Lba+4pFztyX4+0Cxvzt6LvmyvmSleXcE5GZ3+rgVWK7b2lbhg1HUkTdiImyjvI/aRS8qjIYCxLrBvX3ZbVHR3XmKyduTmXsFWGMI9g9xVZTQXBORGRhXHI/f3Ut/LGhJljJts/OSyzCvnyYk3Jv3m2nMG5OSersVTMby2vmWWbU1ORnTfDKZrT+RmSojNWKcqqClOcIa/ilOLzagY21xQXZ4pVMWuj5LAx/yiu+cvEXOnpEt7R19nvloHlq6pKEtSCQvVr5/RPfX0W6fWvH1ydo63Kzs7vrqyu7anOIwBnqtp518Wg652ldzkdcfH7TJ+3IxGrkSk3fdy0wjp+a4osOzCjY5E2Wh1ym1MvbXM3cNH98juZ65/JbR4XmxeYaRN8l1fNXR0OJ2lRFYxTeA1WQSgXautZviy3YHjuZG/vAgaf6WQvdITlJ5czUYoU3eIknU6KcxMjZak8PyVeP+CLACqSSS4FKWcW3cIFZPOwjHQiBABDn74YOhEDuMwtFtrRmdqKAHSN+9Lv9+B2h9Rf1SruCwDeUP2zqpOg2z3xP94BfDifAkCFAQCCH1oSAqPnAUl95WwFNsOgTX5Gpm9MEQLzldDey/zrVp/q/xEUDi0CyCYQbKbadWs8HqDShEOjLYClMGAnqZbaGXsP7Zxy78zkgXaBW0Ifh43E5CLHaGNMNc5Qgw0xgcIomkEChckQvRTZOo0zwmiTKSqNM9owvbpXLZxlogmGGG2c8RTBuy00wRjjJYsSZbChsMaJukTqxrWRogzD3AQxs+uMuUJO7F+j10hDKfetjdKjt0bjZ/ZAuGyBRnDVuH2wiQPETh9jEClWtEQpTKpla5RyCi3GE/4joI54JR66YoZCp2ffEieF+v8EIwA=) format('woff2');unicode-range:U+011E,U+011F,U+0130,U+015E,U+015F,U+20BA;}
   html[data-gor="gosterge"]{--r-kart:6px;--r-dugme:5px;--r-alan:5px;--r-cip:4px;--dar:'Barlow SC','Roboto Condensed','Arial Narrow',sans-serif;}
-  html[data-gor="gosterge"] :is(h1,h3,.view-title,.section-title,.tile-name,.tkv-bas-yz b,.tkv-ayad b,.tkv-g b,.tkv-g small,.tkv-gun-bas b,.count-val,.counter-name,.bx-kol-bas,.primary-btn,.save-btn,.copy-btn,.sf-steps button,.it-bas,.ts-row .t,.ar-ad,.side-title,.date-label,.chip,.type-btn,.linkbtn,.mf-k > b,.kmar-btn,.se-q){font-family:var(--dar);letter-spacing:0;font-weight:600;}
+  html[data-gor="gosterge"] :is(h1,h3,.view-title,.section-title,.tile-name,.tkv-ayad b,.tkv-g b,.count-val,.counter-name,.bx-kol-bas,.primary-btn,.save-btn,.copy-btn,.sf-steps button,.it-bas,.ts-row .t,.ar-ad,.side-title,.date-label,.chip,.type-btn,.linkbtn,.mf-k > b,.kmar-btn,.se-q){font-family:var(--dar);letter-spacing:0;font-weight:600;}
   html[data-gor="gosterge"] h1{font-size:33px;line-height:1.05;} html[data-gor="gosterge"] body.desktop h1{font-size:46px;}
   html[data-gor="gosterge"] .view-title{font-size:25px;} html[data-gor="gosterge"] .section-title{font-size:19px;} html[data-gor="gosterge"] .sheet h3{font-size:23px;}
   html[data-gor="gosterge"] :is(.primary-btn,.save-btn,.copy-btn){font-size:18px;} html[data-gor="gosterge"] .chip{font-size:15px;} html[data-gor="gosterge"] .counter-name{font-size:19px;} html[data-gor="gosterge"] .count-val{font-size:32px;min-width:44px;}
@@ -999,7 +944,6 @@
   html[data-gor="gosterge"] .tile .tile-name,html[data-gor="gosterge"] body.desktop .tile .tile-name{font-size:18px;line-height:1.05;} html[data-gor="gosterge"] body.desktop .tile .tile-name{font-size:21px;}
   html[data-gor="gosterge"] .tile .tile-stat{font-size:12px;line-height:1.25;}
   @media (hover:hover){ html[data-gor="gosterge"] .tile:hover{background:var(--asphalt-2) !important;} }
-  html[data-gor="gosterge"] .tkv-gun{gap:0;border:1px solid var(--bd);border-radius:5px;overflow:hidden;} html[data-gor="gosterge"] .tkv-gun .tkv-g{border:0;border-right:1px solid var(--bd);border-radius:0;} html[data-gor="gosterge"] .tkv-gun .tkv-g:last-child{border-right:0;} html[data-gor="gosterge"] .tkv-g b{font-size:23px;line-height:1.1;} html[data-gor="gosterge"] .tkv-g small{font-size:12.5px;} html[data-gor="gosterge"] .tkv-ay .tkv-g{border-radius:3px;}
   html[data-gor="gosterge"] .hh-ikon{border-radius:5px;}
   html[data-gor="gosterge"] .alt-menu{padding-top:0;} html[data-gor="gosterge"] .alt-menu button{padding-top:9px;box-shadow:inset 0 3px 0 transparent;} html[data-gor="gosterge"] .alt-menu button.on{box-shadow:inset 0 3px 0 var(--dolgu);} html[data-gor="gosterge"] .alt-menu button.on svg{background:none;}
   html[data-gor="gosterge"] #sideNav button.on{box-shadow:inset 4px 0 0 var(--dolgu);border-radius:0;}
@@ -1022,7 +966,6 @@
   html[data-gor="liste"] .tile .tile-name,html[data-gor="liste"] body.desktop .tile .tile-name{flex:0 1 auto;font-size:16px;font-weight:650;white-space:nowrap;} html[data-gor="liste"] .tile .tile-stat{flex:1 1 0;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;}
   html[data-gor="liste"] .tile .tile-badge{position:static;order:3;flex:none;}
   @media (hover:hover){ html[data-gor="liste"] .tile:hover{background:var(--asphalt-2) !important;} }
-  html[data-gor="liste"] .tkv-g:not(.sec){background:none;border-color:transparent;} html[data-gor="liste"] .tkv-g.bug:not(.sec){border-color:var(--stripe);}
   html[data-gor="liste"] .chip.sel,html[data-gor="liste"] .type-btn.active{background:color-mix(in srgb,var(--dolgu) 20%,var(--card)) !important;color:var(--off-white) !important;box-shadow:inset 0 0 0 1.5px var(--dolgu);}
   html[data-gor="liste"] .bx-sek .chip:not(.sel){background:none;} html[data-gor="liste"] .alt-menu{background:var(--card);border-top-color:transparent;} html[data-gor="liste"] .alt-menu button.on svg{background:none;}
   /* ---------------- RENKLİ: üstte renk bandı, her araç kendi renginde, yuvarlak ve iri ---------------- */
@@ -1039,7 +982,6 @@
   html[data-gor="renkli"] .tile{--c:var(--dolgu);--ic-yz:#16181B;border:0 !important;border-radius:24px;padding:16px;min-height:126px;background:color-mix(in srgb,var(--c) 17%,var(--card)) !important;} html.light[data-gor="renkli"] .tile{--ic-yz:#fff;background:color-mix(in srgb,var(--c) 15%,#fff) !important;}
   html[data-gor="renkli"] .tile.blue{--c:var(--blue);} html[data-gor="renkli"] .tile.sky{--c:#4FB3E8;} html[data-gor="renkli"] .tile.amber{--c:#E8A23B;} html[data-gor="renkli"] .tile.lime{--c:#9CCB4A;} html[data-gor="renkli"] .tile.purple{--c:#9B7BF5;} html[data-gor="renkli"] .tile.rose{--c:#F0627A;} html[data-gor="renkli"] .tile.orange{--c:var(--orange);} html[data-gor="renkli"] .tile.teal{--c:#3CB5A8;} html[data-gor="renkli"] .tile.green{--c:var(--green);} html[data-gor="renkli"] .tile.slate{--c:#8D9DB5;}
   html[data-gor="renkli"] .tile .tile-icon,html.light[data-gor="renkli"] .tile .tile-icon{width:46px;height:46px;border-radius:23px;background:var(--c) !important;color:var(--ic-yz) !important;} html.light[data-gor="renkli"] .tile .tile-icon{background:color-mix(in srgb,var(--c) 74%,#141420) !important;} html[data-gor="renkli"] .tile .tile-name{margin-top:auto;}
-  html[data-gor="renkli"] .tkv-g{border-color:transparent;border-radius:18px;} html[data-gor="renkli"] .tkv-g.bug:not(.sec){border-color:var(--stripe);}
   html[data-gor="renkli"] .sf-steps button{border-radius:18px;}
   html[data-gor="renkli"] .alt-menu{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:5px 8px;border:1px solid var(--line);border-radius:30px;background:var(--card);box-shadow:0 8px 28px rgba(0,0,0,.28);} html.light[data-gor="renkli"] .alt-menu{box-shadow:0 8px 28px rgba(24,24,40,.16);}
   html[data-gor="renkli"] .alt-menu button.on svg{background:var(--dolgu);color:var(--dolgu-yz);}
@@ -1055,6 +997,113 @@
   .gr-z{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;} .gr-z .chip{display:flex;align-items:center;gap:9px;margin:0;color:inherit;font-family:inherit;} .gr-z .chip i{width:22px;height:22px;border-radius:50%;border:1px solid var(--bd2);flex:none;}
   .side-foot .gr-btn{width:100%;margin-bottom:8px;padding:9px 12px;}
   .gr-b{font-size:14px;font-weight:700;margin:18px 0 10px;} .gr-b:first-of-type{margin-top:12px;}
+  /* ================= build119: TAKVİM (gösterge bandı + telefon şeridi + bilgisayar panosu) ================= */
+  .tk-ik{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block;}
+  .tkv{--rt:22px;--ara:#5B9BD5;--hat:#EBA834;--haty:#F0B245;position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--rt);margin:0 0 16px;}
+  html.light .tkv{--ara:#2F7FC1;--haty:#955F00;}
+  /* gösterge bandı: ince karbon doku, iki temada da koyu */
+  .tkv-ust{position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px 10px;color:#F4F5F6;border-radius:calc(var(--rt) - 1px) calc(var(--rt) - 1px) 0 0;background-color:#121417;
+    background-image:linear-gradient(180deg,rgba(255,255,255,.075),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.34) 0 2px,transparent 2px 5px);box-shadow:inset 0 -1px 0 rgba(255,255,255,.07);}
+  .tkv.kucuk .tkv-ust{border-radius:calc(var(--rt) - 1px) calc(var(--rt) - 1px) 0 0;}
+  .kd{width:118px;height:auto;flex:none;overflow:visible;}
+  .kd path,.kd line{fill:none;stroke-linecap:round;} .kd-ray{stroke:rgba(255,255,255,.13);stroke-width:7;} .kd-gec{stroke:var(--gos);stroke-width:7;stroke-dasharray:100 200;stroke-dashoffset:100;transition:stroke-dashoffset .75s cubic-bezier(.3,.9,.4,1);}
+  .kd-cz{stroke:rgba(255,255,255,.38);stroke-width:1.5;} .kd-nk{stroke:#121417;stroke-width:2;} .kd-nk.bx{fill:#6FB1EA;} .kd-nk.is{fill:#EBA834;} .kd-nk.kir{fill:#FF6166;}
+  .kd-ibre{transform-origin:60px 58px;transition:transform .75s cubic-bezier(.3,1.25,.5,1);} .kd-ibre path{fill:#fff;} .kd-ibre.park{opacity:.28;}
+  .kd-say{font-size:27px;font-weight:800;fill:#fff;text-anchor:middle;} .kd-yz{font-size:9.5px;font-weight:600;fill:rgba(255,255,255,.66);text-anchor:middle;} .kd-tm{stroke:var(--gos);stroke-width:3.4;}
+  .tkv-oz{flex:1;min-width:0;} .tkv-oz > b{display:block;font-size:22px;font-weight:800;letter-spacing:-.4px;line-height:1.15;text-transform:capitalize;} .tkv-oz > span{display:block;font-size:13px;color:rgba(255,255,255,.72);margin-top:2px;}
+  .tkv-sira{display:flex;align-items:center;gap:8px;width:100%;margin-top:9px;padding:8px 10px;border:0;border-radius:11px;background:rgba(255,255,255,.09);color:#fff;font:inherit;font-size:13px;font-weight:700;text-align:left;cursor:pointer;transition:background-color .15s;} .tkv-sira:active{background:rgba(255,255,255,.17);} @media (hover:hover){.tkv-sira:hover{background:rgba(255,255,255,.15);}}
+  .tkv-sira .tk-ik{width:15px;height:15px;color:var(--gos);} .tkv-sira > span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tkv-sira small{display:block;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.7);} .tkv-sira.gec{background:rgba(255,97,102,.2);} .tkv-sira.gec .tk-ik{color:#FF8A8E;}
+  .tkv-kont{position:absolute;top:9px;right:9px;display:flex;gap:2px;} .tkv-kont button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:34px;height:34px;padding:0 8px;border:0;border-radius:10px;background:none;color:rgba(255,255,255,.72);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background-color .15s,color .15s;} .tkv-kont button:active{background:rgba(255,255,255,.16);} @media (hover:hover){.tkv-kont button:hover{background:rgba(255,255,255,.12);color:#fff;}}
+  .tkv-kont button.on{background:var(--gos);color:#16181B;} .tkv-kont .yzi{display:none;} body.desktop .tkv-kont .yzi{display:inline;} .tkv-kont .tk-kuc .tk-ik{transition:transform .25s;} .tkv.kucuk .tk-kuc .tk-ik{transform:rotate(-90deg);}
+  .tkv.yukleniyor .tk-yen .tk-ik{animation:bxDon .9s linear infinite;}
+  /* gövde */
+  .tkv-govde{padding:12px 12px 12px;} .tkv-sol{min-width:0;}
+  .tkv-nav{display:flex;align-items:center;gap:4px;margin:0 0 8px;} .tkv-ayad{flex:1;min-width:0;text-align:center;line-height:1.15;} .tkv-ayad b{font-size:17px;font-weight:800;letter-spacing:-.2px;text-transform:capitalize;} .tkv-ayad small{display:block;font-size:12px;color:var(--steel-dim);margin-top:1px;}
+  .tkv-ok{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:12px;background:none;color:var(--steel);cursor:pointer;flex:none;transition:background-color .15s,transform .2s;} .tkv-ok:active{background:var(--asphalt-2);transform:scale(.92);} @media (hover:hover){.tkv-ok:hover{background:var(--asphalt-2);}}
+  .tkv-bugun{border:1px solid var(--line);border-radius:999px;background:none;color:var(--stripe);font:inherit;font-size:13px;font-weight:700;padding:7px 13px;cursor:pointer;flex:none;} .tkv-bugun.gizli{display:none;}
+  .tkv-seg{display:flex;padding:3px;border-radius:999px;background:var(--asphalt-2);border:1px solid var(--line);flex:none;} .tkv-seg button{border:0;background:none;color:inherit;font:inherit;font-size:13px;font-weight:700;padding:7px 15px;border-radius:999px;cursor:pointer;} .tkv-seg button.on{background:var(--dolgu);color:var(--dolgu-yz);}
+  .tkv-izgara{overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;} .tkv-ray{will-change:transform;}
+  .tkv-gad{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--bo,2px);} .tkv-gad span{text-align:center;font-size:12px;font-weight:600;color:var(--steel-dim);padding:2px 0 4px;}
+  .tkv-gun,.tkv-ay{--bo:2px;--h:64px;position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--bo);} .tkv-ay{--h:44px;}
+  .tkv-pil{position:absolute;z-index:0;width:calc((100% - 6*var(--bo))/7);height:var(--h);left:calc((100% + var(--bo))/7*var(--s));top:calc((var(--h) + var(--bo))*var(--r,0));border-radius:16px;background:var(--dolgu);transition:left .32s cubic-bezier(.3,1.2,.4,1),top .32s cubic-bezier(.3,1.2,.4,1);} .tkv-ay .tkv-pil{border-radius:13px;}
+  .tkv-g{position:relative;z-index:1;height:var(--h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:none;border:0;padding:0;border-radius:14px;color:inherit;font:inherit;cursor:pointer;transition:color .2s,transform .2s;} .tkv-g:active{transform:scale(.92);}
+  .tkv-g small{font-size:12px;font-weight:600;color:var(--steel-dim);line-height:1.2;} .tkv-g b{font-size:18px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;} .tkv-ay .tkv-g b{font-size:16px;}
+  .tkv-g.paz b{color:#E5484D;} .tkv-g.gecmis:not(.sec){opacity:.5;} .tkv-g.bug:not(.sec) b,.tkv-g.bug:not(.sec) small{color:var(--stripe);font-weight:800;} .tkv-g.sec,.tkv-g.sec small,.tkv-g.sec b{color:var(--dolgu-yz);}
+  .tkv-nok{display:flex;justify-content:center;gap:3px;height:5px;} .tkv-nok em{width:5px;height:5px;border-radius:50%;background:var(--ara);} .tkv-nok em.is{background:var(--hat);} .tkv-nok em.kir{background:#E5484D;} .tkv-g.sec .tkv-nok em{background:var(--dolgu-yz);}
+  .tkv-tut{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:4px 0 0;padding:7px 0 6px;border:0;background:none;color:var(--steel-dim);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;touch-action:none;} .tkv-tut .tk-ik{width:15px;height:15px;transition:transform .3s;} .tkv.ay .tkv-tut .tk-ik{transform:rotate(180deg);}
+  /* günün akışı */
+  .tkv-liste{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;} .tkv-gunluk{touch-action:pan-y;}
+  .tkv-gb{display:flex;align-items:baseline;gap:8px;padding:14px 2px 4px;font-size:13px;color:var(--steel-dim);} .tkv-gb b{font-size:15px;color:var(--off-white);text-transform:capitalize;}
+  .tkv-sat{position:relative;display:flex;align-items:center;gap:0;min-height:58px;padding:5px 0;} 
+  .tkv-saat{width:50px;flex:none;align-self:stretch;border:0;background:none;padding:0;color:var(--off-white);font:inherit;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;text-align:left;cursor:pointer;} span.tkv-saat{cursor:default;}
+  .tkv-iz{position:relative;width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ara) 20%,var(--card));color:var(--ara);margin-right:11px;} .tkv-iz .tk-ik{width:15px;height:15px;} .tkv-sat.is .tkv-iz{background:color-mix(in srgb,var(--hat) 20%,var(--card));color:var(--haty);} .tkv-sat.gec .tkv-iz{background:color-mix(in srgb,#E5484D 20%,var(--card));color:#E5484D;}
+  .tkv-gunluk .tkv-sat + .tkv-sat::before{content:'';position:absolute;left:64px;top:-14px;width:2px;height:28px;background:var(--line);}
+  .tkv-yz{flex:1;min-width:0;cursor:pointer;} .tkv-yz b{display:block;font-size:15px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tkv-yz .sub{margin-top:1px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tkv-sat.is .tkv-yz b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;} .tkv-sat.gec .tkv-yz b,.tkv-sat.gec .tkv-saat{color:#E5484D;} .tkv-sat.gecti .tkv-saat{color:var(--steel-dim);}
+  .tkv-dg{display:flex;gap:6px;flex:none;margin-left:8px;} .tkv-dg a,.tkv-dg button{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:none;color:var(--steel);cursor:pointer;transition:background-color .15s,color .15s,transform .2s;} .tkv-dg a:active,.tkv-dg button:active{transform:scale(.9);} @media (hover:hover){.tkv-dg a:hover,.tkv-dg button:hover{background:var(--asphalt-2);}}
+  .tkv-dg .ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,transparent);} @media (hover:hover){.tkv-dg .ok:hover{background:var(--green);color:#fff;}}
+  .tkv-sat.bitti{animation:tkBitti .42s ease-in forwards;} .tkv-sat.bitti .ok{background:var(--green);color:#fff;} .tkv-sat.bitti .tkv-yz b{text-decoration:line-through;}
+  .tkv-simdi{display:flex;align-items:center;gap:8px;height:18px;font-size:12px;font-weight:700;color:var(--stripe);font-variant-numeric:tabular-nums;} .tkv-simdi::after{content:'';flex:1;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--dolgu),transparent);} .tkv-simdi span{width:42px;}
+  .tkv-bos{font-size:14px;color:var(--steel-dim);padding:16px 4px 12px;} .tkv-isk{height:46px;border-radius:14px;margin:8px 0;background:linear-gradient(100deg,var(--asphalt-2) 40%,color-mix(in srgb,var(--off-white) 9%,var(--asphalt-2)) 50%,var(--asphalt-2) 60%) 0 0/220% 100%;animation:tkIsk 1.2s linear infinite;}
+  .tkv-acb{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;padding:11px 2px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer;} .tkv-acb i{margin-left:auto;font-style:normal;} .tkv-acb i .tk-ik{transition:transform .25s;} .tkv-acb.ac i .tk-ik{transform:rotate(180deg);} .tkv-acb span{color:var(--steel-dim);font-weight:600;}
+  .tkv-son{display:flex;gap:8px;margin-top:8px;} .tkv-son button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:13px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background-color .15s;} .tkv-son button:active{background:var(--asphalt-2);} @media (hover:hover){.tkv-son button:hover{background:var(--asphalt-2);}} .tkv-son button .tk-ik{width:16px;height:16px;color:var(--stripe);}
+  .tkv-alt{font-size:12px;color:var(--steel-dim);margin:0;padding:0 14px 12px;}
+  /* telefon: ana ekranda küçültülmüş kart + ayrı tam ekran Takvim */
+  .tkv.kucuk .tkv-nav,.tkv.kucuk .tkv-tut,.tkv.kucuk .tkv-liste{display:none;} .tkv.kucuk .tkv-govde{padding:8px 10px;}
+  body:not(.desktop) .tkv:not(.tam) .tkv-alt,.tkv.kucuk .tkv-alt{display:none;}
+  .tkv.tam{border:0;background:none;border-radius:0;box-shadow:none !important;} .tkv.tam .tkv-ust{border-radius:20px;} .tkv.tam .tkv-govde{padding:0;} .tkv.tam .tkv-alt{padding:14px 2px;text-align:center;}
+  .tkv.tam .tkv-sol{position:sticky;top:66px;z-index:6;margin:0 -14px;padding:10px 14px 0;background:var(--asphalt);} .tkv.tam .tkv-liste{padding-top:8px;} body.desktop .tkv.tam .tkv-sol{position:static;margin:0;padding:14px 0 0;}
+  .tkv.tam .tkv-iz{background:color-mix(in srgb,var(--ara) 20%,var(--asphalt));} .tkv.tam .tkv-sat.is .tkv-iz{background:color-mix(in srgb,var(--hat) 20%,var(--asphalt));} .tkv.tam .tkv-sat.gec .tkv-iz{background:color-mix(in srgb,#E5484D 20%,var(--asphalt));}
+  /* bilgisayar */
+  body.desktop .tkv-ust{padding:14px 20px 12px;gap:22px;} body.desktop .kd{width:136px;} body.desktop .tkv-oz{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:34px;align-items:center;} body.desktop .tkv-oz > b{font-size:28px;} body.desktop .tkv-oz > span{font-size:14.5px;grid-column:1;} body.desktop .tkv-siralar{grid-column:2;grid-row:1 / span 2;display:flex;gap:10px;margin-right:170px;} body.desktop .tkv-sira{flex:0 1 290px;min-width:0;margin:0;padding:12px 14px;font-size:15px;} body.desktop .tkv-sira:nth-child(n+2){background:rgba(255,255,255,.045);} body.desktop .tkv-sira.gec{background:rgba(255,97,102,.2);} @media (max-width:1500px){body.desktop .tkv-sira:nth-child(n+3){display:none;}} body.desktop .tkv-sira small{font-size:13px;}
+  body.desktop .tkv-govde{padding:14px 18px 16px;} body.desktop .tkv-ayad{text-align:left;flex:0 1 auto;margin:0 10px 0 6px;display:flex;align-items:baseline;gap:10px;} body.desktop .tkv-ayad b{font-size:20px;} body.desktop .tkv-ayad small{font-size:14px;} body.desktop .tkv-seg{margin-left:auto;} body.desktop .tkv-tut{display:none;}
+  .tkv-pano{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;}
+  .tkv-kol{display:flex;flex-direction:column;min-height:206px;border-radius:14px;background:var(--asphalt-2);padding:6px;transition:background-color .15s,box-shadow .15s;} .tkv-kol.bug{background:color-mix(in srgb,var(--dolgu) 11%,var(--card));box-shadow:inset 0 0 0 1.5px var(--dolgu);} .tkv-kol.gecmis{opacity:.6;}
+  .tkv-kolb{display:flex;align-items:baseline;gap:7px;width:100%;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;padding:6px 7px;cursor:pointer;} .tkv-kolb b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;} .tkv-kolb small{font-size:13px;font-weight:600;color:var(--steel-dim);} .tkv-kolb i{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:700;color:var(--steel-dim);} .tkv-kol.paz .tkv-kolb b{color:#E5484D;} .tkv-kol.bug .tkv-kolb small,.tkv-kol.bug .tkv-kolb b{color:var(--stripe);} .tkv-kol.sec:not(.bug) .tkv-kolb{background:color-mix(in srgb,var(--off-white) 9%,transparent);}
+  .tkv-kolg{display:flex;flex-direction:column;gap:6px;flex:1;padding:4px 0 2px;max-height:392px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--bd2) transparent;} .tkv-k{flex:none;}
+  .tkv-k{position:relative;padding:8px 9px 8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);cursor:grab;overflow:hidden;transition:transform .18s,box-shadow .18s,border-color .15s;} .tkv-k::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ara);} .tkv-k.is::before{background:var(--hat);} .tkv-k.gec::before{background:#E5484D;} .tkv-k.gecti{opacity:.75;}
+  @media (hover:hover){.tkv-k:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(0,0,0,.6);border-color:var(--bd2);}}
+  .tkv-k small{display:block;font-size:12.5px;font-weight:700;color:var(--steel-dim);font-variant-numeric:tabular-nums;} .tkv-k.gec small{color:#E5484D;} .tkv-k b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;} .tkv-k span{display:block;font-size:12.5px;color:var(--steel-dim);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tkv-k .tkv-dg{position:absolute;top:5px;right:5px;margin:0;gap:4px;opacity:0;transition:opacity .15s;} .tkv-k:hover .tkv-dg,.tkv-k:focus-within .tkv-dg{opacity:1;} .tkv-k .tkv-dg a,.tkv-k .tkv-dg button{width:28px;height:28px;border-radius:9px;background:var(--card);} .tkv-k .tkv-dg .tk-ik{width:15px;height:15px;} @media (hover:none){.tkv-k .tkv-dg{display:none;}}
+  .tkv-kolek{display:grid;place-items:center;height:32px;margin-top:auto;border:0;border-radius:10px;background:none;color:var(--steel-dim);cursor:pointer;opacity:.55;transition:opacity .15s,background-color .15s;} .tkv-kol:hover .tkv-kolek{opacity:1;} .tkv-kolek:hover{background:color-mix(in srgb,var(--off-white) 9%,transparent);color:var(--off-white);}
+  .tkv-pano .tkv-simdi{height:12px;} .tkv-pano .tkv-simdi span{width:auto;}
+  .tkv-teps{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:13.5px;color:var(--steel-dim);} .tkv-teps > b{color:var(--off-white);font-size:14px;} .tkv-teps .tkv-k{padding:7px 12px 7px 14px;max-width:240px;} .tkv-teps .tkv-dg{display:none;} .tkv-teps .tkv-k b{-webkit-line-clamp:1;font-size:13.5px;}
+  body.desktop .tkv.ay .tkv-govde{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:22px;align-items:start;} body.desktop .tkv.ay .tkv-liste{border:0;margin:0;padding:0 0 0 22px;border-left:1px solid var(--line);} body.desktop .tkv.ay .tkv-gb:first-child{padding-top:9px;}
+  .tkv-ay.genis{--bo:5px;} .tkv-ay.genis .tkv-g{height:auto;min-height:94px;align-items:stretch;justify-content:flex-start;gap:3px;padding:6px;border-radius:12px;background:var(--asphalt-2);} .tkv-ay.genis .tkv-g:active{transform:none;} .tkv-ay.genis .tkv-g b{font-size:14.5px;padding:0 3px;} .tkv-ay.genis .tkv-g.sec{color:inherit;box-shadow:inset 0 0 0 2px var(--dolgu);} .tkv-ay.genis .tkv-g.sec b{color:var(--stripe);} .tkv-ay.genis .tkv-g.paz.sec b{color:#E5484D;}
+  .tkv-mini{display:block;padding:3px 6px 3px 9px;border-radius:6px;font-size:12px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:grab;background:color-mix(in srgb,var(--ara) 17%,var(--card));box-shadow:inset 3px 0 0 var(--ara);} .tkv-mini.is{background:color-mix(in srgb,var(--hat) 17%,var(--card));box-shadow:inset 3px 0 0 var(--hat);} .tkv-mini.gec{background:color-mix(in srgb,#E5484D 17%,var(--card));box-shadow:inset 3px 0 0 #E5484D;} .tkv-fazla{font-size:12px;font-weight:600;color:var(--steel-dim);padding:0 6px;}
+  .tkv [data-kol].ustu{background:color-mix(in srgb,var(--dolgu) 26%,var(--card)) !important;box-shadow:inset 0 0 0 2px var(--dolgu) !important;opacity:1;} .tkv-tasi{opacity:.3 !important;} .tkv-hay{position:fixed;z-index:9999;pointer-events:none;margin:0;box-shadow:0 18px 40px -8px rgba(0,0,0,.55);transition:rotate .15s,scale .15s;rotate:2deg;scale:1.04;cursor:grabbing;} body.tkv-surukle,body.tkv-surukle *{cursor:grabbing !important;user-select:none !important;-webkit-user-select:none !important;}
+  html body.desktop .shell{max-width:none;} html body.desktop:not([data-view]) .wrap,html body.desktop[data-view="home"] .wrap{max-width:none;}
+  /* geçişler */
+  .tkv-kay-s{animation:tkvKayS .3s cubic-bezier(.2,.8,.2,1);} .tkv-kay-g{animation:tkvKayG .3s cubic-bezier(.2,.8,.2,1);} .tkv-acil .tkv-sat,.tkv-acil .tkv-k,.tkv-acil .tkv-bos{animation:tkvAcil .3s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*35ms);}
+  @keyframes tkvKayS{from{transform:translateX(22%);opacity:0;}} @keyframes tkvKayG{from{transform:translateX(-22%);opacity:0;}} @keyframes tkvAcil{from{transform:translateY(9px);opacity:0;}}
+  @keyframes tkBitti{40%{transform:none;opacity:1;}100%{transform:translateX(36px);opacity:0;}} @keyframes tkIsk{to{background-position:-120% 0;}}
+  /* Geri al çubuğu */
+  .geri-al{position:fixed;left:50%;bottom:22px;z-index:70;display:flex;align-items:center;gap:14px;max-width:min(92vw,520px);padding:8px 8px 8px 16px;border-radius:15px;background:#121417;color:#F4F5F6;font-size:14px;font-weight:600;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 16px 40px -10px rgba(0,0,0,.6);transform:translate(-50%,26px);opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.2,1.25,.4,1),opacity .2s;} .geri-al.acik{transform:translate(-50%,0);opacity:1;pointer-events:auto;} .geri-al span{min-width:0;overflow:hidden;text-overflow:ellipsis;} .geri-al button{flex:none;border:0;border-radius:10px;padding:10px 14px;background:rgba(255,255,255,.12);color:var(--gos);font:inherit;font-weight:800;cursor:pointer;}
+  body:not(.desktop) .geri-al{bottom:calc(84px + env(safe-area-inset-bottom));} html[data-gor="renkli"] body:not(.desktop) .geri-al{bottom:calc(96px + env(safe-area-inset-bottom));} body:has(.sheet-bg.open) .geri-al{display:none;}
+  /* ================= build119: PREMİUM KATMAN (derinlik, geçiş, dokunma) ================= */
+  :root{--gos:#F5B700;--derin:inset 0 1px 0 rgba(255,255,255,.05),0 14px 26px -22px rgba(0,0,0,.95);} html.light{--derin:0 1px 2px rgba(22,24,32,.05),0 16px 28px -22px rgba(22,24,32,.3);}
+  html:not([data-gor="liste"]):not([data-gor="renkli"]) :is(.tkv,.section,.ts-row,.counter,.date-bar,.km-card,.bxy-kart,.ku-row){box-shadow:var(--derin);}
+  html:not([data-gor]) .tile,html[data-gor="kart"] .tile{box-shadow:var(--derin) !important;}
+  .tile{transition:transform .32s cubic-bezier(.2,1.5,.4,1),border-color .15s,background-color .15s;} .tile:active{transform:scale(.965);transition-duration:.08s;}
+  .tile .tile-icon svg{transition:transform .35s cubic-bezier(.2,1.6,.4,1);} @media (hover:hover){.tile:hover .tile-icon svg{transform:scale(1.12);}
+    html[data-gor="kart"] .tile:hover,html[data-gor="gosterge"] .tile:hover{background:radial-gradient(190px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--dolgu) 17%,transparent),transparent 72%),var(--card) !important;}}
+  .dalga{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.18;transform:translate(-50%,-50%) scale(0);animation:dalga .5s ease-out forwards;} @keyframes dalga{to{transform:translate(-50%,-50%) scale(1);opacity:0;}}
+  /* ekran geçişi: ileri sağdan, geri soldan; kısa */
+  .wrap{overflow-x:clip;}
+  .wrap > [id$="View"]{animation:gelIleri .2s cubic-bezier(.2,.8,.3,1);} body[data-yon="geri"] .wrap > [id$="View"]{animation-name:gelGeri;} @keyframes gelIleri{from{transform:translateX(16px);opacity:0;}} @keyframes gelGeri{from{transform:translateX(-16px);opacity:0;}}
+  /* pencere: yaylı açılış, aşağı çekerek kapatma */
+  .sheet-bg{animation:perde .18s ease-out;} @keyframes perde{from{background-color:transparent;}} .sheet{animation:pencere .34s cubic-bezier(.2,1.08,.35,1);} @keyframes pencere{from{transform:translateY(56px);opacity:.4;}} body.desktop .sheet{animation:pencereMasa .22s cubic-bezier(.2,1.1,.4,1);} @keyframes pencereMasa{from{transform:scale(.965);opacity:0;}}
+  /* alt menü: seçili zemin iki tuş arasında kayar */
+  .alt-menu{isolation:isolate;} .am-pil{position:absolute;z-index:-1;top:0;left:0;height:28px;width:52px;border-radius:14px;background:color-mix(in srgb,var(--dolgu) 22%,transparent);transition:transform .34s cubic-bezier(.3,1.25,.4,1),opacity .15s;pointer-events:none;} .alt-menu button.on svg{background:none !important;} .alt-menu button svg{transition:transform .3s cubic-bezier(.2,1.6,.4,1);} .alt-menu button:active svg{transform:scale(.86);}
+  html[data-gor="gosterge"] .am-pil{height:3px;border-radius:0;background:var(--dolgu);} html[data-gor="gosterge"] .alt-menu button.on{box-shadow:none;} html[data-gor="liste"] .am-pil{display:none;} html[data-gor="renkli"] .am-pil{background:var(--dolgu);}
+  .toast{transition:opacity .2s,transform .34s cubic-bezier(.2,1.3,.4,1);transform:translate(-50%,14px);} .toast.show{transform:translate(-50%,0);}
+  .chip,.ht-btn{transition:background-color .15s,border-color .15s,color .15s,transform .22s cubic-bezier(.2,1.6,.4,1);} .chip:active,.ht-btn:active{transform:scale(.95);}
+  /* ---- görünümlere göre takvim ---- */
+  html.gr-ozel .tkv{--rt:var(--r-kart);} html.gr-ozel .tkv.tam .tkv-ust{border-radius:var(--rt);} html.gr-ozel :is(.tkv-kol,.tkv-ay.genis .tkv-g){border-radius:min(var(--r-kart),16px);} html.gr-ozel :is(.tkv-k,.tkv-sira,.tkv-dg a,.tkv-dg button,.tkv-son button){border-radius:min(var(--r-dugme),14px);} html.gr-ozel .tkv-bugun{border-radius:var(--r-cip);}
+  html[data-gor="gosterge"] :is(.tkv-oz > b,.tkv-saat,.tkv-yz b,.kd-say,.tkv-kolb b,.tkv-kolb small,.tkv-gb b,.tkv-k b){font-family:var(--dar);font-weight:600;letter-spacing:0;} html[data-gor="gosterge"] .tkv-oz > b{font-size:26px;} html[data-gor="gosterge"] .tkv-saat{font-size:17px;} html[data-gor="gosterge"] .tkv-yz b{font-size:18px;} html[data-gor="gosterge"] .kd-say{font-size:31px;} html[data-gor="gosterge"] .tkv-kolb b{font-size:24px;} html[data-gor="gosterge"] .tkv-k b{font-size:17px;}
+  html[data-gor="gosterge"] .tkv-pil{border-radius:4px;} html[data-gor="gosterge"] .tkv-g b{font-size:22px;} html[data-gor="gosterge"] .tkv-iz{border-radius:4px;} html[data-gor="gosterge"] .tkv-ay.genis .tkv-g b{font-size:18px;}
+  html[data-gor="liste"] .tkv-ust{background:none;box-shadow:none;color:var(--off-white);--gos:var(--stripe);} html[data-gor="liste"] .tkv-oz > span,html[data-gor="liste"] .tkv-sira small,html[data-gor="liste"] .tkv-kont button:not(.on){color:var(--steel-dim);} html[data-gor="liste"] .tkv-sira{background:var(--asphalt-2);color:inherit;} html[data-gor="liste"] .kd-ray{stroke:var(--line);} html[data-gor="liste"] .kd-cz{stroke:var(--bd2);} html[data-gor="liste"] :is(.kd-say,.kd-ibre path){fill:var(--off-white);} html[data-gor="liste"] .kd-yz{fill:var(--steel-dim);} html[data-gor="liste"] .kd-nk{stroke:var(--card);} html[data-gor="liste"] .tkv-sira.gec{color:#E5484D;} html[data-gor="liste"] .tkv-kont button.on{background:var(--dolgu);color:var(--dolgu-yz);} html[data-gor="liste"] .tkv-dg a,html[data-gor="liste"] .tkv-dg button{border-color:transparent;background:var(--asphalt-2);} html[data-gor="liste"] .tkv.tam .tkv-ust{padding:0 0 4px;}
+  html[data-gor="renkli"] .tkv-pil{border-radius:20px;} html[data-gor="renkli"] .tkv-ay .tkv-pil{border-radius:50%;width:var(--h);margin-left:calc(((100% - 6*var(--bo))/7 - var(--h))/2);}
+  @media (prefers-reduced-motion: reduce){ .tkv-pil,.kd-ibre,.kd-gec,.tile,.am-pil,.toast,.geri-al,.chip,.ht-btn{transition:none !important;} .tkv-kay-s,.tkv-kay-g,.tkv-acil *,.tkv-isk,.sheet,.sheet-bg,.wrap > [id$="View"],.dalga,.tkv-sat.bitti{animation:none !important;} }
 </style>
 <script>
 /* sayfa çizilmeden: kayıtlı tema, görünüm ve renk (açılışta renk değişip göz kırpmasın) */
@@ -1100,6 +1149,12 @@ try{ (function(h, g){ var t = localStorage.getItem('bayi:tema'); if(t === 'light
     <div class="tile-grid" id="tileGrid"></div>
     <div class="linkgrid" id="linkGrid"></div>
     <div class="signature">Made By : İbrahim Boz</div>
+  </div>
+
+  <!-- ============ TAKVİM (telefonda tam ekran; #takvim kutusu ana ekranla burası arasında taşınır) ============ -->
+  <div id="takvimView" class="hidden">
+    <div class="back-row"><button class="back-btn" data-nav="home" aria-label="Geri">‹</button><div class="view-title">Takvim</div></div>
+    <div id="takvimTam"></div>
   </div>
 
   <!-- ============ RAPOR (R25 talep) ============ -->
@@ -2070,15 +2125,17 @@ async function copyText(text){
 /* ============================================================
    ROUTER
    ============================================================ */
-const VIEWS = ['homeView','raporView','sayacView','satisView','maliyetView','teknikView','notlarView','kampanyaView','yenisatisView','kullaniciView','sozlesmeView','odemeView','iskontoView','kodView','testView','evrakView','hizliView','leadView','aksesuarView','sepetView','yonetimView','takipView','bitrixView'];
+const VIEWS = ['homeView','takvimView','raporView','sayacView','satisView','maliyetView','teknikView','notlarView','kampanyaView','yenisatisView','kullaniciView','sozlesmeView','odemeView','iskontoView','kodView','testView','evrakView','hizliView','leadView','aksesuarView','sepetView','yonetimView','takipView','bitrixView'];
 function showView(name){
   if(ARSIV.includes(name)) name = 'home';
   VIEWS.forEach(v => document.getElementById(v).classList.toggle('hidden', v !== name + 'View'));
+  document.body.dataset.yon = name === 'home' ? 'geri' : 'ileri';
+  { const t = document.getElementById('takvim'), y = document.getElementById('takvimTam'), g = document.getElementById('tileGrid'); if(name === 'takvim'){ if(t.parentNode !== y) y.appendChild(t); } else if(t.parentNode === y) g.before(t); }
   document.body.dataset.view = name; markSide(name);
   window.scrollTo({top:0});
   if(name !== 'home' && homeEdit) setHomeEdit(false);
   if(name !== 'kullanici') kuStop();
-  if(name === 'home') renderHomeTiles();
+  if(name === 'home') renderHomeTiles(); else if(name === 'takvim'){ try{ tkvCiz(); tkvYukle(); }catch(e){ console.error(e); } }
   try{ amSec(name); }catch(e){}
   if(name === 'sozlesme') sblIsit('sozlesme.pdf', 'serif.ttf', 'sans.ttf', 'sozlesme.docx');
   else if(name === 'odeme') sblIsit('odeme.xlsx');
@@ -2383,96 +2440,209 @@ const tkvOfs = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDat
 const tkvPzt = n => n - ((tkvGun(n).getDay() + 6) % 7);   // o günün haftasının pazartesisi
 const tkvAyni = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const tkvBenimMi = r => r.user_id === (me && me.id) || (tkvEkip && clAdmin());
-function tkvGunOgeler(n){
-  const g = tkvGun(n), ben = me && me.id, o = [];
-  (itList || []).filter(r => tkvBenimMi(r) && !r.arsiv && r.hatirlat).forEach(r => { const d = new Date(r.hatirlat); if(tkvAyni(d, g) || (n === 0 && d < tkvGun(0))) o.push({tur: 'is', r, t: d, gec: d < new Date()}); });
-  (tkvBx || []).forEach(x => { const d = bxTarih(x.UF_CRM_1783336955); if(d && tkvAyni(d, g)) o.push({tur: 'bx', x, t: d}); });
-  return o.sort((a, b) => (!!b.gec - !!a.gec) || (a.t - b.t));
+/* ---- Takvim (build119). Tek bileşen, üç yerleşim:
+   telefon ana ekran = özet kart · telefon Takvim ekranı (#takvimTam) = şerit/ay + günün akışı + sonraki günler · bilgisayar = 7 sütunlu hafta panosu ya da geniş ay.
+   Kayıt başka güne sürüklenebilir (bilgisayar) ya da saate dokunup ertelenebilir; her taşıma ve tamamlama geri alınabilir. ---- */
+const TK_IK = {tel: '<path d="M5 4h4l1.5 5-2.2 1.6a12 12 0 0 0 5.1 5.1L15 13.5l5 1.5v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/>', wa: '<path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 11h6M9 14h4"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', saat: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  parca: '<path d="M20 7.5a4.5 4.5 0 0 1-6 5.3l-6.5 6.5a2 2 0 0 1-2.8-2.8L11.2 10A4.5 4.5 0 0 1 16.5 4l-2.7 2.7.5 3 3 .5z"/>', aksesuar: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/>', is: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  sol: '<path d="M14.5 6l-6 6 6 6"/>', sag: '<path d="M9.5 6l6 6-6 6"/>', alt: '<path d="M6 9.5l6 6 6-6"/>', yenile: '<path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 5v6h-6"/>', arti: '<path d="M12 5v14M5 12h14"/>', takvim: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  ekip: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.8 3 2.6 3.5 5.2"/>'};
+const tkIk = a => `<svg class="tk-ik" viewBox="0 0 24 24" aria-hidden="true">${TK_IK[a] || TK_IK.is}</svg>`;
+const TK_TEMAS = 'UF_CRM_1783336955', tkvEl = () => document.getElementById('takvim'), tkvPc = () => document.body.classList.contains('desktop'), tkvTamMi = () => { const k = tkvEl(); return !!k && k.parentNode.id === 'takvimTam'; };
+const tkvAz = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tkvSaatYaz = d => d.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'}), tkvGY = (d, o) => d.toLocaleDateString('tr-TR', o), tkvAnahtar = d => d.getFullYear() * 1e4 + d.getMonth() * 100 + d.getDate();
+const tkvAd = o => o.tur === 'is' ? o.r.baslik : (o.x.kisi || o.x.TITLE || 'Bitrix'), tkvNo = o => o.tur + ':' + (o.tur === 'is' ? o.r.id : o.x.ID);
+const tkvModel = x => (BX_MODEL.find(m => m[0] === String(x.UF_CRM_1783336030 || '')) || [])[1] || '';
+const tkvKim = r => r.user_id !== (me && me.id) ? (itKisi[r.user_id] || 'Ekip') : '';
+const tkvAlti = o => o.tur === 'is' ? [(IT_TUR[o.r.tur] || ['', 'İş'])[1], o.r.musteri, o.r.motor, tkvKim(o.r)].filter(Boolean).join(' · ') : [tkvModel(o.x), BX_ASAMA_AD[o.x.STAGE_ID]].filter(Boolean).join(' · ') || 'Aranacak';
+const tkvIkon = o => o.tur === 'bx' ? 'tel' : o.r.tur === 'parca' || o.r.tur === 'aksesuar' ? o.r.tur : 'is';
+function tkvBul(no){ const t = String(no).slice(0, 2), v = String(no).slice(3);
+  if(t === 'is'){ const r = (itList || []).find(x => String(x.id) === v); return r ? {tur: 'is', r, t: r.hatirlat ? new Date(r.hatirlat) : null, gec: itGec(r)} : null; }
+  const x = (tkvBx || []).find(y => String(y.ID) === v); return x ? {tur: 'bx', x, t: bxTarih(x[TK_TEMAS])} : null; }
+function tkvDizin(){   // bütün kayıtlar bir kez güne ayrılır; gün başına ayrı ayrı aranmaz
+  const m = new Map(), bugun = tkvGun(0), simdi = new Date(), koy = (d, o) => { const a = tkvAnahtar(d); if(!m.has(a)) m.set(a, []); m.get(a).push(o); };
+  (itList || []).forEach(r => { if(!tkvBenimMi(r) || r.arsiv || !r.hatirlat) return; const d = new Date(r.hatirlat); koy(d < bugun ? bugun : d, {tur: 'is', r, t: d, gec: d < simdi}); });   // gecikmiş hatırlatma bugünde durur
+  (tkvBx || []).forEach(x => { const d = bxTarih(x[TK_TEMAS]); if(d) koy(d, {tur: 'bx', x, t: d}); });
+  m.forEach(l => l.sort((a, b) => (!!b.gec - !!a.gec) || (a.t - b.t)));
+  return n => m.get(tkvAnahtar(tkvGun(n))) || [];
 }
+const tkvGunAd = n => n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : n === -1 ? 'Dün' : tkvGY(tkvGun(n), {weekday: 'long'});
+const tkvKala = t => { const d = Math.round((t - Date.now()) / 6e4); return d < 1 ? 'şimdi' : d < 60 ? d + ' dk sonra' : d < 1440 ? Math.floor(d / 60) + ' sa' + (d % 60 && d < 300 ? ' ' + d % 60 + ' dk' : '') + ' sonra' : ''; };
+/* Günün göstergesi: 09–19 arası bir devir saati. İbre = şu an, noktalar = kayıtlar, ortadaki sayı = bekleyen */
+const KD_NK = (r, h) => { const t = h * Math.PI / 180; return (60 + r * Math.cos(t)).toFixed(2) + ' ' + (58 + r * Math.sin(t)).toFixed(2); };
+function tkvKadran(n, l){
+  const v = l.filter(o => tkvAyni(o.t, tkvGun(n))).map(o => [o.t.getHours() + o.t.getMinutes() / 60, o.gec ? 'kir' : o.tur]), a = Math.min(9, ...v.map(x => Math.floor(x[0]))), b = Math.max(19, ...v.map(x => Math.ceil(x[0] + .01))), aci = h => 150 + 240 * (h - a) / (b - a), yay = `M${KD_NK(44, 150)}A44 44 0 1 1 ${KD_NK(44, 390)}`;
+  let cz = ''; for(let h = a; h <= b; h++) cz += `<line class="kd-cz" x1="${KD_NK(37, aci(h)).replace(' ', '" y1="')}" x2="${KD_NK(34, aci(h)).replace(' ', '" y2="')}"/>`;
+  return `<svg class="kd" viewBox="8 8 104 88" data-a="${a}" data-b="${b}" data-n="${n}" role="img" aria-label="${esc(tkvGunAd(n))}: ${l.length} kayıt"><path class="kd-ray" d="${yay}"/><path class="kd-gec" pathLength="100" d="${yay}"/>${cz}${v.map(([h, t]) => `<circle class="kd-nk ${t}" cx="${KD_NK(44, aci(h)).replace(' ', '" cy="')}" r="4.6"/>`).join('')}<g class="kd-ibre${n ? ' park' : ''}"><path d="M94 58L82 54.8V61.2Z" /></g>
+    ${l.length ? `<text class="kd-say" x="60" y="65">${l.length}</text><text class="kd-yz" x="60" y="78">bekliyor</text>` : '<path class="kd-tm" d="M50 59l7 7 14-15"/>'}<text class="kd-yz" x="22" y="93">${String(a).padStart(2, '0')}</text><text class="kd-yz" x="98" y="93">${b}</text></svg>`;
+}
+let tkvIbre = null, tkvTur = 0;   // ibrenin son yeri (yeniden çizilince oradan devam eder), açılış turunun bittiği an
+function tkvTik(){   // ibre, "x dk sonra" yazısı, şimdi çizgisi: kart yeniden çizilmeden güncellenir
+  const k = tkvEl(), s = k && k.querySelector('.kd'); if(!s) return;
+  const d = new Date(), a = +s.dataset.a, b = +s.dataset.b, n = +s.dataset.n, p = n === 0 ? Math.max(0, Math.min(1, (d.getHours() + d.getMinutes() / 60 - a) / (b - a))) : 0, ib = s.querySelector('.kd-ibre'), gc = s.querySelector('.kd-gec');
+  const koy = q => { ib.style.transform = `rotate(${150 + 240 * q}deg)`; gc.style.strokeDashoffset = 100 - 100 * q; };
+  if(!s._kur){ s._kur = true; if(tkvIbre === null && k.offsetParent && !tkvAz()) tkvTur = Date.now() + 700; koy(tkvIbre || 0); void s.getBoundingClientRect();
+    const kalan = tkvTur - Date.now(); if(kalan > 0){ koy(1); s._tur = true; setTimeout(() => { s._tur = false; if(s.isConnected) koy(s._p); }, kalan); } else koy(p); }   // ilk açılışta motorun göstergesi gibi bir tur atar; veri o sırada gelse de tur kesilmez
+  else if(!s._tur) koy(p);
+  s._p = p; if(k.offsetParent) tkvIbre = p;
+  k.querySelectorAll('[data-kala]').forEach(e => { const y = tkvKala(new Date(e.dataset.kala)); if(e.textContent !== y) e.textContent = y; });
+  k.querySelectorAll('.tkv-simdi span').forEach(e => { e.textContent = tkvSaatYaz(d); });
+}
+function tkvGit(n, yon){ const h0 = tkvHafta, a0 = tkvAyOfs, d = tkvGun(n), t = new Date(); tkvSec = n; tkvHafta = Math.round((tkvPzt(n) - tkvPzt(0)) / 7); tkvAyOfs = (d.getFullYear() - t.getFullYear()) * 12 + d.getMonth() - t.getMonth();
+  tkvCiz(); const kay = tkvEl().classList.contains('ay') ? tkvAyOfs - a0 : tkvHafta - h0; tkvEfekt(kay ? (kay > 0 ? 'tkv-kay-s' : 'tkv-kay-g') : 'tkv-acil', yon); }
 function tkvKaydir(d){   // ‹ › düğmeleri, kaydırma, tekerlek ve ok tuşları hep buradan
-  if(tkvAy && !tkvKucuk) tkvAyOfs += d; else { tkvHafta += d; const b2 = tkvPzt(0) + tkvHafta * 7; tkvSec = tkvHafta === 0 ? 0 : b2; }
-  tkvCiz(); tkvEfekt(d > 0 ? 'tkv-kay-s' : 'tkv-kay-g');
+  if(tkvAy && (tkvTamMi() || (tkvPc() && !tkvKucuk))){ const a = new Date(); a.setHours(0, 0, 0, 0); a.setDate(1); a.setMonth(a.getMonth() + tkvAyOfs + d); tkvGit(tkvAyOfs + d === 0 ? 0 : tkvOfs(a)); }
+  else tkvGit(tkvHafta + d === 0 ? 0 : tkvPzt(0) + (tkvHafta + d) * 7);
 }
-function tkvEfekt(sinif){   // yeniden çizimden sonra kısa animasyon (sadece görünüm)
-  const el = s => document.querySelector('#takvim ' + s), oy = (e, c) => { if(!e) return; e.classList.remove('tkv-kay-s', 'tkv-kay-g', 'tkv-acil', 'tkv-buy'); void e.offsetWidth; e.classList.add(c); };
-  if(sinif === 'tkv-acil') return oy(el('.tkv-liste'), 'tkv-acil');
-  oy(el('.tkv-izgara'), sinif); oy(el('.tkv-ayad'), sinif); oy(el('.tkv-liste'), 'tkv-acil');
+function tkvEfekt(sinif, yon){   // yeniden çizimden sonra kısa animasyon (sadece görünüm)
+  const k = tkvEl(), oy = (e, c) => { if(!e) return; e.classList.remove('tkv-kay-s', 'tkv-kay-g', 'tkv-acil'); void e.offsetWidth; e.classList.add(c); setTimeout(() => e.classList.remove(c), 700); };
+  k.querySelectorAll('.tkv-gunluk .tkv-sat').forEach((e, i) => e.style.setProperty('--i', Math.min(i, 8)));
+  if(sinif !== 'tkv-acil'){ oy(k.querySelector('.tkv-ray'), sinif); oy(k.querySelector('.tkv-ayad'), sinif); }
+  oy(k.querySelector('.tkv-gunluk'), yon ? (yon > 0 ? 'tkv-kay-s' : 'tkv-kay-g') : 'tkv-acil');
+}
+function geriAl(msg, fn){   // altta 6 saniye duran "Geri al" çubuğu
+  let b = document.getElementById('geriAl'); if(!b){ b = document.createElement('div'); b.id = 'geriAl'; b.className = 'geri-al'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  b.innerHTML = `<span>${esc(msg)}</span>${fn ? '<button type="button">Geri al</button>' : ''}`; document.getElementById('toast').classList.remove('show'); void b.offsetWidth; b.classList.add('acik'); clearTimeout(b._t);
+  const kapat = () => b.classList.remove('acik'); b._t = setTimeout(kapat, 6000); if(fn) b.querySelector('button').addEventListener('click', () => { kapat(); fn(); });
+}
+const tkvTitre = ms => { try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} };
+async function tkvTarih(o, d){   // kaydın gününü / saatini değiştirir. Bitrix kaydında "sonraki temas" yazılır
+  if(!(d > new Date())){ showToast('Geçmiş bir zamana taşınamaz', 2500); return false; }
+  const uygula = async v => {
+    if(o.tur === 'is'){ const p = itYaz(o.r, {hatirlat: v || null, hatirlat_son: null}); tkvCiz(); await p; tkvCiz(); return (o.r.hatirlat || null) === (v || null); }
+    const once = o.x[TK_TEMAS]; o.x[TK_TEMAS] = v; tkvCiz();
+    try{ await bxFn({islem: 'guncelle', id: o.x.ID, alan: {[TK_TEMAS]: v}, not: ''}); return true; }catch(e){ o.x[TK_TEMAS] = once; tkvCiz(); showToast('Bitrix\'e yazılamadı: ' + e.message, 4000); return false; } };
+  const eski = o.tur === 'is' ? o.r.hatirlat : o.x[TK_TEMAS]; tkvTitre(12);
+  if(!await uygula(d.toISOString())) return false;
+  geriAl(`${tkvAd(o)}: ${tkvGY(d, {day: 'numeric', month: 'long', weekday: 'long'})} ${tkvSaatYaz(d)}`, () => uygula(eski || '')); return true;
+}
+function tkvGuneAt(o, n){   // sürükleyip bırakınca: saati korunur, tarihsizse 10:00
+  const d = tkvGun(n), t = o.t && !o.gec ? o.t : null; if(t && tkvAyni(t, d)) return; if(n < 0){ showToast('Geçmiş güne taşınamaz', 2200); return; }
+  d.setHours(t ? t.getHours() : 10, t ? t.getMinutes() : 0, 0, 0); if(d <= new Date()){ const s = new Date(); d.setHours(s.getHours() + 1, 0, 0, 0); if(!tkvAyni(d, tkvGun(n))){ showToast('Bugün için geç oldu, başka gün seç', 2500); return; } }
+  tkvTarih(o, d);
+}
+function tkvBitir(no, el){ const o = tkvBul(no); if(!o) return; if(o.tur === 'bx') return bxTemasForm(o.x);   // Bitrix: ne konuşulduğu ve sonraki temas sorulur
+  if(el) el.classList.add('bitti'); tkvTitre(14);
+  setTimeout(async () => { const p = itYaz(o.r, {arsiv: true}); tkvCiz(); tkvEfekt('tkv-acil'); await p; tkvCiz(); if(o.r.arsiv) geriAl('Tamamlandı: ' + o.r.baslik, async () => { const q = itYaz(o.r, {arsiv: false}); tkvCiz(); await q; tkvCiz(); }); }, el && !tkvAz() ? 380 : 0); }
+function tkvErtele(no){   // saate ya da işe dokununca: ayrıntı + hızlı erteleme
+  const o = tkvBul(no); if(!o) return; const sh = document.getElementById('sheet'), t = o.t, simdi = new Date(), sa = t && !o.gec ? [t.getHours(), t.getMinutes()] : [10, 0];
+  const g = n => { const d = tkvGun(n); d.setHours(sa[0], sa[1], 0, 0); return d; }, taban = t && !o.gec && t > simdi ? tkvOfs(t) : 0, pzt = tkvPzt(taban) + 7, bir = new Date(Math.ceil((Date.now() + 36e5) / 3e5) * 3e5);
+  const sec = [['1 saat sonra', bir], [taban ? '1 gün sonra' : 'Yarın', g(taban + 1)], ['Pazartesi', g(pzt)], ['1 hafta sonra', g(taban + 7)]].filter((x, i, l) => l.findIndex(y => +y[1] === +x[1]) === i);
+  const r = o.r || {}, tel = o.tur === 'is' ? bxTelAl(r.tel) : bxTelAl(o.x.tel);
+  sh.innerHTML = `<h3>${esc(tkvAd(o))}</h3><div class="hint">${esc(tkvAlti(o))}<br>${t ? (o.gec ? 'Gecikti: ' : 'Şu an: ') + esc(tkvGY(t, {day: 'numeric', month: 'long', weekday: 'long'}) + ' ' + tkvSaatYaz(t)) : 'Tarihsiz'}</div>${r.notu ? `<div class="aks-uyar" style="white-space:pre-wrap;">${esc(r.notu)}</div>` : ''}
+    <div class="fl">${t ? 'Ertele' : 'Gün ver'}</div><div class="chips">${sec.map(([l, d]) => `<button type="button" class="chip" style="font-family:inherit;color:inherit;" data-er="${d.toISOString()}">${l} <small style="opacity:.7;">${esc(tkvGY(d, {day: 'numeric', month: 'short'}) + ' ' + tkvSaatYaz(d))}</small></button>`).join('')}</div>
+    <div style="display:flex;gap:8px;"><input class="field" id="tke-t" type="datetime-local" style="margin:0;" value="${t && !o.gec ? itYerel(t) : itYerel(g(1))}" aria-label="Tarih ve saat"><button type="button" class="ht-btn" id="tke-k" style="padding:0 18px;">Taşı</button></div>
+    <div class="pv-acts" style="margin-top:16px;"><button type="button" class="primary-btn" id="tke-ok">${o.tur === 'is' ? 'Tamamlandı' : 'Temas kuruldu'}</button><button type="button" class="primary-btn pv-sec" id="tke-d">${o.tur === 'is' ? 'Düzenle' : 'Ayrıntı'}</button></div>${tel ? `<div class="pv-acts" style="margin-top:8px;"><a class="primary-btn pv-sec" style="text-align:center;text-decoration:none;" href="${bxWa(tel)}">WhatsApp: ${esc(telGoster(tel))}</a></div>` : ''}`;
+  sh.querySelectorAll('[data-er]').forEach(b => b.addEventListener('click', () => { closeSheet(); tkvTarih(o, new Date(b.dataset.er)); }));
+  document.getElementById('tke-k').addEventListener('click', () => { const d = new Date(document.getElementById('tke-t').value); if(isNaN(d)) return showToast('Tarih seç', 2000); if(d <= new Date()) return showToast('İleri bir zaman seç', 2500); closeSheet(); tkvTarih(o, d); });
+  document.getElementById('tke-ok').addEventListener('click', () => { closeSheet(); tkvBitir(no); });
+  document.getElementById('tke-d').addEventListener('click', () => { if(o.tur === 'is') itForm(o.r); else bxDetay(o.x); });
+  document.getElementById('sheetBg').classList.add('open');
+}
+function tkvAc(no){ const o = tkvBul(no); if(!o) return; if(o.tur === 'bx') bxDetay(o.x); else tkvErtele(no); }
+function tkvEkle(n){ const d = tkvGun(Math.max(n, 0)); d.setHours(n <= 0 ? Math.min(new Date().getHours() + 1, 23) : 10, 0, 0, 0); itForm(null, {tur: 'is', hatirlat: d.toISOString()}); }
+function tkvGorunum(ay){ if(ay === tkvAy) return; tkvAy = ay; lsSet('tkv:ay', ay ? '1' : '0'); tkvGit(tkvSec); tkvEfekt('tkv-acil'); }
+function tkvDokun(e){
+  const k = tkvEl(), b = e.target.closest('[data-tk]'); if(k._kaydi && Date.now() - k._kaydi < 350) return;
+  if(b){ const a = b.dataset.tk, no = b.dataset.no;
+    if(a === 'kucult'){ tkvKucuk = !tkvKucuk; lsSet('tkv:kucuk', tkvKucuk ? '1' : '0'); tkvGit(tkvSec); }
+    else if(a === 'geri') tkvKaydir(-1); else if(a === 'ileri') tkvKaydir(1);
+    else if(a === 'bugun') tkvGit(0);
+    else if(a === 'hafta') tkvGorunum(false); else if(a === 'ay') tkvGorunum(true); else if(a === 'cevir') tkvGorunum(!tkvAy);
+    else if(a === 'yenile') tkvYukle(true);
+    else if(a === 'ekip'){ tkvEkip = !tkvEkip; lsSet('tkv:ekip', tkvEkip ? '1' : '0'); tkvCiz(); showToast(tkvEkip ? 'Ekibin İş Takibi kayıtları da görünüyor. Bitrix aramaları herkesin kendi Bitrix\'inde kalır.' : 'Sadece senin kayıtların görünüyor', 3500); }
+    else if(a === 'tam') showView('takvim'); else if(a === 'ekle') tkvEkle(b.dataset.n === undefined ? tkvSec : +b.dataset.n);
+    else if(a === 'acik'){ tkvAcik = !tkvAcik; tkvCiz(); }
+    else if(a === 'ac') tkvAc(no); else if(a === 'ertele') tkvErtele(no); else if(a === 'bitir') tkvBitir(no, b.closest('.tkv-sat')); else if(a === 'hat'){ const o = tkvBul(no); if(o) itForm(o.r); }
+    return; }
+  if(e.target.closest('a')) return; const g = e.target.closest('[data-g]'); if(g && +g.dataset.g !== tkvSec) tkvGit(+g.dataset.g);
 }
 function tkvKaydirmaKur(k){   // bir kez bağlanır; takvim yeniden çizilse de #takvim kutusu aynı kalır
-  if(k._kayKur) return; k._kayKur = true;
-  let x0 = null, y0 = 0, kim = null;
-  k.addEventListener('pointerdown', e => { if(e.button > 0 || !e.target.closest('.tkv-gun, .tkv-ay')) return; x0 = e.clientX; y0 = e.clientY; kim = e.pointerId; });
-  const bit = e => { if(x0 === null || e.pointerId !== kim) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-    if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4){ k._kaydi = Date.now(); tkvKaydir(dx < 0 ? 1 : -1); } };
-  k.addEventListener('pointerup', bit); k.addEventListener('pointercancel', () => { x0 = null; });
-  k.addEventListener('click', e => { if(k._kaydi && Date.now() - k._kaydi < 350 && e.target.closest('.tkv-gun, .tkv-ay')){ e.stopPropagation(); e.preventDefault(); } }, true);   // kaydırma sonrası gün seçilmesin
+  if(k._kayKur) return; k._kayKur = true; k.addEventListener('click', tkvDokun);
+  k.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && e.target.matches('div[role="button"]')){ e.preventDefault(); e.target.click(); } });
+  /* parmakla: gün şeridi / ay = hafta ya da ay değişir, günün listesi = gün değişir. İçerik parmağı izler, bırakınca yerleşir */
+  let p = null;
+  k.addEventListener('pointerdown', e => { if(e.button > 0 || p || (e.pointerType !== 'touch' && e.target.closest('[data-tasi]'))) return;   // fareyle kart tutulduysa sürükle-bırak
+    const iz = e.target.closest('.tkv-izgara'), li = !iz && e.pointerType === 'touch' && e.target.closest('.tkv-gunluk'); if(!iz && !li) return;
+    p = {id: e.pointerId, x: e.clientX, y: e.clientY, el: iz ? iz.querySelector('.tkv-ray') : li, iz: !!iz, t: Date.now(), ac: false}; });
+  k.addEventListener('pointermove', e => { if(!p || e.pointerId !== p.id) return; const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    if(!p.ac){ if(Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ p = null; return; } if(Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return; p.ac = true; try{ k.setPointerCapture(e.pointerId); }catch(_){} p.el.style.transition = 'none'; }
+    p.el.style.transform = `translateX(${dx * .85}px)`; p.el.style.opacity = String(1 - Math.min(.55, Math.abs(dx) / 420)); });
+  const bit = e => { if(!p || e.pointerId !== p.id) return; const q = p, dx = e.clientX - q.x, hiz = Math.abs(dx) / Math.max(1, Date.now() - q.t); p = null; if(!q.ac) return; k._kaydi = Date.now();
+    if(e.type === 'pointerup' && (Math.abs(dx) > 60 || (Math.abs(dx) > 24 && hiz > .45))){ q.el.style.transform = q.el.style.opacity = q.el.style.transition = ''; const y = dx < 0 ? 1 : -1; tkvTitre(6); if(q.iz) tkvKaydir(y); else tkvGit(tkvSec + y, y); }
+    else { q.el.style.transition = 'transform .28s cubic-bezier(.2,1.2,.4,1),opacity .2s'; q.el.style.transform = q.el.style.opacity = ''; } };
+  k.addEventListener('pointerup', bit); k.addEventListener('pointercancel', bit);
+  k.addEventListener('dragstart', e => e.preventDefault());
+  // tutamak: aşağı çek = ay, yukarı it = hafta (dokunmak da olur)
+  let ty = null; k.addEventListener('pointerdown', e => { ty = e.target.closest('.tkv-tut') ? e.clientY : null; }); k.addEventListener('pointerup', e => { if(ty === null) return; const d = e.clientY - ty; ty = null; if(Math.abs(d) > 18){ k._kaydi = Date.now(); tkvGorunum(d > 0); } });
   let tek = 0, tekT = 0;
-  k.addEventListener('wheel', e => { if(!e.target.closest('.tkv-gun, .tkv-ay') || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault();
+  k.addEventListener('wheel', e => { if(!e.target.closest('.tkv-izgara') || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault();
     tek += e.deltaX; const s = Date.now(); if(Math.abs(tek) > 60 && s - tekT > 450){ tekT = s; tkvKaydir(tek > 0 ? 1 : -1); tek = 0; } }, {passive: false});
   document.addEventListener('keydown', e => { if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const hv = document.getElementById('homeView'); if((hv && hv.classList.contains('hidden')) || k.classList.contains('hidden') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if(!k.offsetParent || e.altKey || e.ctrlKey || e.metaKey) return;
     const a = document.activeElement; if(a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && a.getClientRects().length) return;   // görünür bir yazı alanındaysa oklar ona kalsın
     const sb = document.getElementById('sheetBg'); if(sb && sb.classList.contains('open')) return;
     e.preventDefault(); tkvKaydir(e.key === 'ArrowRight' ? 1 : -1); });
+  tkvSurukleKur(k); setInterval(() => { if(document.visibilityState === 'visible' && k.offsetParent && !document.body.classList.contains('tkv-surukle')){ tkvCiz(); tkvTik(); } }, 30e3);
+}
+function tkvSurukleKur(k){   // fareyle: kaydı tut, başka güne bırak
+  let s = null; const birak = () => { if(!s) return; if(s.h) s.h.remove(); s.el.classList.remove('tkv-tasi'); if(s.hedef) s.hedef.classList.remove('ustu'); document.body.classList.remove('tkv-surukle'); s = null; };
+  k.addEventListener('pointerdown', e => { if(e.button || e.pointerType === 'touch') return; const el = e.target.closest('[data-tasi]'); if(!el || e.target.closest('.tkv-dg')) return; const r = el.getBoundingClientRect(); s = {el, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, no: el.dataset.no}; });
+  document.addEventListener('pointermove', e => { if(!s) return;
+    if(!s.h){ if(Math.hypot(e.clientX - s.x, e.clientY - s.y) < 6) return; s.h = s.el.cloneNode(true); s.h.classList.add('tkv-hay'); s.h.style.width = s.w + 'px'; document.body.appendChild(s.h); s.el.classList.add('tkv-tasi'); document.body.classList.add('tkv-surukle'); }
+    s.h.style.left = e.clientX - s.dx + 'px'; s.h.style.top = e.clientY - s.dy + 'px';
+    const u = document.elementFromPoint(e.clientX, e.clientY), t = u && u.closest('#takvim [data-kol]'), h = t && +t.dataset.kol >= 0 ? t : null; if(h !== s.hedef){ if(s.hedef) s.hedef.classList.remove('ustu'); s.hedef = h; if(h) h.classList.add('ustu'); } });
+  document.addEventListener('pointerup', () => { if(!s) return; const {h, hedef, no} = s; if(h){ k._kaydi = Date.now(); } birak(); if(h && hedef){ const o = tkvBul(no); if(o) tkvGuneAt(o, +hedef.dataset.kol); } });
+  document.addEventListener('pointercancel', birak); document.addEventListener('keydown', e => { if(e.key === 'Escape' && s && s.h){ k._kaydi = Date.now(); birak(); } });
 }
 function tkvCiz(){
-  const k = document.getElementById('takvim'); if(!k) return; tkvKaydirmaKur(k);
-  if(!(me && me.id)){ k.classList.add('hidden'); return; } k.classList.remove('hidden');
-  const say = n => tkvGunOgeler(n);
-  const bas = tkvPzt(0) + tkvHafta * 7, gunler = [...Array(7)].map((_, i) => bas + i);
-  if(!tkvAy && !gunler.includes(tkvSec)) tkvSec = tkvHafta === 0 ? 0 : bas;
-  const hucre = (n, ay) => { const d = tkvGun(n), l = say(n), gec = l.some(o => o.gec), nbx = l.filter(o => o.tur === 'bx').length, nis = l.length - nbx;
-    return `<button type="button" class="tkv-g${n === tkvSec ? ' sec' : ''}${n === 0 ? ' bug' : ''}${n < 0 ? ' gecmis' : ''}${d.getDay() === 0 ? ' paz' : ''}" data-g="${n}" aria-label="${d.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', weekday: 'long'})}${l.length ? ', ' + l.length + ' kayıt' : ''}">${ay ? '' : `<small>${n === 0 ? 'Bugün' : d.toLocaleDateString('tr-TR', {weekday: 'short'})}</small>`}<b>${d.getDate()}</b>${l.length ? `<span class="tkv-nok">${nbx ? '<em class="bx"></em>' : ''}${nis ? `<em class="${gec ? 'kir' : 'is'}"></em>` : ''}</span><i class="${gec ? 'kir' : ''}">${l.length}</i>` : ''}</button>`; };
-  let ust, ayBas = '', ayAd = '', ayAlt = '';
-  if(tkvAy && !tkvKucuk){ const a = new Date(); a.setHours(0, 0, 0, 0); a.setDate(1); a.setMonth(a.getMonth() + tkvAyOfs);
-    const ilk = tkvOfs(a), bos = (a.getDay() + 6) % 7, gs2 = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate();
-    ayBas = a.toLocaleDateString('tr-TR', {month: 'long', year: 'numeric'}); ayAd = ayBas; ayAlt = '';
-    ust = `<div class="tkv-ay">${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(x => `<span>${x}</span>`).join('')}${'<span></span>'.repeat(bos)}${[...Array(gs2)].map((_, i) => hucre(ilk + i, true)).join('')}</div>`; }
-  else { const a = tkvGun(bas), z = tkvGun(bas + 6); ayBas = a.getMonth() === z.getMonth() ? `${a.getDate()}–${z.getDate()} ${z.toLocaleDateString('tr-TR', {month: 'long', year: 'numeric'})}` : `${a.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short'})} – ${z.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short', year: 'numeric'})}`;
-    ayAd = tkvGun(bas + 3).toLocaleDateString('tr-TR', {month: 'long', year: 'numeric'}); ayAlt = a.getMonth() === z.getMonth() ? `${a.getDate()}–${z.getDate()} ${z.toLocaleDateString('tr-TR', {month: 'long'})}` : `${a.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short'})} – ${z.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short'})}`;
-    ust = `<div class="tkv-gun">${gunler.map(n => hucre(n, false)).join('')}</div>`; }
-  const sec = say(tkvSec), gs = tkvGun(tkvSec), acik = (itList || []).filter(r => tkvBenimMi(r) && !r.arsiv && !r.hatirlat), kim = r => r.user_id !== (me && me.id) ? ' · 👤 ' + esc(itKisi[r.user_id] || 'Ekip') : '';
-  const saat = o => o.gec && !tkvAyni(o.t, tkvGun(0)) ? o.t.toLocaleDateString('tr-TR', {day: '2-digit', month: '2-digit'}) : o.t.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'});
-  const satir = o => { if(o.tur === 'is'){ const r = o.r, tt = IT_TUR[r.tur] || ['📝', ''];
-      return `<div class="tkv-sat${o.gec ? ' gec' : ''}" data-tid="${r.id}"><span class="tkv-saat">${saat(o)}</span><span class="tkv-ic">${o.gec ? '⏰' : tt[0]}</span><div class="tkv-yz"><b>${esc(r.baslik)}</b><div class="sub">${o.gec ? 'Gecikti · ' : ''}${esc(tt[1] || 'İş')}${r.musteri ? ' · ' + esc(r.musteri) : ''}${kim(r)}</div></div><div class="tkv-dg"><button type="button" class="ht-btn" data-ert="1" title="Yarına ertele">+1 gün</button><button type="button" class="ht-btn it-tamam" data-tam title="Tamamlandı">✓</button></div></div>`; }
-    const x = o.x, t = bxTelAl(x.tel), mod = (BX_MODEL.find(m => m[0] === String(x.UF_CRM_1783336030 || '')) || [])[1];
-    return `<div class="tkv-sat bx" data-bxid="${esc(String(x.ID))}" title="Ayrıntı ve konuşma geçmişi"><span class="tkv-saat">${saat(o)}</span><span class="tkv-ic">📞</span><div class="tkv-yz"><b>${esc(x.kisi || x.TITLE || 'Bitrix')}</b><div class="sub">Aranacak${mod ? ' · ' + esc(mod) : ''}${x.STAGE_ID && BX_ASAMA_AD[x.STAGE_ID] ? ' · ' + esc(BX_ASAMA_AD[x.STAGE_ID]) : ''}</div></div><div class="tkv-dg">${t ? `<a class="ht-btn" href="${bxWa(t)}" title="WhatsApp" aria-label="WhatsApp mesajı">💬</a>` : ''}${x.link ? `<a class="ht-btn" href="${esc(x.link)}" target="_blank" rel="noopener" title="Bitrix'te aç">↗</a>` : ''}</div></div>`; };
-  const bxL = sec.filter(o => o.tur === 'bx'), isL = sec.filter(o => o.tur === 'is');
-  const grup = (bas, l) => l.length ? `<div class="tkv-grup">${bas} <span>${l.length}</span></div>${l.map(satir).join('')}` : '';
-  const gunAd = tkvSec === 0 ? 'Bugün' : tkvSec === 1 ? 'Yarın' : tkvSec === -1 ? 'Dün' : gs.toLocaleDateString('tr-TR', {weekday: 'long'});
-  k.classList.toggle('kucuk', tkvKucuk);
-  const tkvH = `<div class="tkv-bas"><div class="tkv-bas-yz" id="tkv-kucult" title="${tkvKucuk ? 'Takvimi büyüt' : 'Takvimi küçült'}"><b>📅 Takvim <span class="tkv-kok">${tkvKucuk ? '▸' : '▾'}</span></b><div class="sub">${esc(sec.length ? gunAd + ': ' + sec.length + ' kayıt' + (sec.some(o => o.gec) ? ' · gecikmiş var' : '') : gunAd + ': boş')}</div></div>
-      <div class="tkv-kont">${clAdmin() ? `<button type="button" class="ht-btn${tkvEkip ? ' on' : ''}" id="tkv-ekip" title="Ekibin İş Takibi kayıtlarını da göster">👥 Ekip</button>` : ''}<div class="tkv-seg" role="group"><button type="button" class="${tkvAy ? '' : 'on'}" data-gor="h" id="tkv-ay-h">Hafta</button><button type="button" class="${tkvAy ? 'on' : ''}" data-gor="a" id="tkv-ay">Ay</button></div><button type="button" class="tkv-ok" id="tkv-yenile" title="Şimdi eşitle" aria-label="Şimdi eşitle">↻</button></div></div>
-    <div class="tkv-govde${tkvAy ? ' ay' : ''}"><div class="tkv-sol"><div class="tkv-nav"><button type="button" class="tkv-ok" id="tkv-geri" title="${tkvAy ? 'Önceki ay' : 'Önceki hafta'}" aria-label="Önceki">‹</button><div class="tkv-ayad"><b>${esc(ayAd)}</b>${ayAlt ? `<small>${esc(ayAlt)}</small>` : ''}</div><button type="button" class="ht-btn tkv-bugun${tkvSec === 0 && (tkvAy ? tkvAyOfs === 0 : tkvHafta === 0) ? ' gizli' : ''}" id="tkv-bugun">Bugün</button><button type="button" class="tkv-ok" id="tkv-ileri" title="${tkvAy ? 'Sonraki ay' : 'Sonraki hafta'}" aria-label="Sonraki">›</button></div><div class="tkv-izgara">${ust}</div></div>
-    <div class="tkv-liste"><div class="tkv-gun-bas"><b>${esc(gunAd)}</b><span>${gs.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'})}</span></div>
-      ${grup('📞 Aranacaklar', bxL)}${grup('⏰ Hatırlatmalar', isL)}${sec.length ? '' : `<div class="tkv-bos">${tkvYuk ? 'Yükleniyor…' : 'Bu gün için aranacak ya da hatırlatılacak bir şey yok.'}</div>`}
-      ${tkvSec === 0 && acik.length ? `<div class="tkv-sat tkv-acik-bas" id="tkv-acik"><span class="tkv-saat">—</span><span class="tkv-ic">🛠</span><div class="tkv-yz"><b>Tarihsiz açık işler (${acik.length})</b><div class="sub">İş Takibi · ${tkvAcik ? 'gizlemek için dokun' : 'görmek için dokun'}</div></div><span class="bxy-ok">${tkvAcik ? '▲' : '▼'}</span></div>${tkvAcik ? acik.map(r => `<div class="tkv-sat" data-tid="${r.id}"><span class="tkv-saat"></span><span class="tkv-ic">${(IT_TUR[r.tur] || ['📝'])[0]}</span><div class="tkv-yz"><b>${esc(r.baslik)}</b><div class="sub">${[r.musteri, r.motor].filter(Boolean).map(esc).join(' · ') || 'İş Takibi'}${kim(r)}</div></div><div class="tkv-dg"><button type="button" class="ht-btn" data-hat title="Hatırlatma kur">⏰</button><button type="button" class="ht-btn it-tamam" data-tam title="Tamamlandı">✓</button></div></div>`).join('') : ''}` : ''}
-      <button type="button" class="tkv-ekle" id="tkv-ekle">+ ${tkvSec > 0 ? esc(tkvSec === 1 ? 'Yarın' : gs.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'})) + ' için' : ''} hatırlatma ekle</button></div></div>
-    <div class="sub tkv-alt">${tkvSon ? 'Bitrix ve İş Takibi ile otomatik eşitlenir · son: ' + new Date(tkvSon).toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'}) : 'Eşitleniyor…'}</div>`;
+  const k = tkvEl(); if(!k) return; tkvKaydirmaKur(k);
+  if(!(me && me.id)){ k.classList.add('hidden'); return; } k.classList.remove('hidden'); if(document.body.classList.contains('tkv-surukle')) return;
+  const pc = tkvPc(), tam = tkvTamMi(), kucuk = tkvKucuk && !tam, ay = tkvAy && !kucuk && (pc || tam), pano = pc && !ay && !kucuk, say = tkvDizin(), yuk = tkvBx === null && tkvYuk;
+  const bas = tkvPzt(0) + tkvHafta * 7, gunler = [...Array(7)].map((_, i) => bas + i); if(!ay && !gunler.includes(tkvSec)) tkvSec = tkvHafta === 0 ? 0 : bas;
+  const sec = say(tkvSec), gs = tkvGun(tkvSec), simdi = new Date(), nbx = sec.filter(o => o.tur === 'bx').length, nis = sec.length - nbx, ek = clAdmin();
+  const uz = d => tkvGY(d, {day: 'numeric', month: 'long'}), dg = o => { const t = o.tur === 'bx' ? bxTelAl(o.x.tel) : ''; return `<div class="tkv-dg">${t ? `<a href="${bxWa(t)}" title="WhatsApp" aria-label="${esc(tkvAd(o))}: WhatsApp mesajı">${tkIk('wa')}</a>` : ''}${o.tur === 'is' ? `<button type="button" data-tk="${o.t ? 'ertele' : 'hat'}" data-no="${tkvNo(o)}" title="${o.t ? 'Ertele' : 'Hatırlatma kur'}" aria-label="${esc(tkvAd(o))}: ${o.t ? 'ertele' : 'hatırlatma kur'}">${tkIk('saat')}</button>` : ''}<button type="button" class="ok" data-tk="bitir" data-no="${tkvNo(o)}" title="${o.tur === 'is' ? 'Tamamlandı' : 'Temas kuruldu'}" aria-label="${esc(tkvAd(o))}: ${o.tur === 'is' ? 'tamamlandı' : 'temas kuruldu'}">${tkIk('ok')}</button></div>`; };
+  const saat = o => !o.t ? '' : o.gec && !tkvAyni(o.t, tkvGun(0)) ? tkvGY(o.t, {day: 'numeric', month: 'short'}) : tkvSaatYaz(o.t), snf = o => o.tur + (o.gec ? ' gec' : o.t && o.t < simdi ? ' gecti' : '');
+  const satir = o => `<div class="tkv-sat ${snf(o)}">${o.t ? `<button type="button" class="tkv-saat" data-tk="ertele" data-no="${tkvNo(o)}" title="Ertele">${saat(o)}</button>` : ''}<span class="tkv-iz">${tkIk(tkvIkon(o))}</span><div class="tkv-yz" data-tk="ac" data-no="${tkvNo(o)}"><b>${esc(tkvAd(o))}</b><div class="sub">${o.gec ? 'Gecikti · ' : ''}${esc(tkvAlti(o))}</div></div>${dg(o)}</div>`;
+  const kart = o => `<div class="tkv-k ${snf(o)}" data-tasi data-tk="ac" data-no="${tkvNo(o)}" role="button" tabindex="0">${o.t ? `<small>${saat(o)}</small>` : ''}<b>${esc(tkvAd(o))}</b>${o.t ? `<span>${esc(tkvAlti(o))}</span>` : ''}${dg(o)}</div>`;
+  const cizgi = '<div class="tkv-simdi"><span></span></div>', akis = (l, n, f) => { if(n !== 0 || !l.length) return l.map(f).join(''); const i = l.findIndex(o => !o.gec && o.t > simdi), j = i < 0 ? l.length : i; return l.slice(0, j).map(f).join('') + cizgi + l.slice(j).map(f).join(''); };
+  // --- gösterge bandı ---
+  const sirL = (tkvSec === 0 ? [...sec.filter(o => !o.gec && o.t > simdi), ...sec.filter(o => o.gec)] : sec).slice(0, pc ? 3 : 1);
+  const ust = `<div class="tkv-ust">${tkvKadran(tkvSec, sec)}<div class="tkv-oz"><b>${esc(tkvGunAd(tkvSec))}</b><span>${sec.length ? [nbx && nbx + ' arama', nis && nis + ' hatırlatma'].filter(Boolean).join(' · ') : yuk ? 'Yükleniyor' : tkvSec < 0 ? 'Kayıt yok' : 'Planlı iş yok'}</span>${sirL.length ? `<div class="tkv-siralar">${sirL.map(o => `<button type="button" class="tkv-sira${o.gec ? ' gec' : ''}" data-tk="ac" data-no="${tkvNo(o)}">${tkIk(tkvIkon(o))}<span>${o.gec ? 'Gecikti' : saat(o)} · ${esc(tkvAd(o))}${tkvSec === 0 && !o.gec ? `<small data-kala="${o.t.toISOString()}"></small>` : ''}</span></button>`).join('')}</div>` : ''}</div>
+      <div class="tkv-kont">${ek ? `<button type="button" class="${tkvEkip ? 'on' : ''}" data-tk="ekip" title="Ekibin İş Takibi kayıtlarını da göster" aria-label="Ekip" aria-pressed="${tkvEkip}">${tkIk('ekip')}<span class="yzi">Ekip</span></button>` : ''}<button type="button" class="tk-yen" data-tk="yenile" title="Şimdi eşitle" aria-label="Şimdi eşitle">${tkIk('yenile')}</button>${tam ? '' : `<button type="button" class="tk-kuc" data-tk="kucult" title="${kucuk ? 'Takvimi büyüt' : 'Takvimi küçült'}" aria-label="${kucuk ? 'Takvimi büyüt' : 'Takvimi küçült'}">${tkIk('alt')}</button>`}</div></div>`;
+  // --- ızgara ---
+  const hucre = (n, genis) => { const d = tkvGun(n), l = say(n), c = `tkv-g${n === tkvSec ? ' sec' : ''}${n === 0 ? ' bug' : ''}${n < 0 ? ' gecmis' : ''}${d.getDay() === 0 ? ' paz' : ''}`, ad = `aria-label="${tkvGY(d, {day: 'numeric', month: 'long', weekday: 'long'})}${l.length ? ', ' + l.length + ' kayıt' : ''}"`;
+    if(genis) return `<div class="${c}" data-g="${n}" data-kol="${n}" role="button" tabindex="0" ${ad}><b>${d.getDate()}</b>${l.slice(0, l.length > 3 ? 2 : 3).map(o => `<span class="tkv-mini ${snf(o)}" data-tasi data-no="${tkvNo(o)}" title="${esc(saat(o) + ' · ' + tkvAd(o))}">${esc(tkvAd(o))}</span>`).join('')}${l.length > 3 ? `<span class="tkv-fazla">+${l.length - 2} kayıt</span>` : ''}</div>`;
+    return `<button type="button" class="${c}" data-g="${n}" ${ad}>${ay ? '' : `<small>${tkvGY(d, {weekday: 'short'})}</small>`}<b>${d.getDate()}</b><span class="tkv-nok">${l.slice(0, 4).map(o => `<em class="${o.gec ? 'kir' : o.tur}"></em>`).join('')}</span></button>`; };
+  let ayAd, ayAlt = '', iz, pil = null;
+  if(ay){ const a = new Date(); a.setHours(0, 0, 0, 0); a.setDate(1); a.setMonth(a.getMonth() + tkvAyOfs); const ilk = tkvOfs(a), bos = (a.getDay() + 6) % 7, gs2 = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate(), i = tkvSec - ilk;
+    ayAd = tkvGY(a, {month: 'long', year: 'numeric'}); if(!pc && i >= 0 && i < gs2) pil = {tip: 'ay' + tkvAyOfs, s: (i + bos) % 7, r: Math.floor((i + bos) / 7)};
+    iz = `<div class="tkv-gad"${pc ? ' style="--bo:5px"' : ''}>${YN_GUN.map(x => `<span>${x}</span>`).join('')}</div><div class="tkv-ay${pc ? ' genis' : ''}">${pil ? '<i class="tkv-pil"></i>' : ''}${'<span></span>'.repeat(bos)}${[...Array(gs2)].map((_, j) => hucre(ilk + j, pc)).join('')}</div>`; }
+  else { const a = tkvGun(bas), z = tkvGun(bas + 6); ayAd = tkvGY(tkvGun(bas + 3), {month: 'long', year: 'numeric'}); ayAlt = a.getMonth() === z.getMonth() ? `${a.getDate()}–${uz(z)}` : `${tkvGY(a, {day: 'numeric', month: 'short'})} – ${tkvGY(z, {day: 'numeric', month: 'short'})}`;
+    if(pano) iz = `<div class="tkv-pano" style="grid-template-columns:${gunler.map(n => `minmax(0,${n < 0 && !say(n).length ? .5 : 1}fr)`).join(' ')}">${gunler.map(n => { const d = tkvGun(n), l = say(n); return `<div class="tkv-kol${n === 0 ? ' bug' : ''}${n < 0 ? ' gecmis' : ''}${d.getDay() === 0 ? ' paz' : ''}${n === tkvSec ? ' sec' : ''}" data-kol="${n}"><button type="button" class="tkv-kolb" data-g="${n}" aria-label="${tkvGY(d, {day: 'numeric', month: 'long', weekday: 'long'})}, ${l.length} kayıt"><b>${d.getDate()}</b><small>${n === 0 ? 'Bugün' : tkvGY(d, {weekday: 'short'})}</small>${l.length ? `<i>${l.length}</i>` : ''}</button><div class="tkv-kolg">${akis(l, n, kart)}</div>${n >= 0 ? `<button type="button" class="tkv-kolek" data-tk="ekle" data-n="${n}" title="${esc(uz(d))} için hatırlatma ekle" aria-label="${esc(uz(d))} için hatırlatma ekle">${tkIk('arti')}</button>` : ''}</div>`; }).join('')}</div>`;
+    else { pil = {tip: 'h' + tkvHafta, s: tkvSec - bas, r: 0}; iz = `<div class="tkv-gun"><i class="tkv-pil"></i>${gunler.map(n => hucre(n, false)).join('')}</div>`; } }
+  const ozet = !pc && !tam && !kucuk, nav = ozet && tkvHafta === 0 ? '' : `<div class="tkv-nav"><button type="button" class="tkv-ok" data-tk="geri" aria-label="${ay ? 'Önceki ay' : 'Önceki hafta'}">${tkIk('sol')}</button>${pc ? `<button type="button" class="tkv-ok" data-tk="ileri" aria-label="${ay ? 'Sonraki ay' : 'Sonraki hafta'}">${tkIk('sag')}</button>` : ''}<div class="tkv-ayad"><b>${esc(ayAd)}</b>${ayAlt ? `<small>${esc(ayAlt)}</small>` : ''}</div><button type="button" class="tkv-bugun${tkvSec === 0 ? ' gizli' : ''}" data-tk="bugun">Bugün</button>${pc ? `<div class="tkv-seg" role="group"><button type="button" class="${ay ? '' : 'on'}" data-tk="hafta">Hafta</button><button type="button" class="${ay ? 'on' : ''}" data-tk="ay">Ay</button></div>` : `<button type="button" class="tkv-ok" data-tk="ileri" aria-label="${ay ? 'Sonraki ay' : 'Sonraki hafta'}">${tkIk('sag')}</button>`}</div>`;
+  // --- günün listesi, sonraki günler, tarihsiz işler ---
+  const acik = (itList || []).filter(r => tkvBenimMi(r) && !r.arsiv && !r.hatirlat).map(r => ({tur: 'is', r, t: null})), sinir = ozet ? 2 : 1e3, gor = sec.length > sinir ? sec.map((o, i) => [o.gec ? 0 : o.t > simdi || tkvSec ? 1 : 2, i, o]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, sinir).sort((a, b) => a[1] - b[1]).map(x => x[2]) : sec;
+  const bosY = yuk ? '<div class="tkv-isk"></div><div class="tkv-isk"></div>' : `<div class="tkv-bos">${tkvSec < 0 ? 'O gün için kayıt yok.' : 'Aranacak ya da hatırlatılacak bir şey yok.'}</div>`;
+  const acikB = acik.length ? `<button type="button" class="tkv-acb${tkvAcik ? ' ac' : ''}" data-tk="acik" aria-expanded="${tkvAcik}">Tarihsiz açık işler <span>${acik.length}</span><i>${tkIk('alt')}</i></button>${tkvAcik ? acik.map(satir).join('') : ''}` : '';
+  let liste = '', sonra = '';
+  if(pano) liste = acik.length ? `<div class="tkv-teps"><b>Tarihsiz işler</b>${acik.slice(0, 12).map(kart).join('')}<span>${acik.length > 12 ? '+' + (acik.length - 12) + ' iş daha İş Takibi\'nde. ' : ''}Bir güne sürükle, hatırlatması kurulsun.</span></div>` : '';
+  else if(!kucuk){
+    if(tam && !pc) for(let n = tkvSec + 1; n <= tkvSec + 14; n++){ const l = say(n); if(l.length) sonra += `<div class="tkv-gb"><b>${esc(tkvGunAd(n))}</b>${esc(uz(tkvGun(n)))}</div>${l.map(satir).join('')}`; }
+    liste = `<div class="tkv-liste">${pc || tam ? `<div class="tkv-gb"><b>${esc(tkvGunAd(tkvSec))}</b>${esc(uz(gs))}</div>` : ''}<div class="tkv-gunluk">${sec.length ? (ozet ? gor.map(satir).join('') : akis(gor, tkvSec, satir)) : bosY}</div>${(tkvSec === 0 && !ozet) || pc ? acikB : ''}
+      <div class="tkv-son">${tkvSec >= 0 ? `<button type="button" data-tk="ekle">${tkIk('arti')}${tkvSec === 0 ? 'Hatırlatma ekle' : esc(uz(gs)) + ' için ekle'}</button>` : ''}${tam || pc ? '' : `<button type="button" data-tk="tam">${tkIk('takvim')}${sec.length > sinir ? 'Tümünü gör (' + sec.length + ')' : 'Takvimi aç'}</button>`}</div>${sonra}</div>`; }
+  const tkvH = ust + `<div class="tkv-govde"><div class="tkv-sol">${nav}<div class="tkv-izgara"><div class="tkv-ray">${iz}</div></div>${pc || !tam ? '' : `<button type="button" class="tkv-tut" data-tk="cevir">${ay ? 'Haftaya dön' : 'Ayı göster'}${tkIk('alt')}</button>`}</div>${liste}</div>`;
+  const altY = tkvSon ? 'Bitrix ve İş Takibi ile eşitlendi: ' + tkvSaatYaz(new Date(tkvSon)) : 'Eşitleniyor…';
+  k.classList.toggle('kucuk', kucuk); k.classList.toggle('tam', tam); k.classList.toggle('ay', ay); k.classList.toggle('yukleniyor', tkvYuk);
   let bv = null; try{ bv = bxVeri.benim; }catch(_){}
-  const imz = tkvH.replace(/<div class="sub tkv-alt">[\s\S]*$/, '');
-  if(k._imz === imz && k._il === itList && k._bx === bv){ const a = k.querySelector('.tkv-alt'), y = tkvH.match(/<div class="sub tkv-alt">([\s\S]*)<\/div>\s*$/); if(a && y) a.innerHTML = y[1]; return; }
-  k._imz = imz; k._il = itList; k._bx = bv; k.innerHTML = tkvH;
-  k.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { tkvSec = +b.dataset.g; tkvHafta = Math.round((tkvPzt(tkvSec) - tkvPzt(0)) / 7); tkvCiz(); tkvEfekt('tkv-acil'); }));
-  const kay = tkvKaydir;
-  document.getElementById('tkv-kucult').addEventListener('click', () => { tkvKucuk = !tkvKucuk; lsSet('tkv:kucuk', tkvKucuk ? '1' : '0'); tkvCiz(); });
-  document.getElementById('tkv-geri').addEventListener('click', () => kay(-1));
-  document.getElementById('tkv-ileri').addEventListener('click', () => kay(1));
-  document.getElementById('tkv-bugun').addEventListener('click', () => { const ileri = tkvAy ? tkvAyOfs > 0 : tkvHafta > 0; tkvSec = 0; tkvHafta = 0; tkvAyOfs = 0; tkvCiz(); tkvEfekt(ileri ? 'tkv-kay-g' : 'tkv-kay-s'); });
-  document.getElementById('tkv-yenile').addEventListener('click', e => { e.currentTarget.disabled = true; e.currentTarget.classList.add('donuyor'); tkvYukle(true); });
-  const ac = document.getElementById('tkv-acik'); if(ac) ac.addEventListener('click', () => { tkvAcik = !tkvAcik; tkvCiz(); });
-  const ek = document.getElementById('tkv-ekip'); if(ek) ek.addEventListener('click', () => { tkvEkip = !tkvEkip; lsSet('tkv:ekip', tkvEkip ? '1' : '0'); tkvCiz(); if(tkvEkip) showToast('Ekibin İş Takibi kayıtları da görünüyor. Bitrix aramaları herkesin kendi Bitrix\'inde kalır.', 4000); });
-  const gor = ay => { if(ay === tkvAy) return; tkvAy = ay; lsSet('tkv:ay', tkvAy ? '1' : '0'); if(tkvAy){ const d = tkvGun(tkvSec), t = new Date(); tkvAyOfs = (d.getFullYear() - t.getFullYear()) * 12 + d.getMonth() - t.getMonth(); } else tkvHafta = Math.round((tkvPzt(tkvSec) - tkvPzt(0)) / 7); tkvCiz(); tkvEfekt('tkv-buy'); };
-  document.getElementById('tkv-ay').addEventListener('click', () => gor(!tkvAy));
-  document.getElementById('tkv-ay-h').addEventListener('click', () => gor(false));
-  document.getElementById('tkv-ekle').addEventListener('click', () => { const d = tkvGun(Math.max(tkvSec, 0)); d.setHours(tkvSec <= 0 ? Math.min(new Date().getHours() + 1, 23) : 10, 0, 0, 0); itForm(null, {tur: 'is', hatirlat: d.toISOString()}); });
-  k.querySelectorAll('[data-tid]').forEach(el => { const r = itList.find(x => x.id === el.dataset.tid); if(!r) return;
-    const er = el.querySelector('[data-ert]'); if(er) er.addEventListener('click', () => itErtele(r, 1));
-    const ht = el.querySelector('[data-hat]'); if(ht) ht.addEventListener('click', () => itForm(r));
-    el.querySelector('[data-tam]').addEventListener('click', e => arm(e.currentTarget, () => itYaz(r, {arsiv: true}, 'Tamamlandı, arşive taşındı'), 'Bitti mi?'));
-    el.querySelector('.tkv-yz').addEventListener('click', () => homeOpenTile('takip')); });
-  k.querySelectorAll('[data-bxid]').forEach(el => el.querySelector('.tkv-yz').addEventListener('click', () => {
-    const x = (bxVeri.benim || []).find(y => String(y.ID) === el.dataset.bxid); if(x) bxDetay(x); }));
+  if(k._imz === tkvH && k._il === itList && k._bx === bv){ const a = k.querySelector('.tkv-alt'); if(a && a.textContent !== altY) a.textContent = altY; tkvTik(); return; }   // değişen yoksa yeniden çizme (titremesin)
+  const e0 = k.querySelector('.tkv-izgara'), h0 = e0 && e0.offsetHeight, d0 = k._dz; k._imz = tkvH; k._il = itList; k._bx = bv; k._dz = [ay, pc, kucuk].join();
+  try{ const e = k.querySelector('.kd-ibre'); if(e && k.offsetParent){ const m = new DOMMatrix(getComputedStyle(e).transform), q = ((Math.atan2(m.b, m.a) * 180 / Math.PI + 570) % 360) / 240; tkvIbre = q > 1.2 ? 0 : Math.min(1, q); } }catch(_){}
+  k.innerHTML = tkvH + `<div class="tkv-alt">${altY}</div>`;
+  const p = k.querySelector('.tkv-pil'); if(p){ const yer = q => { p.style.setProperty('--s', q.s); p.style.setProperty('--r', q.r); }; if(k._pil && k._pil.tip === pil.tip && (k._pil.s !== pil.s || k._pil.r !== pil.r)){ p.style.transition = 'none'; yer(k._pil); void p.offsetWidth; p.style.transition = ''; } yer(pil); } k._pil = pil;   // seçili gün eski yerinden kayarak gelir
+  if(d0 !== undefined && d0 !== k._dz && h0 && !tkvAz()){ const e1 = k.querySelector('.tkv-izgara'); if(e1.animate && e1.offsetHeight) e1.animate([{height: h0 + 'px'}, {height: e1.offsetHeight + 'px'}], {duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)'}); }
+  tkvTik();
 }
 async function tkvYukle(zorla){
   if(!(me && me.id) || tkvYuk) return; const simdi = Date.now(), is = [];
@@ -2485,13 +2655,14 @@ async function tkvYukle(zorla){
     if(!bxBag){ tkvBx = []; return; }
     let l = [], st = 0; for(let i = 0; i < 6; i++){ const j = await bxFn({islem: 'liste', tur: 'benim', start: st}); l = l.concat(j.liste || []); if(!j.next) break; st = j.next; }
     tkvBx = l; bxVeri.benim = l; bxNext.benim = null; bxVeriT.benim = Date.now(); })().catch(() => { tkvBxT = 0; })); }
-  if(!is.length) return; tkvYuk = true; if(tkvBx === null) tkvCiz();
+  if(!is.length) return; tkvYuk = true; tkvCiz();
   await Promise.all(is); tkvYuk = false; tkvSon = Date.now(); tkvCiz();
   const t = document.querySelector('#tileGrid .tile[data-open="takip"]'); if(t){ let bd = t.querySelector('.tile-badge'), n = itGecSay(); if(n){ if(!bd){ bd = document.createElement('div'); bd.className = 'tile-badge'; t.appendChild(bd); } bd.textContent = n; } else if(bd) bd.remove(); }
 }
 // otomatik eşitleme: ana ekrandayken 2 dakikada bir kontrol, uygulamaya geri dönünce hemen
-setInterval(() => { if(document.body.dataset.view !== 'home' && document.body.dataset.view) return; if(document.visibilityState === 'visible') tkvYukle(); }, 120e3);
-document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && (!document.body.dataset.view || document.body.dataset.view === 'home')) tkvYukle(); });
+const tkvAcikMi = () => ['home', 'takvim'].includes(document.body.dataset.view || 'home');
+setInterval(() => { if(tkvAcikMi() && document.visibilityState === 'visible') tkvYukle(); }, 120e3);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && tkvAcikMi()){ tkvCiz(); tkvYukle(); } });
 // bildirime dokununca ilgili ekran açılır (panel kapalıysa adresle, açıksa sw.js mesajıyla)
 const DERIN = {'#is-takibi': 'takip', '#gelen-evrak': 'evrak', '#gelen-test': 'test'};
 function derinAc(h){ const id = DERIN[h]; if(!id || !(sbSess && me && me.active)) return; if(location.hash === h) history.replaceState(null, '', location.pathname); if(document.getElementById('sheetBg').classList.contains('open')) closeSheet(); homeOpenTile(id); }
@@ -2589,7 +2760,7 @@ function itForm(r, ilk){
         closeSheet(); itCiz(); showToast(row.hatirlat && (yeni || f.hy !== hEski) ? '⏰ ' + itHatYaz(row.hatirlat) + ' için hatırlatma kuruldu' : 'Kaydedildi', 2200); itSay(); tkvCiz();
       }catch(x){ err.textContent = 'Kaydedilemedi: ' + (x.message || x); err.classList.remove('hidden'); }
     });
-    const sl = document.getElementById('if-sil'); if(sl) sl.addEventListener('click', () => arm(sl, async () => { try{ await clRest('takip?id=eq.' + r.id, {method: 'DELETE', prefer: 'return=minimal'}); itList = itList.filter(x => x !== r); closeSheet(); itCiz(); }catch(e){ showToast('Silinemedi', 3000); } }, 'Silinsin mi?'));
+    const sl = document.getElementById('if-sil'); if(sl) sl.addEventListener('click', () => arm(sl, async () => { try{ await clRest('takip?id=eq.' + r.id, {method: 'DELETE', prefer: 'return=minimal'}); itList = itList.filter(x => x !== r); closeSheet(); itCiz(); itSay(); tkvCiz(); }catch(e){ showToast('Silinemedi', 3000); } }, 'Silinsin mi?'));
   };
   ciz(); document.getElementById('sheetBg').classList.add('open');
 }
@@ -3121,7 +3292,27 @@ function bxCiz(){
 }
 // ---- build102: alt menü (telefon) + ⚙ ayarlar ----
 const AM_SATIS = ['yenisatis', 'sozlesme', 'odeme', 'sepet'];
-function amSec(v){ document.querySelectorAll('#altMenu [data-am]').forEach(b => { const k = b.dataset.am; const on = k === 'tumu' ? false : k === 'yenisatis' ? AM_SATIS.includes(v) : k === 'takvim' ? false : k === v; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
+let amYer = null;
+function amPil(){   // seçili tuşun zemini: eski yerinden kayar
+  const m = document.getElementById('altMenu'), b = m.querySelector('button.on'); let p = m.querySelector('.am-pil'); if(!p){ p = document.createElement('i'); p.className = 'am-pil'; m.appendChild(p); }
+  if(!b || !b.offsetWidth){ p.style.opacity = 0; return; } const g = document.documentElement.dataset.gor === 'gosterge', sv = b.querySelector('svg');
+  const w = g ? b.offsetWidth : 52, x = b.offsetLeft + (b.offsetWidth - w) / 2, y = g ? 0 : b.offsetTop + sv.getBoundingClientRect().top - b.getBoundingClientRect().top + sv.getBoundingClientRect().height / 2 - 14;
+  if(p.style.opacity === '0' || !p.style.transform) { p.style.transition = 'none'; requestAnimationFrame(() => { p.style.transition = ''; }); } p.style.width = w + 'px'; p.style.transform = `translate(${x}px,${y}px)`; p.style.opacity = 1;
+}
+addEventListener('resize', () => setTimeout(amPil, 60));
+// dokunma dalgası: ana tuşlar ve araç kutuları
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.primary-btn,.tile'); if(!b || b.disabled || homeEdit || document.documentElement.dataset.gor === 'liste' && b.classList.contains('tile') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = b.getBoundingClientRect(), d = document.createElement('span'), c = Math.hypot(r.width, r.height) * 2; d.className = 'dalga'; d.style.cssText = `width:${c}px;height:${c}px;left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;`; b.appendChild(d); setTimeout(() => d.remove(), 520); }, {passive: true});
+// araç kutusunda fareyi izleyen ışık (bilgisayar)
+document.getElementById('tileGrid').addEventListener('pointermove', e => { if(e.pointerType !== 'mouse') return; const t = e.target.closest('.tile'); if(!t) return; const r = t.getBoundingClientRect(); t.style.setProperty('--mx', e.clientX - r.left + 'px'); t.style.setProperty('--my', e.clientY - r.top + 'px'); }, {passive: true});
+// telefonda pencereyi üstünden tutup aşağı çekince kapanır
+(() => { const sh = document.getElementById('sheet'); let y0 = null, id = null, dy = 0;
+  sh.addEventListener('touchstart', e => { if(document.body.classList.contains('desktop') || sh.scrollTop > 0) return; const t = e.touches[0]; if(t.clientY - sh.getBoundingClientRect().top > 46) return; y0 = t.clientY; dy = 0; }, {passive: true});
+  sh.addEventListener('touchmove', e => { if(y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); if(dy > 4){ if(e.cancelable) e.preventDefault(); sh.style.animation = 'none'; sh.style.transition = 'none'; sh.style.transform = `translateY(${dy}px)`; } }, {passive: false});
+  const bit = () => { if(y0 === null) return; y0 = null; const kapa = dy > 110; sh.style.transition = 'transform .22s cubic-bezier(.2,.8,.3,1)'; sh.style.transform = kapa ? 'translateY(105%)' : ''; setTimeout(() => { if(kapa) closeSheet(); sh.style.transform = sh.style.transition = ''; setTimeout(() => { sh.style.animation = ''; }, 30); }, kapa ? 190 : 230); };
+  sh.addEventListener('touchend', bit); sh.addEventListener('touchcancel', bit); })();
+function amSec(v){ try{ return amSecIc(v); }finally{ amPil(); } }
+function amSecIc(v){ document.querySelectorAll('#altMenu [data-am]').forEach(b => { const k = b.dataset.am; const on = k === 'tumu' ? false : k === 'yenisatis' ? AM_SATIS.includes(v) : k === v; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
 function amTumu(){
   const sh = document.getElementById('sheet'), uye = aracUyeler();
   const l = HOME_TILES.slice().sort((a, b) => a.name.localeCompare(b.name, 'tr'));
@@ -3133,7 +3324,7 @@ document.querySelectorAll('#altMenu [data-am]').forEach(b => b.addEventListener(
   const k = b.dataset.am; if(document.getElementById('sheetBg').classList.contains('open')) closeSheet();
   if(k === 'tumu') return amTumu();
   if(k === 'home') return showView('home');
-  if(k === 'takvim'){ showView('home'); const t = document.getElementById('takvim'); if(t) setTimeout(() => t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}), 30); return; }
+  if(k === 'takvim') return showView('takvim');
   homeOpenTile(k);
 }));
 amSec(document.body.dataset.view || 'home');
@@ -4030,6 +4221,7 @@ function setMode(m, kaydet = true){
   const vp = document.querySelector('meta[name=viewport]');
   if(vp) vp.setAttribute('content', m === 'desktop' && screen.width < 900 ? 'width=1280' : 'width=device-width, initial-scale=1.0, maximum-scale=1.0');
   document.querySelectorAll('.vt').forEach(b => b.textContent = m === 'desktop' ? 'Mobil görünüm' : 'Masaüstü görünüm');
+  try{ if(document.body.dataset.view === 'takvim' && document.body.classList.contains('desktop')) showView('home'); else tkvCiz(); }catch(e){}
 }
 // Sol menü (masaüstü): tüm araçlar; "Düzenle" ile sürükle/↑↓ sırala ve 👁 gizle. Kişisel, cihazlar arası (bayi:yanmenu).
 const YAN_KEY = 'bayi:yanmenu';
@@ -4125,15 +4317,16 @@ function grRenkler(r, acik, kart, zemin){
   if(r === 'sari') return {};   // varsayılan renkler CSS'te
   const yon = acik ? '#000000' : '#FFFFFF', ham = r === 'mono' ? (acik ? '#18181B' : '#F2F2F0') : ((GR_RENK.find(x => x[0] === r) || [])[2] || r);
   const d = grAyar(ham, [kart, zemin], 1.7, yon), yz = grFark(d, '#FFFFFF') >= 4.5 || grFark(d, '#FFFFFF') > grFark(d, '#16181B') ? '#FFFFFF' : '#16181B', st = grAyar(ham, [kart, zemin], 4.6, yon);
-  const c = {'--dolgu': d, '--dolgu-yz': yz, '--g1': d, '--g2': d, '--stripe': st, '--stripe-dim': grKar(d, zemin, .6)}; if(acik) c['--ic-bg'] = grKar(d, '#FFFFFF', .85); return c;
+  const c = {'--dolgu': d, '--dolgu-yz': yz, '--g1': d, '--g2': d, '--stripe': st, '--stripe-dim': grKar(d, zemin, .6), '--gos': grAyar(r === 'mono' ? '#F2F2F0' : ham, ['#121417'], 4.6, '#FFFFFF')}; if(acik) c['--ic-bg'] = grKar(d, '#FFFFFF', .85); return c;
 }
-const GR_VAR = ['--dolgu', '--dolgu-yz', '--g1', '--g2', '--stripe', '--stripe-dim', '--ic-bg'];
+const GR_VAR = ['--dolgu', '--dolgu-yz', '--g1', '--g2', '--stripe', '--stripe-dim', '--ic-bg', '--gos'];
 function grUygula(on){
   const h = document.documentElement, o = on || grOku(), acik = h.classList.contains('light');
   h.dataset.gor = o.g; h.dataset.zem = o.z; h.classList.toggle('gr-ozel', o.g !== 'kart'); GR_VAR.forEach(k => h.style.removeProperty(k));
   const cs = getComputedStyle(h), v = k => { const x = cs.getPropertyValue(k).trim(); return GR_HEX.test(x) ? x : (acik ? '#FFFFFF' : '#22262B'); };
   const zemin = v('--asphalt'), c = grRenkler(o.r, acik, v('--card'), zemin); for(const k in c) h.style.setProperty(k, c[k]);
   const m = document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', o.g === 'renkli' ? (c['--dolgu'] || '#F5B700') : zemin);
+  try{ amPil(); }catch(e){}
   if(!on) try{ lsSet('gr:son', JSON.stringify({a: acik, g: o.g, z: o.z, c})); }catch(e){}
 }
 function grYaz(p){ const o = Object.assign(grOku(), p); localStorage.setItem(GR_KEY, JSON.stringify(o)); grUygula(); }

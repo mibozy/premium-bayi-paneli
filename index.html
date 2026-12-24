@@ -501,6 +501,7 @@
   .sz-mono{font-family:ui-monospace,Consolas,"Courier New",monospace;letter-spacing:1px;font-weight:700;}
   .sz-cap{font-size:12px;color:var(--steel-dim);margin:2px 0 6px;}
   .sz-crop{display:block;max-width:100%;border:1px solid var(--bd);border-radius:8px;margin:0 0 10px;background:#fff;}
+  .sz-crop.sm.iki{max-height:72px;}
   .sz-crop.sm{max-height:34px;margin-top:-4px;}
   .sz-crop[src=""],.sz-crop:not([src]){display:none;}
   .sz-ok{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:14px;padding:12px;border-radius:12px;background:var(--asphalt-2);cursor:pointer;margin-top:6px;}
@@ -1419,6 +1420,9 @@
     </div>
     <div class="sf-steps"><button type="button" data-g="1"><b>1</b>Sözleşme</button><button type="button" data-g="2"><b>2</b>Ödeme formu</button><button type="button" data-g="3"><b>3</b>Servis mesajı</button><button type="button" data-g="4"><b>4</b>Aksesuar</button></div>
     <div class="section">
+      <div class="fl">Müşteri (cari) adı</div>
+      <input class="field" id="ys-musteri" placeholder="Ad soyad ya da unvan" autocapitalize="characters" autocomplete="off">
+      <div class="aks-uyar hidden" id="ys-musteriU" style="margin:8px 0 0;">Müşteri adı boş, mesajda "-" görünür.</div>
       <div class="fl">Model</div>
       <input class="field" id="ys-model" placeholder="örn. R125">
       <div class="fl">Şasi numarası (son 4 hane)</div>
@@ -4408,22 +4412,24 @@ const YS_KEY = 'bayi:yenisatis', YS_ON = 'PDİ AÇIK !', YS_OFF = 'PDİ KAPALI, 
 let YS_CHIPS = ['ACİL !', 'MESAİ BİTİMİNE KADAR', 'YARIN SABAH', 'PAZARTESİ GÜNÜ'];
 let ys = null;
 const ysEl = id => document.getElementById('ys-' + id);
-function ysLoad(){ if(!ys) ys = Object.assign({model:'', sasi:'', renk:'', aks:'', tes:'', pdi:false}, loadDayGeneric(YS_KEY) || {}); }
-function ysSave(){ localStorage.setItem(YS_KEY, JSON.stringify(ys)); }
+// Müşteri adı kalıcı kaydedilmez: sadece bu sekmede durur (sessionStorage), sekme kapanınca silinir
+function ysLoad(){ if(!ys){ ys = Object.assign({model:'', sasi:'', renk:'', aks:'', tes:'', pdi:false}, loadDayGeneric(YS_KEY) || {}, {musteri: ''}); try{ ys.musteri = sessionStorage.getItem(YS_KEY + ':m') || ''; }catch(e){} } }
+function ysSave(){ const {musteri, _m, ...k} = ys; localStorage.setItem(YS_KEY, JSON.stringify(k)); try{ sessionStorage.setItem(YS_KEY + ':m', musteri || ''); }catch(e){} }
 const ysUp = t => String(t).trim().toLocaleUpperCase('tr') || '-';
 function ysMsg(B){
   ysLoad(); const b = x => B + x + B;
   const last4 = ys.sasi.trim().toLocaleUpperCase('tr');
-  return [b('YENİ SATIŞ VAR !'), '', `${b('MODEL :')} ${ysUp(ys.model)}`, `${b('ŞASİ :')} ${last4 ? '***' + last4 : '-'}`, `${b('RENK :')} ${ysUp(ys.renk)}`, `${b('AKSESUAR :')} ${ysUp(ys.aks)}`, `${b('TESLİMAT :')} ${ysUp(ys.tes)}`, '', ys.pdi ? YS_ON : YS_OFF].join('\n');
+  return [b('YENİ SATIŞ VAR !'), '', `${b('MÜŞTERİ :')} ${ysUp(ys.musteri || '')}`, `${b('MODEL :')} ${ysUp(ys.model)}`, `${b('ŞASİ :')} ${last4 ? '***' + last4 : '-'}`, `${b('RENK :')} ${ysUp(ys.renk)}`, `${b('AKSESUAR :')} ${ysUp(ys.aks)}`, `${b('TESLİMAT :')} ${ysUp(ys.tes)}`, '', ys.pdi ? YS_ON : YS_OFF].join('\n');
 }
 function ysPreview(){
+  ysEl('musteriU').classList.toggle('hidden', !!ys.musteri.trim());
   const t = ysMsg('*');
   ysEl('preview').innerHTML = ysMsg('§§').split('§§').reduce((a, x, i) => a + (i % 2 ? '<b>' + esc(x) + '</b>' : esc(x).replace(/\n/g, '<br>')), '');
   renderShare('ys-share', t, 'Yeni satış', [['Kopyala', async () => { await copyText(t); showToast('Mesaj kopyalandı'); }]], ysMsg(''));
 }
 function ysRender(){
   ysLoad();
-  ['model', 'renk', 'aks', 'tes', 'sasi'].forEach(k => { if(ysEl(k).value !== ys[k]) ysEl(k).value = ys[k]; });
+  ['musteri', 'model', 'renk', 'aks', 'tes', 'sasi'].forEach(k => { if(ysEl(k).value !== ys[k]) ysEl(k).value = ys[k]; });
   ysEl('pdis').querySelectorAll('.chip').forEach(c => c.classList.toggle('sel', (c.dataset.p === '1') === !!ys.pdi));
   const cur = ys.tes.trim().toLocaleUpperCase('tr');
   ysEl('chips').innerHTML = YS_CHIPS.map(c => `<div class="chip ${cur === c ? 'sel' : ''}" data-c="${esc(c)}">${esc(c)}</div>`).join('') + '<div class="chip adm" data-cfg="teslimat">✎ Düzenle</div>';
@@ -4433,10 +4439,10 @@ function ysRender(){
   }));
   ysPreview();
 }
-['model', 'renk', 'aks', 'tes'].forEach(k => ysEl(k).addEventListener('input', e => { ysLoad(); ys[k] = e.target.value; ysSave(); if(k === 'tes') ysRender(); else ysPreview(); if((k === 'model' || k === 'renk') && ys._kod) szLearnShortSoon(); }));
+['musteri', 'model', 'renk', 'aks', 'tes'].forEach(k => ysEl(k).addEventListener('input', e => { ysLoad(); ys[k] = e.target.value; ysSave(); if(k === 'tes') ysRender(); else ysPreview(); if((k === 'model' || k === 'renk') && ys._kod) szLearnShortSoon(); }));
 ysEl('sasi').addEventListener('input', e => { ysLoad(); e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); ys.sasi = e.target.value; ysSave(); ysPreview(); });
 ysEl('pdis').querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { ysLoad(); ys.pdi = c.dataset.p === '1'; ysSave(); ysRender(); }));
-ysEl('clear').addEventListener('click', e => arm(e.currentTarget, () => { ysLoad(); ys.model = ys.sasi = ys.renk = ys.aks = ys.tes = ''; ys.pdi = false; delete ys._kod; delete ys._rk; ysSave(); ysRender(); }));
+ysEl('clear').addEventListener('click', e => arm(e.currentTarget, () => { ysLoad(); ys.musteri = ys.model = ys.sasi = ys.renk = ys.aks = ys.tes = ''; ys.pdi = false; delete ys._kod; delete ys._rk; ysSave(); ysRender(); }));
 
 /* ============================================================
    TOOL 13: SATIŞ SÖZLEŞMESİ (Otosoft ekran görüntüsü → Word)
@@ -4493,7 +4499,7 @@ const SZ_WL = {
 const SZ_PLAN = {
   ad: [['tur', 3, 150], ['tur', 3, 0], ['tur', 4, 150]], adres: [['tur', 3, 150], ['tur', 3, 0], ['tur', 4, 150]], il: [['tur', 3, 150], ['tur', 3, 0]], semt: [['tur', 3, 150], ['tur', 3, 0]], renk: [['tur', 3, 150], ['tur', 3, 0], ['tur', 4, 150]],
   gsm: [['tur', 3, 150]], kimlik: [['tur', 3, 150]], modelkod: [['tur', 4, 150], ['tur', 3, 150], ['tur', 6, 150]],
-  email: [['eng', 4, 150]], model: [['eng', 4, 150], ['tur', 6, 150], ['eng', 3, 0]],
+  email: [['eng', 4, 150], ['eng', 4, 0], ['eng', 6, 0]], model: [['eng', 4, 150], ['tur', 6, 150], ['eng', 3, 0]],
   sase: [['eng', 4, 150], ['eng', 4, 0], ['eng', 3, 150], ['tur', 3, 150], ['eng', 6, 150]]
 };
 async function szPass1(img){
@@ -4560,23 +4566,43 @@ async function szRead(img, onProg){
     if(ilW.length) todo.push(['il', ilW]);
     if(cut.length) todo.push(['semt', cut]);
   }
+  /* Otosoft'ta ad ve adres iki satırdır: "Ad / Ünvan 2" ve ikinci "Adres". İki adres etiketi aynı yazdığı için etiket aranmaz,
+     bilinen etiketlerden satır aralığı bulunur ve bir alt satıra bakılır. */
+  const SIRA = {ad: 0, kimlik: 3, adres: 4, il: 6, gsm: 8, email: 11}, bil = Object.keys(SIRA).filter(k => found[k]), sagSinir = {};
+  const e1 = bil[0], e2 = bil[bil.length - 1], ara = bil.length > 1 ? (found[e2].a.cy - found[e1].a.cy) / (SIRA[e2] - SIRA[e1]) : 0;
+  const kolon = Math.min(...todo.filter(([k]) => ['ad', 'adres', 'gsm', 'email', 'kimlik'].includes(k)).map(([, g]) => boxOf(g).x0));   // değerlerin sol hizası
+  if(ara > lh * 1.4 && ara < lh * 5) ['ad', 'adres'].filter(k => todo.some(t => t[0] === k)).forEach(k => {
+    const y = found[k].a.cy + ara, w = [];
+    for(const x of words.filter(x => Math.abs(x.cy - y) < ara * 0.35 && x.x0 > kolon - lh && /[A-Za-zÇĞİÖŞÜçğıöşü0-9]/.test(x.t)).sort((p, q) => p.x0 - q.x0)){
+      if(w.length ? x.x0 - w[w.length - 1].x1 > lh * 1.6 : x.x0 - kolon > lh * 1.5) break;   // satır boşsa sağdaki başka alanı alma
+      if(k === 'adres' && /^[^A-Za-z0-9]*PK[^A-Za-z]*$/i.test(x.t.trim())){ sagSinir.adres2 = x.x0 - 3; break; }   // posta kodu kutusu
+      w.push(x);
+    }
+    if(w.length) todo.push([k + '2', w]);
+  });
   let done = 0;
   for(const [key, g] of todo){
+    const tip = key.replace(/2$/, '');   // adres2, adres gibi okunur
     if(onProg) onProg('alanlar', done++ / todo.length);
     const b = boxOf(g), pad = Math.max(3, lh * 0.35), padX = Math.max(5, lh * 0.8);
-    const sx = Math.max(0, b.x0 - padX), sy = Math.max(0, b.y0 - pad), sw = Math.min(img.width - sx, b.x1 - b.x0 + padX * 2), sh = Math.min(img.height - sy, b.y1 - b.y0 + pad * 2);
+    const sx = Math.max(0, b.x0 - padX), sy = Math.max(0, b.y0 - pad), sw = Math.min((sagSinir[key] || img.width) - sx, b.x1 - b.x0 + padX * 2), sh = Math.min(img.height - sy, b.y1 - b.y0 + pad * 2);
     crops[key] = szCanvas(img, sx, sy, sw, sh, 2).toDataURL('image/png');
     const votes = [];
     const hk = 12 / Math.max(6, b.y1 - b.y0);   // yazı yüksekliğini standarda getir (farklı ekran ölçekleri)
-    for(const [l, sc0, th] of SZ_PLAN[key]){
+    for(const [l, sc0, th] of SZ_PLAN[tip]){
       const sc = Math.max(1.5, Math.min(8, sc0 * hk)), w = await szWorker(l);
-      await w.setParameters({tessedit_pageseg_mode: '7', tessedit_char_whitelist: SZ_WL[key] || ''});
+      await w.setParameters({tessedit_pageseg_mode: '7', tessedit_char_whitelist: SZ_WL[tip] || ''});
       const r = await w.recognize(szCanvas(img, sx, sy, sw, sh, sc, th));
       votes.push((r.data.text || '').replace(/\s+/g, ' ').trim());
     }
     alts[key] = votes;
-    out[key] = szVote(key, votes);
+    out[key] = szVote(tip, votes);
   }
+  ['ad', 'adres'].forEach(k => { if(!out[k + '2']) return;
+    out[k] = [out[k], out[k + '2']].filter(Boolean).join(' ');
+    const b = boxOf(todo.filter(t => t[0] === k || t[0] === k + '2').flatMap(t => t[1])), px = lh * 0.8, py = lh * 0.35, x = Math.max(0, b.x0 - px), y = Math.max(0, b.y0 - py);
+    crops[k] = szCanvas(img, x, y, Math.min(img.width - x, b.x1 - b.x0 + px * 2), Math.min(img.height - y, b.y1 - b.y0 + py * 2), 2).toDataURL('image/png');   // karşılaştırma resmi iki satırı da göstersin
+  });
   if(onProg) onProg('alanlar', 1);
   szFixPlace(out, words);
   return {fields: szClean(out), crops, alts};
@@ -4662,7 +4688,7 @@ function szRender(){
   if(!sz) { szEl('prog').classList.add('hidden'); szEl('err').classList.add('hidden'); return; }
   const f = sz.f;
   ['ad', 'adres', 'semt', 'il', 'tel', 'email', 'modelkod', 'model', 'renk', 'sase'].forEach(k => { const el = szEl(k); if(document.activeElement !== el && el.value !== (f[k] || '')) el.value = f[k] || ''; });
-  ['sase', 'ad', 'adres', 'gsm', 'email', 'model', 'renk'].forEach(k => { const im = szEl('crop-' + k); if(im) im.src = sz.crops[k] || ''; });
+  ['sase', 'ad', 'adres', 'gsm', 'email', 'model', 'renk'].forEach(k => { const im = szEl('crop-' + k); if(im) im.src = sz.crops[k] || ''; if(im) im.classList.toggle('iki', !!sz.crops[k + '2']); });
   szEl('tarih').textContent = szFmt(sz.tarih) + ' · ' + szDayName(sz.tarih) + ' (ekran görüntüsünün yapıştırıldığı gün)';
   szEl('teslim').textContent = sz.teslim ? szFmt(sz.teslim) + ' · ' + szDayName(sz.teslim) : 'Seçilmedi';
   const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -7545,14 +7571,14 @@ function sfGo(n){
   if(n === 1){ showView('sozlesme'); szRender(); if(!sz) setTimeout(() => { try{ szEl('drop').focus({preventScroll: true}); }catch(e){} }, 50); }
   else if(n === 2){ sfToOd(); showView('odeme'); odRender(); }
   else if(n === 4){ showView('sepet'); spRender(); }
-  else { if(sz){ ysLoad(); if(ys.sasi !== szUp(sz.f.sase).slice(-4)) sfToYs(); } showView('yenisatis'); ysRender(); }
+  else { if(sz){ ysLoad(); if(ys.sasi !== szUp(sz.f.sase).slice(-4)) sfToYs(); const m = szUp(sz.f.ad); if(m && m !== ys._m){ ys.musteri = ys._m = m; ysSave(); } } showView('yenisatis'); ysRender(); }
   sfStepNo = n;
   document.querySelectorAll('.sf-steps').forEach(b => b.querySelectorAll('button').forEach(x => { const g = +x.dataset.g; x.classList.toggle('on', g === n); x.classList.toggle('done', g < n); }));
 }
 document.querySelectorAll('.sf-steps button, .sf-nav [data-g]').forEach(b => b.addEventListener('click', () => sfGo(+b.dataset.g)));
 document.getElementById('sf-reset').addEventListener('click', e => arm(e.currentTarget, () => {
   sz = null; szEl('sasePaste').value = ''; od = null; try{ odEnsure(); }catch(_){}
-  ysLoad(); Object.assign(ys, {model: '', sasi: '', renk: '', aks: '', tes: '', pdi: false, _kod: '', _rk: ''}); ysSave();
+  ysLoad(); Object.assign(ys, {musteri: '', _m: '', model: '', sasi: '', renk: '', aks: '', tes: '', pdi: false, _kod: '', _rk: ''}); ysSave();
   spSifirla();
   sfGo(1); showToast('Yeni satışa hazır', 2000);
 }, 'Hepsi temizlensin mi? Tekrar dokun'));
@@ -7573,13 +7599,13 @@ const SZ_POS = [
   {f: 'SASE', p: 0, x: 180.1, y: 287.9, s: 10, font: 'sans', w: 372},
   {f: 'TESLIM', p: 0, x: 178.0, y: 312.3, s: 10, font: 'sans', w: 200},
   {f: 'TARIH', p: 1, x: 363.8, y: 449.6, s: 10, font: 'sans', w: 50},
-  {f: 'AD', p: 1, cx: 139.8, y: 497.5, s: 10, font: 'serif', red: 1, w: 160},
+  {f: 'AD', p: 1, cx: 139.8, y: 497.5, s: 10, font: 'serif', red: 1, w: 160, lines: 3, lh: 11.5},
   {f: 'TARIH', p: 1, x: 129.9, y: 581.05, s: 10, font: 'sans', w: 60},
   {f: 'AD', p: 1, x: 105.8, y: 626.95, s: 10, font: 'serif', red: 1, w: 285},
   {f: 'ADRES', p: 1, x: 105.8, y: 654.35, s: 10, font: 'serif', red: 1, w: 285, lines: 2, lh: 11.55},
   {f: 'TEL', p: 1, x: 105.8, y: 687.45, s: 9, font: 'serif', w: 285},
   {f: 'EMAIL', p: 1, x: 105.8, y: 705.05, s: 9, font: 'serif', w: 285},
-  {f: 'AD', p: 1, cx: 492.95, y: 641.8, s: 10, font: 'serif', red: 1, w: 112}
+  {f: 'AD', p: 1, cx: 492.95, y: 641.8, s: 10, font: 'serif', red: 1, w: 112, lines: 3, lh: 11.5}
 ];
 /* Şablon dosyaları (sablon/): sadece belge hazırlanırken indirilir, oturum boyunca bellekte kalır.
    Yedek adreste (Cloudflare) dosya yoksa GitHub Pages kopyası denenir. */

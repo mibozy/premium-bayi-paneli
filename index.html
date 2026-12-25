@@ -77,6 +77,7 @@
   .bxy-seg .chip small{font-size:10.5px;font-weight:600;opacity:.72;}
   .bxy-ek .chips{margin-bottom:10px;} .bxy-ek .fl{margin-top:4px;}
   .bxy-alt{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--asphalt) 72%,transparent);}
+  .bx-es{margin:10px 0 12px;padding:11px 13px;border-radius:13px;font-size:13.5px;line-height:1.5;background:var(--asphalt-2);border-left:4px solid var(--bd2);} .bx-es.iyi{border-left-color:#2FA36B;} .bx-es.dur{border-left-color:#E5484D;} .bx-es.dik{border-left-color:#F0A030;} .bx-es b{font-weight:700;} .bx-es a{color:inherit;font-weight:700;} .bx-es .ht-btn{margin-top:8px;}
   .bxy-alt .primary-btn{flex:1;margin:0;padding:15px;font-size:16px;} .bxy-alt .ht-btn{flex:none;padding:12px 14px;font-size:13px;}
   .bxy-tamam{border-color:color-mix(in srgb,var(--green) 55%,transparent);background:color-mix(in srgb,var(--green) 12%,var(--card));}
   .bxy-tamam .bxy-ic{background:color-mix(in srgb,var(--green) 25%,transparent);}
@@ -2853,9 +2854,9 @@ async function bxSiraDurum(id, durum){ await clRest('stok_sira?id=eq.' + id, {me
 let bxSek = 'benim', bxVeri = {benim: null, havuz: null}, bxVeriT = {}, bxNext = {}, bxQ = '', bxBagT = 0;
 const bxDetOnb = new Map();   // ayrıntı önbelleği: id → {t, j} (2 dk)
 async function bxFn(body){
-  if(!['liste', 'detay', 'durum'].includes(body.islem)) { tkvBxT = 0; bxDetOnb.clear(); }
+  if(!['liste', 'detay', 'durum', 'bul'].includes(body.islem)) { tkvBxT = 0; bxDetOnb.clear(); }
   const r = await fetch(SB_URL + '/functions/v1/bitrix', {method: 'POST', headers: {apikey: SB_KEY, Authorization: 'Bearer ' + await clToken(), 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
-  const j = await r.json().catch(() => ({})); if(!r.ok || !j.ok) throw new Error(j.hata || ('HTTP ' + r.status)); return j;
+  const j = await r.json().catch(() => ({})); if(!r.ok || !j.ok){ const e = new Error(j.hata || ('HTTP ' + r.status)); e.j = j; throw e; } return j;
 }
 let bxBag = null;
 // Her kullanıcı kendi Bitrix webhook'unu bağlar; adres sunucuda saklanır, sadece kendi yetkisiyle çalışır.
@@ -2958,7 +2959,13 @@ function bxListeCiz(){
   if(yp) bxSurukle(yp, l);
   const ar = document.getElementById('bx-ara'); ar.addEventListener('input', () => { bxQ = ar.value; const p = ar.selectionStart; bxListeCiz(); const n = document.getElementById('bx-ara'); n.focus(); n.setSelectionRange(p, p); });
   const dh = document.getElementById('bx-daha'); if(dh) dh.addEventListener('click', () => { dh.disabled = true; dh.textContent = 'Yükleniyor…'; bxYukle(bxSek, true); });
-  b.querySelectorAll('[data-al]').forEach(x => x.addEventListener('click', () => arm(x, async () => { x.disabled = true; try{ await bxFn({islem: 'bana_al', id: x.dataset.al}); showToast('✅ Sana atandı, Danışman Atandı\'ya taşındı', 3000); const k = bxVeri.havuz.find(y => String(y.ID) === x.dataset.al); bxVeri.havuz = bxVeri.havuz.filter(y => y !== k); bxVeri.benim = null; bxListeCiz(); }catch(e){ x.disabled = false; showToast(e.message, 4500); } }, 'Alınsın mı?')));
+  const bxAl = async (id, x, yine) => { x.disabled = true; try{ await bxFn({islem: 'bana_al', id, ...(yine ? {yine: true} : {})}); if(yine) closeSheet(); showToast('✅ Sana atandı, Danışman Atandı\'ya taşındı', 3000); bxVeri.havuz = bxVeri.havuz.filter(y => String(y.ID) !== id); bxVeri.benim = null; bxListeCiz(); }
+    catch(e){ x.disabled = false; const v = e.j && e.j.varolan; if(!v){ showToast(e.message, 4500); return; }
+      const sh = document.getElementById('sheet'), k = bxVeri.havuz.find(y => String(y.ID) === id) || {};   // build122: aynı müşteri zaten birinde açık
+      sh.innerHTML = `<h3>${v.kim === 'ben' ? 'Bu müşteri zaten sende' : 'Bu müşteri başka danışmanda'}</h3><div class="hint">${esc(k.kisi || k.TITLE || '')}</div><div class="bx-es dik">${v.kim === 'ben' ? 'Sende açık kartı var' : `<b>${esc(v.sahip || 'Başka bir danışman')}</b> üzerinde açık`}: ${bxKartYaz(v)}<br>Alırsan aynı müşterinin iki açık kartı olur.</div>
+        <div class="pv-acts" style="margin-top:14px;"><button type="button" class="primary-btn" id="bal-vaz">Vazgeç</button><button type="button" class="primary-btn pv-sec" id="bal-yine">Yine de bana al</button></div>`;
+      document.getElementById('bal-vaz').addEventListener('click', closeSheet); document.getElementById('bal-yine').addEventListener('click', ev => bxAl(id, ev.target, true)); document.getElementById('sheetBg').classList.add('open'); } };
+  b.querySelectorAll('[data-al]').forEach(x => x.addEventListener('click', () => arm(x, () => bxAl(x.dataset.al, x), 'Alınsın mı?')));
   b.querySelectorAll('[data-gun]').forEach(x => x.addEventListener('click', () => bxGunForm(l.find(y => String(y.ID) === x.dataset.gun))));
   b.querySelectorAll('[data-tk]').forEach(x => x.addEventListener('click', () => bxTemasForm(l.find(y => String(y.ID) === x.dataset.tk))));
   if(!havuz) b.querySelectorAll('.bx-kart').forEach(k => k.addEventListener('click', e => { if(e.target.closest('a,button') || k.dataset.sur) return; const x = l.find(y => String(y.ID) === k.dataset.id); if(x) bxDetay(x); }));
@@ -3220,12 +3227,49 @@ function bxGunForm(x, yeniAsama){
 }
 document.getElementById('bx-yenile').addEventListener('click', () => { if(bxSek === 'sira') return bxSiraCiz(true); if(bxSek === 'yeni' || bxSek === 'bag') return; bxYukle(bxSek, false, !!bxVeri[bxSek]); });
 const BX_ASAMA_ALT = {UC_SZXYW4: 'Sende, takipte', PREPAYMENT_INVOICE: 'Temas tarihi zorunlu', NEW: 'Havuza bırak', WON: 'Kart kapanır', UC_3E8AN3: 'Ulaşılamadı', '1': 'Nedeni seçilir'};
+/* ---- build122: aynı müşteri (telefon) Bitrix'te varsa ikinci kart açılmaz. Kararı sunucu verir ("bul" hiçbir şey yazmaz), ekran önceden söyler ---- */
+const bxTel10 = t => { const d = String(t || '').replace(/\D/g, '').replace(/^90(?=5\d{9}$)/, '').replace(/^0(?=5\d{9}$)/, ''); return /^5\d{9}$/.test(d) ? d : ''; };
+const bxModelAd = id => (BX_MODEL.find(m => m[0] === String(id || '')) || ['', ''])[1];
+const bxKartYaz = x => `<a href="${esc(x.link)}" target="_blank" rel="noopener">#${esc(x.id)} ↗</a> · ${esc(BX_ASAMA_AD[x.asama] || x.asama)}${x.model && bxModelAd(x.model) ? ' · ' + esc(bxModelAd(x.model)) : ''}`;
+// numara aynı ama ad bambaşkaysa (aile numarası, el değiştirmiş hat) uyar; ortak bir ad parçası yeter
+const bxAdFark = (a, b) => { const p = t => kmAdSade(t).split(' ').filter(x => x.length > 2), x = p(a), y = p(b); return x.length > 0 && y.length > 0 && !x.some(i => y.includes(i)); };
+const kmAdSade = t => String(t || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const bxAdUyar = (bitrix, yazilan) => bxAdFark(bitrix, yazilan) ? `<br>⚠ Bu numara Bitrix'te <b>${esc(bitrix)}</b> adına kayıtlı, yazdığın ad farklı. Numarayı kontrol et.` : '';
+let bxEsT = 0;
+function bxEsBak(){   // telefon tamamlanınca bir kez sorar, aynı numarayı tekrar sormaz
+  const f = bxF, tel = bxTel10(f.tel); if(!tel){ f.es = null; f.ayri = false; bxEsCiz(); return; }
+  if(f.es && f.es.tel === tel && !f.es.hata){ bxEsCiz(); return; }
+  const es = f.es = {tel, yuk: true}; f.ayri = false; bxEsCiz(); clearTimeout(bxEsT);
+  bxEsT = setTimeout(async () => { try{ es.j = await bxFn({islem: 'bul', tel, ad: f.ad.trim(), model: f.model}); }catch(e){ es.hata = true; } es.yuk = false; if(bxF === f && f.es === es) bxEsCiz(); }, 350);
+}
+function bxEsCiz(){
+  const k = document.getElementById('bx-es'), g = document.getElementById('bx-gonder'); if(!k) return;
+  const f = bxF, es = f.es, j = es && es.j, satis = f.asama === 'WON', kr = j && j[satis ? 'satis' : 'yeni'], x = kr && kr.id && j.liste.find(l => l.id === kr.id), kim = x && (x.sahip || 'başka bir danışman');
+  let sn = '', h = '', dg = "Bitrix'te aç", dur = false; const ad = j && j.kisiAd ? `<b>${esc(j.kisiAd)}</b> · ` : '';
+  if(es && es.yuk) h = "Bitrix'te bu telefon aranıyor…";
+  else if(es && es.hata) h = 'Şu an Bitrix\'e bakılamadı. Gönderirken tekrar kontrol edilir, ikinci kart açılmaz.';
+  else if(kr){
+    const cok = j.liste.filter(l => l.benim && !l.kapali).length;
+    if(kr.tur === 'ekle'){ sn = 'iyi'; dg = satis ? 'Satışı bu karta işle' : 'Mevcut karta ekle'; h = `Bu müşteri <b>sende kayıtlı</b>.<br>${ad}${bxKartYaz(x)}<br>Yeni kart açılmaz, yazdıkların bu karta eklenir.${cok > 1 ? ` Bu müşterinin sende ${cok} açık kartı var.` : ''}`; }
+    else if(kr.tur === 'havuz'){ sn = 'iyi'; dg = f.asama === 'NEW' ? 'Havuzdaki karta ekle' : 'Havuzdan al ve kaydet'; h = `Bu müşterinin <b>Lead Havuzu'nda</b> kartı var.<br>${ad}${bxKartYaz(x)}<br>${f.asama === 'NEW' ? 'Yazdıkların o karta eklenir.' : 'Yeni kart açılmaz, o kart sana alınır.'}`; }
+    else if(kr.tur === 'baska'){ sn = 'dur'; dur = true; dg = 'Başka danışmanda'; h = `Bu müşteri <b>${esc(kim)}</b> üzerinde.<br>${ad}${bxKartYaz(x)}<br>Yeni kart açılmaz.`; }
+    else if(kr.tur === 'devral'){ sn = 'dik'; dg = 'Kartı bana al, satışı işle'; h = `Bu müşteri <b>${esc(kim)}</b> üzerinde.<br>${ad}${bxKartYaz(x)}<br>"Satış Tamamlandı" seçtiğin için kart <b>sana geçer</b> ve kapanır. Karta not düşülür.`; }
+    else if(kr.tur === 'yenidenAc'){ sn = 'iyi'; dg = 'Eski kartı yeniden aç'; h = `Bu müşterinin <b>eski kartı</b> var.<br>${ad}${bxKartYaz(x)}${x.sahip ? ' · ' + esc(x.sahip) : ''}<br>Yeni kart açılmaz, eski kart yeniden açılır.`; }
+    else if(kr.tur === 'tamam' && !f.ayri){ sn = 'dur'; dur = true; dg = 'Zaten kayıtlı'; h = `Bu satış Bitrix'te <b>zaten var</b>.<br>${ad}${bxKartYaz(x)}${x.sahip ? ' · ' + esc(x.sahip) : ''}<br><button type="button" class="ht-btn" id="bx-ayri">Bu ayrı bir satış, yeni kart aç</button>`; }
+    else if(kr.tur === 'yeni' || f.ayri){ if(j.liste.some(l => l.won)){ sn = 'iyi'; h = `<b>Eski müşteri</b>, daha önce motor almış. ${ad ? ad.replace(/ · $/, '. ') : ''}Eski satışı bozulmaz, aynı kişiye yeni kart açılır.`; }
+      else if(j.gizli){ sn = 'dik'; h = 'Bu telefon Bitrix\'te kayıtlı ama kartını göremiyorsun. Başka danışmanda olabilir, açmadan önce sor.'; }
+      else h = j.kisi ? `${ad ? ad.replace(/ · $/, '') : 'Bu telefon'} Bitrix'te kayıtlı, açık kartı yok. Kart aynı kişiye bağlanır.` : "Bitrix'te kaydı yok, yeni açılır."; }
+  }
+  if(j && kr && j.kisiAd) h += bxAdUyar(j.kisiAd, f.ad);
+  k.className = h ? 'bx-es ' + sn : ''; k.innerHTML = h; if(g && !g.dataset.git){ g.textContent = dg; g.disabled = dur; }
+  const a = document.getElementById('bx-ayri'); if(a) a.addEventListener('click', () => { f.ayri = true; bxEsCiz(); });
+}
 function bxCiz(){
   const f = bxF, b = document.getElementById('bx-body'), son = JSON.parse(lsGet('bx:son') || '[]'), sonAcik = lsGet('bx:sonAcik') === '1';
   const ekSay = ['stok', 'kanal', 'pot', 'davet', 'test'].filter(k => f[k]).length, ekAcik = !!f.ekAcik || f.stok === '3552', teklif = BX_AKTIF.includes(f.asama);
   const ok = a => `<span class="bxy-ok">${a ? '▲' : '▼'}</span>`;
   b.innerHTML = `<div class="bxy">
-  ${f.basari ? `<div class="bxy-kart bxy-tamam"><div class="bxy-bas"><span class="bxy-ic">✅</span><span><b>Bitrix'te açıldı #${esc(String(f.basari.deal))}</b><small>${esc(f.basari.baslik)}</small></span><a class="ht-btn" style="margin-left:auto;text-decoration:none;" href="${esc(f.basari.link)}" target="_blank" rel="noopener">↗ Aç</a><button type="button" class="ht-btn" id="bx-basari-kapat" aria-label="Kapat">✕</button></div></div>` : ''}
+  ${f.basari ? `<div class="bxy-kart bxy-tamam"><div class="bxy-bas"><span class="bxy-ic">✅</span><span><b>${esc(f.basari.ne || "Bitrix'te açıldı")} #${esc(String(f.basari.deal))}</b><small>${esc(f.basari.baslik)}</small></span><a class="ht-btn" style="margin-left:auto;text-decoration:none;" href="${esc(f.basari.link)}" target="_blank" rel="noopener">↗ Aç</a><button type="button" class="ht-btn" id="bx-basari-kapat" aria-label="Kapat">✕</button></div></div>` : ''}
   <div class="bxy-kart">
     <button type="button" class="bxy-bas" id="bx-yap"><span class="bxy-ic">📋</span><span><b>Mesajdan doldur</b><small>Sahibinden / WhatsApp mesajını yapıştır, ad, telefon ve modeli ben bulayım</small></span>${ok(f.yapAcik)}</button>
     ${f.yapAcik ? `<div><textarea class="field" id="bx-msj" rows="4" placeholder="Mesajı buraya yapıştır">${esc(f.mesaj)}</textarea><button type="button" class="ht-btn on" id="bx-ayikla">🔍 Bilgileri ayıkla</button></div>` : ''}
@@ -3233,7 +3277,8 @@ function bxCiz(){
   <div class="bxy-kart" id="bxy-musteri">
     <div class="bxy-baslik"><span class="bxy-no">1</span>Müşteri</div>
     <div class="bxy-iki"><div><div class="fl ts-req">Ad soyad</div><input class="field" id="bx-ad" maxlength="80" value="${esc(f.ad)}" placeholder="Ad Soyad" autocomplete="off"></div>
-      <div><div class="fl ts-req">Telefon</div><input class="field" id="bx-tel" inputmode="tel" maxlength="16" value="${esc(f.tel)}" placeholder="05xx xxx xx xx" autocomplete="off"></div></div>
+      <div><div class="fl ts-req">Telefon</div><input class="field" id="bx-tel" inputmode="tel" maxlength="24" value="${esc(f.tel)}" placeholder="05xx xxx xx xx" autocomplete="off"></div></div>
+    <div id="bx-es" aria-live="polite"></div>
     <div class="fl">İlgilendiği model</div><select class="field" id="bx-model"><option value="">Seçilmedi</option>${BX_MODEL.map(([id, l]) => `<option value="${id}"${f.model === id ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
     <div class="fl">Not <span style="font-weight:400;opacity:.7">(Bitrix'e yorum olarak gider)</span></div><textarea class="field" id="bx-not" rows="2" maxlength="1500" placeholder="Örn. Mavi NMAX istiyor, kredi kartı taksit soruyor" style="margin-bottom:0;">${esc(f.not)}</textarea>
   </div>
@@ -3261,7 +3306,7 @@ function bxCiz(){
   </div>
   <div id="bx-err" class="ts-err hidden" style="margin:0 0 8px;"></div>
   <div class="bxy-alt"><button type="button" class="primary-btn" id="bx-gonder">Bitrix'te aç</button><button type="button" class="ht-btn" id="bx-temizle">Temizle</button></div>
-  <div class="sub" style="margin:2px 2px 14px;">Hizmet türü: Motosiklet Satış · Lokasyon: Ankara · Sorumlu ve atanan danışman: sen. Telefon Bitrix'te kayıtlıysa mevcut kişiye bağlanır.</div>
+  <div class="sub" style="margin:2px 2px 14px;">Hizmet türü: Motosiklet Satış · Lokasyon: Ankara · Sorumlu ve atanan danışman: sen. Telefon Bitrix'te varsa ikinci kart açılmaz, mevcut kart güncellenir.</div>
   ${son.length ? `<div class="bxy-kart bxy-son">
     <button type="button" class="bxy-bas" id="bx-son-ac"><span class="bxy-ic">🕘</span><span><b>Son açılanlar (${son.length})</b><small>${sonAcik ? 'Gizlemek için dokun' : 'Gizli · göstermek için dokun'}</small></span>${ok(sonAcik)}</button>
     ${sonAcik ? `<div>${son.map(x => `<a class="ts-row" href="${esc(x.link)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"><div style="flex:1;"><b>${esc(x.baslik)}</b><div class="sub">#${esc(String(x.deal))} · ${new Date(x.t).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div></div><span>↗</span></a>`).join('')}</div>` : ''}
@@ -3269,6 +3314,7 @@ function bxCiz(){
 </div>`;
   const deger = (id, eski) => { const e = document.getElementById(id); return e ? e.value : eski; };
   const oku = () => { f.mesaj = deger('bx-msj', f.mesaj); f.ad = deger('bx-ad', f.ad); f.tel = deger('bx-tel', f.tel); f.model = deger('bx-model', f.model); f.not = deger('bx-not', f.not); f.temas = deger('bx-temas', f.temas); if(f.ss){ f.ss.model = f.model; bxSiraOku(f.ss); } };
+  document.getElementById('bx-tel').addEventListener('input', e => { f.tel = e.target.value; f.ad = deger('bx-ad', f.ad); f.model = deger('bx-model', f.model); bxEsBak(); }); document.getElementById('bx-ad').addEventListener('change', e => { f.ad = e.target.value; bxEsCiz(); }); bxEsBak();
   document.getElementById('bx-yap').addEventListener('click', () => { oku(); f.yapAcik = !f.yapAcik; bxCiz(); const m = document.getElementById('bx-msj'); if(m) m.focus(); });
   document.getElementById('bx-ek').addEventListener('click', () => { oku(); f.ekAcik = !ekAcik; bxCiz(); });
   const sa = document.getElementById('bx-son-ac'); if(sa) sa.addEventListener('click', () => { oku(); lsSet('bx:sonAcik', sonAcik ? '0' : '1'); bxCiz(); });
@@ -3291,13 +3337,14 @@ function bxCiz(){
     const mAd = (BX_MODEL.find(x => x[0] === f.model) || [])[1], baslik = f.ad.trim() + (mAd ? ' - ' + mAd : '');
     const siraNot = f.stok === '3552' ? '📦 Stok/renk sırası: ' + (mAd || '') + ' · ' + bxRenkYaz(f.ss && f.ss.renk) : '';
     const alan = {TITLE: baslik, STAGE_ID: f.asama, SOURCE_ID: f.kaynak, [BXF.kanal]: f.kanal, [BXF.model]: f.model, [BXF.talep]: (mAd || '').slice(0, 255), [BXF.stok]: f.stok, [BXF.temas]: f.temas && !BX_KAPALI.includes(f.asama) ? new Date(f.temas).toISOString() : '', UF_CRM_1783338891: f.asama === '1' ? f.dead : '', [BXF.pot]: f.pot, [BXF.davet]: f.davet, [BXF.test]: f.test, [BXF.hizmet]: '740', [BXF.lok]: '3310'};
-    const btn = e.target; btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+    const btn = e.target; btn.disabled = true; btn.dataset.git = '1'; btn.textContent = 'Gönderiliyor…';
     try{
-      const j = await bxFn({islem: 'olustur', musteri: {ad: f.ad.trim(), tel}, alan, not: [f.not.trim(), siraNot].filter(Boolean).join('\n')}); bxVeri.benim = null;
+      const j = await bxFn({islem: 'olustur', musteri: {ad: f.ad.trim(), tel}, alan, ayri: !!f.ayri, kaynakAd: (BX_KAYNAK.find(x => x[0] === f.kaynak) || [])[1] || '', not: [f.not.trim(), siraNot].filter(Boolean).join('\n')}); bxVeri.benim = null;
       let sUyar = ''; if(f.stok === '3552' && !BX_KAPALI.includes(f.asama)){ try{ await bxSiraKaydet({ID: j.deal, TITLE: baslik}, {...f.ss, model: f.model}, f.ad.trim(), '0' + tel); }catch(y){ sUyar = ' · sıra kaydedilemedi: ' + y.message; } }
-      const son = JSON.parse(lsGet('bx:son') || '[]'); son.unshift({deal: j.deal, link: j.link, baslik, t: Date.now()}); lsSet('bx:son', JSON.stringify(son.slice(0, 10)));
-      bxF = bxYeni(); bxF.basari = {deal: j.deal, link: j.link, baslik}; bxCiz(); try{ window.scrollTo({top: 0, behavior: 'smooth'}); }catch(_){} showToast(`✅ Bitrix'te açıldı #${j.deal}${j.yeniKisi ? '' : ' (mevcut kişiye bağlandı)'}${f.stok === '3552' && !sUyar ? ' · 📦 sıraya alındı' : sUyar}`, sUyar ? 6000 : 4000);
-    }catch(x){ btn.disabled = false; btn.textContent = "Bitrix'te aç"; err.textContent = 'Açılamadı: ' + x.message; err.classList.remove('hidden'); }
+      const son = JSON.parse(lsGet('bx:son') || '[]'); son.unshift({deal: j.deal, link: j.link, baslik, t: Date.now()}); lsSet('bx:son', JSON.stringify(son.filter((x, i) => !i || String(x.deal) !== String(j.deal)).slice(0, 10)));
+      const ne = {ekle: 'Mevcut karta eklendi', havuz: f.asama === 'NEW' ? 'Havuzdaki karta eklendi' : 'Havuzdaki kart sana alındı', devral: 'Kart sana geçti, satış işlendi', yenidenAc: 'Eski kart yeniden açıldı', tamam: 'Bu satış zaten kayıtlı'}[j.tur] || "Bitrix'te açıldı";
+      bxF = bxYeni(); bxF.basari = {deal: j.deal, link: j.link, baslik, ne}; bxCiz(); try{ window.scrollTo({top: 0, behavior: 'smooth'}); }catch(_){} showToast(`✅ ${ne} #${j.deal}${j.tur === 'yeni' && !j.yeniKisi ? ' (mevcut kişiye bağlandı)' : ''}${f.stok === '3552' && !sUyar ? ' · 📦 sıraya alındı' : sUyar}`, sUyar ? 6000 : 4000);
+    }catch(x){ btn.disabled = false; delete btn.dataset.git; err.textContent = 'Kaydedilemedi: ' + x.message; err.classList.remove('hidden'); f.es = null; bxEsBak(); }
   });
 }
 // ---- build102: alt menü (telefon) + ⚙ ayarlar ----
@@ -6345,6 +6392,13 @@ const SE_KIMLIK_SVG = `<svg viewBox="0 0 340 214" xmlns="http://www.w3.org/2000/
   <text x="108" y="173" font-family="Arial" fill="#1b1d21" font-size="12" font-weight="800">K82T19057</text>
   <path d="M150 206 L150 186" stroke="#ff8a3d" stroke-width="3" stroke-linecap="round"/><path d="M143 193 L150 184 L157 193" fill="none" stroke="#ff8a3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
+// e-Tebligat: yüklenmesi gereken ekranın çizilmiş örneği (gerçek görüntü kullanılmaz, kişisel bilgi yok)
+const SE_TEBLIGAT_SVG = `<svg viewBox="0 0 320 398" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Doğru e-Tebligat ekran görüntüsü örneği" style="width:100%;max-width:340px;display:block;margin:10px auto;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)">
+  <rect width="320" height="398" rx="14" fill="#fff"/><g font-family="Arial,sans-serif" font-weight="700" fill="#14808c"><text x="18" y="33" font-size="15">e-Tebligat İletişim Bilgileri</text>
+  ${['Ad Soyad / Ünvan', 'Vergi Kimlik Numarası', 'Cep Telefonu', 'e-Posta', 'Başvuru Tarihi', 'Son Güncelleme Tarihi', 'Aktivasyon Durum'].map((t, i) => `<text x="18" y="${66 + i * 50}" font-size="12.5">${t}</text>${i < 6 ? `<rect x="18" y="${74 + i * 50}" width="${[128, 66, 88, 134, 62, 60][i]}" height="13" rx="2" fill="#cfd2d5"/>` : ''}`).join('')}</g>
+  <text x="18" y="384" font-family="Arial,sans-serif" font-size="13" fill="#444">Aktif</text>
+  <rect x="10" y="350" width="136" height="42" rx="8" fill="rgba(255,138,61,.14)" stroke="#ff8a3d" stroke-width="2.5"/><path d="M182 371H156M164 363l-8 8 8 8" fill="none" stroke="#ff8a3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="190" y="368" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" fill="#c65a14">Burada mutlaka</text><text x="190" y="382" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" fill="#c65a14">"Aktif" yazmalı</text>
+</svg>`;
 function seYeniForm(){
   return {tur: '', ad: '', soyad: '', unvan: '', yad: '', ysoyad: '', adres: '', il: '', ilce: '', gsm1: '', gsm2: '', email: '', tc: '', seri: '', dogum: '',
     vd: '', vno: '', efatura: '', plaka: null, kvkk: false, bilgi: false, imza: '', d: {}};
@@ -6471,8 +6525,9 @@ function seRender(){
         `<div class="fl ts-req" style="margin-top:8px;">Şirketiniz hangisinin mükellefi?</div><div class="se-chips">${[['e-fatura', 'E-Fatura mükellefi'], ['e-arsiv', 'E-Arşiv']].map(([k, l]) => `<button type="button" class="chip ${f.efatura === k ? 'sel' : ''}" data-ef="${k}">${l}</button>`).join('')}</div>` : ''}`;
   if(a === 'tebligat') h = `<div class="se-q">E-Tebligat aktivasyonu</div>
       <div class="ts-info">Araç kaydı için e-tebligat adresinizin açık olması zorunludur. ${sirket || f.tur === 'sahis_sirket' ? '<br><b>Şirket adına:</b> e-tebligat için şirket bilgileri (vergi numarası ve yetkili e-Devlet girişi) gerekir.' : ''}</div>
-      <ol class="se-ol"><li><b>Dijital Vergi Dairesi</b>'ne girin (aşağıdaki düğme yeni sekmede açar).</li><li>Sayfanın sol altındaki <b>E-DEVLET</b> ile giriş seçin.</li><li>E-Devlet şifrenizle giriş yapın.</li><li>Telefon güncellemesi için telefon numaranızı girin.</li><li>Gelen <b>ilk SMS</b> onayını girin.</li><li>E-Tebligat <b>"Aktivasyon Yap"</b> alanına basın.</li><li>İletişim bilgilerine <b>telefon</b> ve <b>e-posta</b> girip <b>KAYDET</b>'e basın.</li><li><b>"E-Tebligat Sistemi Taahhütname Metni"</b>nde ONAY'a basın.</li><li><b>İkinci SMS</b>'te "ONAYLA"ya basın.</li><li>Hepsi bu kadar. Aktivasyon tamamlanan ekranın <b>ekran görüntüsünü</b> alıp aşağıya yükleyin.</li></ol>
+      <ol class="se-ol"><li><b>Dijital Vergi Dairesi</b>'ne girin (aşağıdaki düğme yeni sekmede açar).</li><li>Sayfanın sol altındaki <b>E-DEVLET</b> ile giriş seçin.</li><li>E-Devlet şifrenizle giriş yapın.</li><li>Telefon güncellemesi için telefon numaranızı girin.</li><li>Gelen <b>ilk SMS</b> onayını girin.</li><li>E-Tebligat <b>"Aktivasyon Yap"</b> alanına basın.</li><li>İletişim bilgilerine <b>telefon</b> ve <b>e-posta</b> girip <b>KAYDET</b>'e basın.</li><li><b>"E-Tebligat Sistemi Taahhütname Metni"</b>nde ONAY'a basın.</li><li><b>İkinci SMS</b>'te "ONAYLA"ya basın.</li><li>Hepsi bu kadar. Aşağıdaki örnekteki ekranın <b>ekran görüntüsünü</b> alıp aşağıya yükleyin.</li></ol>
       <div class="se-btns"><a class="primary-btn" href="${SE_GIB}" target="_blank" rel="noopener" id="se-gib">Dijital Vergi Dairesi'ni aç ↗</a><a class="primary-btn pv-sec" href="${SE_YT}" target="_blank" rel="noopener" id="se-yt">▶ Nasıl yapılır? (video)</a></div>
+      <div class="se-seri" id="se-teb-ornek"><div class="fl" style="text-align:center;">Olması gereken ekran görüntüsü böyledir</div>${SE_TEBLIGAT_SVG}<div class="se-alt" style="text-align:center;">Gri yerlerde sizin bilgileriniz yazar. Bütün başlıklar ve en alttaki <b>Aktivasyon Durum: Aktif</b> yazısı görüntüde olmalıdır.<br><b>Giriş ekranı, SMS ya da taahhütname metninin görüntüsü kabul edilmez.</b></div></div>
       ${yuk('tebligat', 'E-Tebligat ekran görüntüsü', 1)}`;
   if(a === 'onay') h = `<div class="se-plaka-k">${sePlakaYazi(f.plaka)}</div><div class="se-q">${SE_BILGI.baslik}</div>
       <ol class="se-bilgi">${SE_BILGI.m.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
@@ -8304,49 +8359,54 @@ function sfSifirla(){
 const ST_KEY = 'st:biten';   // {şasi ya da form: {deal, link, t}} bu cihazda; ikinci kez gönderimi önler
 const stBiten = () => { try{ return JSON.parse(lsGet(ST_KEY) || '{}') || {}; }catch(e){ return {}; } };
 function stVeri(r){   // r: Satış Evrakları kaydı; yoksa açık sözleşme
-  if(r){ const d = mfDeger(r); return {ad: d.ad, tel: mfTel(r.gsm1), email: d.email, adres: d.adres, ilce: d.semt, il: d.il, form: r, model: '', renk: '', sase: '', anahtar: r.id, yetkili: r.tur === 'sirket' ? szUp(r.yetkili_ad + ' ' + r.yetkili_soyad) : ''}; }
+  if(r){ const d = mfDeger(r); return {ad: d.ad, tel: mfTel(r.gsm1), tel2: mfTel(r.gsm2), email: d.email, adres: d.adres, ilce: d.semt, il: d.il, form: r, model: '', renk: '', sase: '', anahtar: r.id, yetkili: r.tur === 'sirket' ? szUp(r.yetkili_ad + ' ' + r.yetkili_soyad) : ''}; }
   if(!sz) return null; const f = sz.f, m = sz.mf && sz.mf.r;
-  return {ad: szUp(f.ad), tel: mfTel(f.tel), email: String(f.email || '').trim().toLowerCase(), adres: szUp(f.adres), ilce: szUp(f.semt), il: szUp(f.il), form: m || null, model: szUp(f.model), renk: szUp(f.renk), sase: szUp(f.sase).replace(/\s/g, ''), anahtar: szUp(f.sase).replace(/\s/g, ''), yetkili: m && m.tur === 'sirket' ? szUp(m.yetkili_ad + ' ' + m.yetkili_soyad) : ''};
+  return {ad: szUp(f.ad), tel: mfTel(f.tel), tel2: m ? mfTel(m.gsm2) : '', email: String(f.email || '').trim().toLowerCase(), adres: szUp(f.adres), ilce: szUp(f.semt), il: szUp(f.il), form: m || null, model: szUp(f.model), renk: szUp(f.renk), sase: szUp(f.sase).replace(/\s/g, ''), anahtar: szUp(f.sase).replace(/\s/g, ''), yetkili: m && m.tur === 'sirket' ? szUp(m.yetkili_ad + ' ' + m.yetkili_soyad) : ''};
 }
 function stModel(v){   // Bitrix model listesindeki karşılığı: öğrenilen → ödeme formunda seçilen → Otosoft adı
   if(!v.model) return ''; const L = szLearnGet(v.model) || {}; if(L.bx && BX_MODEL.some(m => m[0] === L.bx)) return L.bx;
   for(const x of [od && od.sz === v.sase && od.model, L.kamp, L.kisa, v.model]){ if(!x) continue; const r = mdBul(BX_MODEL, m => m[1], x, v.renk, '', ''); if(r.l.length === 1) return r.l[0][0]; }
   return '';
 }
+const stTur = x => !x ? 'yeni' : x.won ? 'tamam' : x.kapali ? 'yenidenAc' : ({ben: 'ekle', havuz: 'havuz', baska: 'devral'})[x.kim] || 'ekle';
 async function stAc(r){
   const v = stVeri(r), sh = document.getElementById('sheet');
   if(!v){ showToast('Önce 1. adımda sözleşmeyi hazırla ya da Satış Evrakları\'ndan müşteriyi aç.', 4000); return; }
   const eksik = [!v.ad && 'ad', v.tel.length !== 10 && 'telefon', v.sase && v.sase.length !== 17 && 'şasi'].filter(Boolean);
-  const s = {yuk: true, bag: true, liste: [], sec: '', kaynak: '', model: stModel(v), form: !!(v.form && v.form.durum !== 'tamam'), hata: eksik.length ? 'Eksik ya da hatalı: ' + eksik.join(', ') + '. Önce düzelt.' : '', git: false, once: stBiten()[v.anahtar]};
+  const s = {yuk: true, bag: true, liste: [], kr: {tur: 'yeni', id: ''}, kisiAd: '', gizli: false, sec: '', kaynak: '', model: stModel(v), form: !!(v.form && v.form.durum !== 'tamam'), hata: eksik.length ? 'Eksik ya da hatalı: ' + eksik.join(', ') + '. Önce düzelt.' : '', git: false, once: stBiten()[v.anahtar]};
   const acik = () => document.getElementById('st-kok'), oku = () => { const m = document.getElementById('st-model'); if(m) s.model = m.value; const f = document.getElementById('st-form'); if(f) s.form = f.checked; };
   const kapat = () => { if(r && seList.includes(r)) seDetay(r.id); else closeSheet(); };
   const ciz = () => {
-    const ac = s.liste.filter(x => x.benim && !x.kapali), won = s.liste.filter(x => x.benim && x.asama === 'WON'), baska = s.liste.filter(x => !x.benim && !x.kapali);
-    const kart = x => `<div class="chip${s.sec === x.id ? ' sel' : ''}" data-kart="${esc(x.id)}">#${esc(x.id)} · ${esc(BX_ASAMA_AD[x.asama] || x.asama)}${x.model ? ' · ' + esc((BX_MODEL.find(m => m[0] === String(x.model)) || ['', ''])[1]) : ''}</div>`;
+    // build122: müşterinin kartı neredeyse satış ona işlenir; ikinci kart açılmaz
+    const x = s.liste.find(l => l.id === s.sec), tur = stTur(x), kim = x && (x.sahip || 'başka bir danışman'), ac = s.liste.filter(l => !l.kapali), aday = ac.length > 1 ? ac : [];
+    const chip = l => `<div class="chip${s.sec === l.id ? ' sel' : ''}" data-kart="${esc(l.id)}">#${esc(l.id)} · ${esc(BX_ASAMA_AD[l.asama] || l.asama)}${bxModelAd(l.model) ? ' · ' + esc(bxModelAd(l.model)) : ''}${l.kim === 'baska' ? ' · ' + esc(l.sahip || 'başka danışman') : ''}</div>`;
+    const ne = tur === 'ekle' ? ['iyi', `${bxKartYaz(x)}<br>Sendeki bu kart <b>Satış Tamamlandı</b> olur.`] : tur === 'havuz' ? ['iyi', `${bxKartYaz(x)}<br>Lead Havuzu'ndaki kart sana alınır ve <b>Satış Tamamlandı</b> olur.`]
+      : tur === 'devral' ? ['dik', `Müşteri <b>${esc(kim)}</b> üzerinde: ${bxKartYaz(x)}<br>Kart <b>sana geçer</b> ve Satış Tamamlandı olur. Kimden alındığı karta not düşülür.`] : tur === 'yenidenAc' ? ['iyi', `${bxKartYaz(x)}${x.sahip ? ' · ' + esc(x.sahip) : ''}<br>Eski kart yeniden açılıp <b>Satış Tamamlandı</b> olur.`]
+      : tur === 'tamam' ? ['dik', `Bu satış Bitrix'te <b>zaten var</b>: ${bxKartYaz(x)}${x.sahip ? ' · ' + esc(x.sahip) : ''}<br>${x.benim ? 'Yeni kart açılmaz, eksik bilgiler bu karta eklenir.' : 'Yeni kart açılmaz, karta dokunulmaz.'}`]
+      : s.liste.some(l => l.won) ? ['iyi', 'Eski müşteri: önceki satışı bozulmaz, <b>aynı kişiye yeni satış kartı</b> açılır.'] : s.gizli ? ['dik', 'Bu telefon Bitrix\'te kayıtlı ama kartını göremiyorsun. Başka danışmanda olabilir, göndermeden önce sor.'] : ['', 'Bu telefonla kart yok. Yeni kart açılacak.'];
     sh.innerHTML = `<div id="st-kok"><h3>🏁 Satış tamamlandı</h3><div class="hint">Bilgiler Bitrix'e gider, kart "Satış Tamamlandı" olur.</div>
       ${s.once ? `<div class="aks-uyar">Bu satış ${new Date(s.once.t).toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})} zaten işlendi: <a href="${esc(s.once.link)}" target="_blank" rel="noopener">#${esc(String(s.once.deal))}</a>. Tekrar gönderirsen ikinci satış görünebilir.</div>` : ''}
       <div class="st-l">${[['Müşteri', v.ad], ['Yetkili', v.yetkili], ['Telefon', v.tel.length === 10 ? seTelFmt(v.tel) : v.tel], ['E-posta', v.email], ['Adres', [v.adres, [v.ilce, v.il].filter(Boolean).join(' / ')].filter(Boolean).join(' ')], ['Motor', v.model], ['Renk', v.renk], ['Şasi', v.sase]].filter(x => x[1]).map(([a, b]) => `<span>${a}</span><b>${esc(b)}</b>`).join('')}</div>
       ${s.hata && eksik.length ? '' : !s.bag ? `<div class="aks-uyar">Bitrix hesabın bağlı değil. Bir kez bağla, sonra tekrar dene.</div><button type="button" class="primary-btn" id="st-bagla">Bitrix'i bağla</button>`
       : s.yuk ? '<div class="sub" style="margin:12px 0;">Bitrix\'te bu telefon aranıyor…</div>' : `
         <div class="fl">Bitrix kartı</div>
-        ${ac.length ? `<div class="chips">${ac.map(kart).join('')}<div class="chip${s.sec === 'yeni' ? ' sel' : ''}" data-kart="yeni">+ Yeni kart aç</div></div>` : `<div class="sub" style="margin:0 0 8px;">Bu telefonla sende açık kart yok. Yeni kart açılacak.</div>`}
-        ${won.length ? `<div class="aks-uyar">Bu telefonda zaten "Satış Tamamlandı" kartın var: ${won.slice(0, 3).map(x => `<a href="${esc(x.link)}" target="_blank" rel="noopener">#${esc(x.id)}</a> (${new Date(x.tarih).toLocaleDateString('tr-TR')})`).join(', ')}. Aynı satışsa tekrar gönderme.</div>` : ''}
-        ${baska.length ? `<div class="aks-uyar">Bu telefonun başka danışmanda ${baska.length} açık kartı var. Ona dokunulmaz.</div>` : ''}
+        ${aday.length ? `<div class="chips">${aday.map(chip).join('')}</div>` : ''}<div class="bx-es ${ne[0]}">${s.kisiAd ? `<b>${esc(s.kisiAd)}</b><br>` : ''}${ne[1]}${aday.length > 1 && tur !== 'yeni' ? `<br>Bu müşterinin ${aday.length} açık kartı var, diğerleri açık kalır.` : ''}${bxAdUyar(s.kisiAd, v.ad)}${s.kr.tur === 'tamam' && !(x && x.sase && x.sase === v.sase) ? `<br><button type="button" class="ht-btn" data-kart="${s.sec === 'yeni' ? esc(s.kr.id) : 'yeni'}">${s.sec === 'yeni' ? 'Vazgeç, aynı satış' : 'Bu ayrı bir satış, yeni kart aç'}</button>` : ''}</div>
         ${s.sec === 'yeni' ? `<div class="fl ts-req">Nereden geldi?</div><div class="chips">${BX_KAYNAK.map(([id, l]) => `<div class="chip${s.kaynak === id ? ' sel' : ''}" data-kay="${id}">${esc(l)}</div>`).join('')}</div>` : ''}
         <div class="fl ts-req">Satılan model (Bitrix)</div><select class="field" id="st-model"><option value="">Seç</option>${BX_MODEL.map(([id, l]) => `<option value="${id}"${s.model === id ? ' selected' : ''}>${esc(l)}</option>`).join('')}<option value="yok"${s.model === 'yok' ? ' selected' : ''}>Listede yok</option></select>
         ${v.form && v.form.durum !== 'tamam' ? `<label class="sz-ok" style="margin-top:10px;"><input type="checkbox" id="st-form"${s.form ? ' checked' : ''}> Müşteri formunu da tamamla (evraklar 7 gün sonra otomatik silinir)</label>` : ''}`}
       <div id="st-err" class="ts-err${s.hata ? '' : ' hidden'}">${esc(s.hata)}</div>
-      <div class="sz-acts" style="margin-top:14px;">${s.yuk || !s.bag || eksik.length ? '' : `<button type="button" class="primary-btn" id="st-git" ${s.git ? 'disabled' : ''}>${s.git ? 'Gönderiliyor…' : s.once ? 'Yine de gönder' : 'Bitrix\'e gönder'}</button>`}<button type="button" class="ht-btn" id="st-vaz">Vazgeç</button></div></div>`;
+      <div class="sz-acts" style="margin-top:14px;">${s.yuk || !s.bag || eksik.length ? '' : `<button type="button" class="primary-btn" id="st-git" ${s.git ? 'disabled' : ''}>${s.git ? 'Gönderiliyor…' : s.once ? 'Yine de gönder' : tur === 'devral' ? 'Kartı bana al, satışı işle' : 'Bitrix\'e gönder'}</button>`}<button type="button" class="ht-btn" id="st-vaz">Vazgeç</button></div></div>`;
     document.getElementById('st-vaz').addEventListener('click', kapat);
     const bg = document.getElementById('st-bagla'); if(bg) bg.addEventListener('click', () => { closeSheet(); bxSek = 'bag'; homeOpenTile('bitrix'); });
     sh.querySelectorAll('[data-kart]').forEach(c => c.addEventListener('click', () => { oku(); s.sec = c.dataset.kart; ciz(); }));
     sh.querySelectorAll('[data-kay]').forEach(c => c.addEventListener('click', () => { oku(); s.kaynak = c.dataset.kay; ciz(); }));
-    const g = document.getElementById('st-git'); if(g) g.addEventListener('click', () => { if(s.once) arm(g, gonder, 'Emin misin? Tekrar dokun'); else gonder(); });
+    const g = document.getElementById('st-git'); if(g) g.addEventListener('click', () => { if(s.once) arm(g, gonder, 'Emin misin? Tekrar dokun'); else if(tur === 'devral') arm(g, gonder, 'Kart sana geçsin mi? Tekrar dokun'); else gonder(); });
+    const sm = document.getElementById('st-model'); if(sm) sm.addEventListener('change', () => { oku(); if(s.liste.some(l => l.won) && !ac.length) ara(); });   // "zaten var mı" kararı modele bağlı
   };
   const ara = async () => {
     s.yuk = true; ciz();
     try{ if(!bxBag){ const d = await clRest('rpc/bitrix_durum', {method: 'POST', body: {}}); s.bag = !!(d && d.var); if(s.bag){ bxBag = d; bxBagT = Date.now(); } }
-      if(s.bag){ const j = await bxFn({islem: 'satis_bul', tel: v.tel}); s.liste = j.liste || []; const ac = s.liste.filter(x => x.benim && !x.kapali); if(!ac.some(x => x.id === s.sec)) s.sec = (ac.find(x => s.model && String(x.model) === s.model) || ac[0] || {id: 'yeni'}).id; } }
+      if(s.bag){ const j = await bxFn({islem: 'bul', tel: v.tel, tel2: v.tel2, email: v.email, ad: v.ad, model: s.model === 'yok' ? '' : s.model, sase: v.sase}); s.liste = j.liste || []; s.kr = j.satis || {tur: 'yeni', id: ''}; s.kisiAd = j.kisiAd || ''; s.gizli = !!j.gizli; s.sec = s.kr.id || 'yeni'; } }
     catch(e){ s.hata = 'Bitrix\'e ulaşılamadı: ' + e.message; s.sec = s.sec || 'yeni'; }
     s.yuk = false; if(acik()) ciz();
   };
@@ -8354,17 +8414,17 @@ async function stAc(r){
     if(s.git) return; oku(); s.hata = !s.model ? 'Satılan modeli seç.' : s.sec === 'yeni' && !s.kaynak ? 'Nereden geldiğini seç.' : ''; if(s.hata){ ciz(); return; }
     s.git = true; ciz();
     const mAd = s.model === 'yok' ? '' : (BX_MODEL.find(m => m[0] === s.model) || [])[1], yeni = s.sec === 'yeni', mk = s.model === 'yok' ? {} : {[BXF.model]: s.model, [BXF.talep]: mAd};
-    const alan = yeni ? {TITLE: v.ad + (mAd ? ' - ' + mAd : ''), STAGE_ID: 'WON', SOURCE_ID: s.kaynak, ...mk, [BXF.hizmet]: '740', [BXF.lok]: '3310'} : mk;
+    const alan = {TITLE: v.ad + (mAd ? ' - ' + mAd : ''), STAGE_ID: 'WON', SOURCE_ID: yeni ? s.kaynak : '', ...mk, [BXF.hizmet]: '740', [BXF.lok]: '3310'};
     const not = ['🏁 Satış tamamlandı (Bayi Paneli)', v.yetkili && 'Yetkili: ' + v.yetkili, (v.model || mAd) && 'Motor: ' + (v.model || mAd), v.renk && 'Renk: ' + v.renk, v.sase && 'Şasi: ' + v.sase, v.email && 'E-posta: ' + v.email, v.adres && 'Adres: ' + [v.adres, [v.ilce, v.il].filter(Boolean).join(' / ')].filter(Boolean).join(' ')].filter(Boolean).join('\n');
-    let j; try{ j = await bxFn({islem: 'satis', deal: yeni ? 0 : +s.sec, musteri: {ad: v.ad, tel: v.tel, email: v.email, adres: v.adres, ilce: v.ilce, il: v.il}, alan, not}); }
+    let j; try{ j = await bxFn({islem: 'satis', deal: yeni ? 0 : +s.sec, ayri: yeni && s.kr.tur === 'tamam', sase: v.sase, musteri: {ad: v.ad, tel: v.tel, tel2: v.tel2, email: v.email, adres: v.adres, ilce: v.ilce, il: v.il}, alan, not}); }
     catch(e){ s.git = false; s.hata = ''; await ara(); s.hata = 'Gönderilemedi: ' + e.message + '. Yukarıda satışın Bitrix\'e düşüp düşmediğine bak, sonra tekrar dene.'; if(acik()) ciz(); return; }
     const b = stBiten(), sinir = Date.now() - 60 * 864e5; for(const k in b) if(b[k].t < sinir) delete b[k]; b[v.anahtar] = {deal: j.deal, link: j.link, t: Date.now()}; if(v.form) b[v.form.id] = b[v.anahtar]; lsSet(ST_KEY, JSON.stringify(b));
     bxVeri.benim = null; const uy = (j.uyari || []).slice();
     if(v.model && s.model !== 'yok'){ const a = mdKimlik(v.model).a; if(!a || a === mdKimlik(mAd).a) szLearnPut(v.model, {bx: s.model}); }
-    if(!yeni) clRest('stok_sira?deal_id=eq.' + encodeURIComponent(String(j.deal)) + '&user_id=eq.' + clUid() + '&durum=eq.bekliyor', {method: 'PATCH', body: {durum: 'cikti', updated_at: new Date().toISOString()}, prefer: 'return=minimal'}).then(() => { bxSiraT = 0; }).catch(() => {});
+    if(!j.yeniKart) clRest('stok_sira?deal_id=eq.' + encodeURIComponent(String(j.deal)) + '&user_id=eq.' + clUid() + '&durum=eq.bekliyor', {method: 'PATCH', body: {durum: 'cikti', updated_at: new Date().toISOString()}, prefer: 'return=minimal'}).then(() => { bxSiraT = 0; }).catch(() => {});
     if(v.form && s.form) try{ await clRest('satis_basvuru?id=eq.' + v.form.id, {method: 'PATCH', body: {durum: 'tamam', guncelleyen: clUid()}, prefer: 'return=minimal'}); v.form.durum = 'tamam'; v.form.tamam_zaman = new Date().toISOString(); seCount(); }catch(e){ uy.push('Müşteri formu kapatılamadı, Satış Evrakları\'ndan kapat'); }
     if(!acik()) return; confetti();
-    sh.innerHTML = `<div id="st-kok"><h3>✅ Satış Bitrix'e işlendi</h3><div class="hint">${esc(v.ad)} · #${esc(String(j.deal))}${j.zaten ? ' (kart zaten Satış Tamamlandı durumundaydı)' : yeni ? ' yeni kart açıldı' : ' kartı kapandı'}${v.form && v.form.durum === 'tamam' ? ' · müşteri formu tamamlandı' : ''}</div>${uy.map(x => `<div class="aks-uyar">${esc(x)}</div>`).join('')}
+    sh.innerHTML = `<div id="st-kok"><h3>✅ Satış Bitrix'e işlendi</h3><div class="hint">${esc(v.ad)} · #${esc(String(j.deal))}${j.zaten ? ` zaten Satış Tamamlandı durumundaydı${j.sahip ? ' (' + esc(j.sahip) + ')' : ''}, yeni kart açılmadı` : j.yeniKart ? ' yeni kart açıldı' : j.tur === 'devral' ? ` kartı ${esc(j.sahip || 'başka danışman')} üzerinden sana geçti ve kapandı` : ' kartı kapandı'}${v.form && v.form.durum === 'tamam' ? ' · müşteri formu tamamlandı' : ''}</div>${uy.map(x => `<div class="aks-uyar">${esc(x)}</div>`).join('')}
       <div class="sz-acts" style="margin-top:14px;"><a class="ht-btn" style="text-decoration:none;" href="${esc(j.link)}" target="_blank" rel="noopener">↗ Bitrix'te aç</a>${r ? '' : '<button type="button" class="primary-btn" id="st-yeni">Yeni satışa başla (hepsini temizle)</button>'}<button type="button" class="ht-btn" id="st-kapat">Kapat</button></div></div>`;
     document.getElementById('st-kapat').addEventListener('click', kapat); const y = document.getElementById('st-yeni'); if(y) y.addEventListener('click', () => { closeSheet(); sfSifirla(); });
   };
